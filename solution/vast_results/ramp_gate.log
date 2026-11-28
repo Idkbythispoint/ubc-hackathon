@@ -1,0 +1,9 @@
+{'cur_ramp': 1.0} PUBLIC [73.65, 80.44, 75.49, 80.38, 74.36] weighted 76.90
+   std      n 4000 mean 73.35 | fails 0 (soc 0, volt 0) | min final SoC 13.34 min V 399.4 | base SoC min -9.2 med -1.4 | mean chatter 1483
+   noise    n 2000 mean 72.67 | fails 0 (soc 0, volt 0) | min final SoC 15.94 min V 398.9 | base SoC min -7.5 med -1.4 | mean chatter 1499
+{'cur_ramp': 1.0, 'row_rule': False} PUBLIC [64.2, 80.44, 80.15, 80.38, 63.27] weighted 73.98
+   std      n 4000 mean 66.18 | fails 0 (soc 0, volt 0) | min final SoC 3.94 min V 399.1 | base SoC min -9.2 med -1.4 | mean chatter 25
+   noise    n 2000 mean 65.11 | fails 0 (soc 0, volt 0) | min final SoC 4.76 min V 393.9 | base SoC min -7.5 med -1.4 | mean chatter 36
+{'cur_ramp': 0.5} PUBLIC [73.65, 80.44, 75.49, 80.38, 74.36] weighted 76.90
+   std      n 4000 mean 73.58 | fails 0 (soc 0, volt 0) | min final SoC 12.98 min V 399.4 | base SoC min -9.2 med -1.4 | mean chatter 1485
+   noise    n 2000 mean 73.27 | fails 0 (soc 0, volt 0) | min final SoC 15.43 min V 396.9 | base SoC min -7.5 med -1.4 | mean chatter 1503

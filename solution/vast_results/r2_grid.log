@@ -1,0 +1,24 @@
+{} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.67 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62
+{'kappa': 0.55} PUBLIC [57.33, 78.66, 78.84, 78.65, 55.78] weighted 70.24
+   std      n 4000 mean 61.30 | fails 0 (soc 0, volt 0) | min final SoC 2.53 min V 397.1 | base SoC min -8.7 med -1.3 | mean chatter 24
+   extreme  n 1500 mean 52.77 | fails 0 (soc 0, volt 0) | min final SoC 2.65 min V 396.0 | base SoC min -13.0 med -8.3 | mean chatter 66
+{'kappa': 0.8} PUBLIC [57.66, 78.71, 78.86, 78.69, 55.72] weighted 70.31
+   std      n 4000 mean 61.43 | fails 0 (soc 0, volt 0) | min final SoC 2.84 min V 397.9 | base SoC min -8.7 med -1.3 | mean chatter 20
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.69 min V 396.5 | base SoC min -13.0 med -8.3 | mean chatter 59
+{'t_max': 2.2} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.67 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62
+{'t_max': 3.0} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.67 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62
+{'t_max': 3.5} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.67 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62
+{'limp_per_lap': 0.15} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.80 | fails 0 (soc 0, volt 0) | min final SoC 2.67 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62
+{'derate_hold': 8} PUBLIC [57.59, 78.68, 78.85, 78.67, 55.77] weighted 70.30
+   std      n 4000 mean 61.38 | fails 0 (soc 0, volt 0) | min final SoC 2.78 min V 397.2 | base SoC min -8.7 med -1.3 | mean chatter 22
+   extreme  n 1500 mean 52.81 | fails 0 (soc 0, volt 0) | min final SoC 2.70 min V 396.4 | base SoC min -13.0 med -8.3 | mean chatter 62

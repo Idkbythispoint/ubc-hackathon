@@ -378,3 +378,344 @@ Nothing found in three categories: no way to crash `step` (it fuzzed every telem
 - `gh` CLI is not installed, so the repo was made in the in-app browser after the user signed in to GitHub there: private repo `Idkbythispoint/BC-Hacks-CSCU-Partnership`, no README/.gitignore/license from GitHub.
 - `git push -u origin main` with the stored Windows credentials: ok.
 - Settings → Collaborators: invited `samueljyu07-eng` (Samuel Yu) and `LY-dev1111` (Le Yee), default write access. Both show "Pending invite" until they accept.
+- Renamed the repo on GitHub to `Idkbythispoint/ubc-hackathon` (user request); `git remote set-url origin` updated, `git ls-remote` ok. Old URL redirects; pending invites carry over.
+
+**4.39 Round 2 on the box: grid, ramp test, labels, GPU sweep, selection, evolution strategy** (logs in `solution/vast_results/r2_*.log`, `es_log.txt`, `round2b.out`)
+
+- Grid (`r2_grid.log`, 4,000 normal + 1,500 extreme stints per setting, policy of 4.37): baseline 70.30 public / 61.38 / 52.80. `kappa` 0.55: 70.24 / 61.30 / 52.77. `kappa` 0.8: 70.31 / 61.43 / 52.80. `t_max` 2.2, 3.0, 3.5, `limp_per_lap` 0.15, `derate_hold` 8: no change at all (the pulses are price-limited, the limp rule never fires on these stints). Zero gate failures everywhere. Nothing adopted.
+- Ramp test (`r2_ramp.log`, 6,000 / 3,000 / 3,000 noisy): `cur_ramp` 0.2 → 61.45 / 52.67 / 60.96 with 3 voltage failures in the noisy set (same seeds as before); 0.35 → 61.38 / 52.50 / 60.85 with 1. Not free and not a full fix, so `cur_ramp` stays 0.
+- Labels (`r2_labels.log`): 6,000 stints × 12 prices in 848 s. Best fixed price 0.5 → 61.60; hindsight-best price per stint → 61.96. So everything a perfect price brain could add to that policy was 0.36 points (single 72.02 vs 71.9, composite 66.09 vs 65.9, endgame 55.15 vs 54.9).
+- User (while this ran): **"use the gpu for the training round"**. Added `train_brain_gpu.py` (PyTorch, 3 sizes × 4 temperatures × 3 seeds = 36 networks on the RTX 5070).
+  - First attempt would have taken hours (1.58 M rows, batch 512, 60 epochs). Changed to batch 8192 and 30 epochs, stopped the pipeline and restarted it from the GPU stage as `round2b.sh` at 20:44 UTC.
+  - Result (`r2_train_gpu.log`): 36 models in 587 s on cuda, peak GPU memory 839 MB, validation RMSE 0.16–0.22 against 0.26–0.34 for predicting the mean.
+- Closed-loop selection (`r2_select.log`, 2,000 unseen stints, seeds 400000+): best new network 62.253 against 62.197 for the embedded one (+0.056), zero gate failures. Public of the top networks 70.17–70.71.
+- Evolution strategy on the score (`es_log.txt`, 30 pairs × 60 stints per generation, 60 processes): held-out mean 62.262 at the start, 62.313 after 5 generations, 62.356 after 10, 62.360 after 15, 62.338 after 20, 62.333 after 25. So about +0.07–0.10, inside the ceiling of 0.36 measured above.
+- Stopped at generation 28 (21:24 UTC) because the policy changed underneath it (4.42 onwards): the price that network sets now only drives the first lap. Weights kept in `vast_results/sup_best.json` and `es_brain_best.json`, not embedded.
+- SSH: the proxy address (`ssh5.vast.ai:24426`) started timing out; the direct address of the machine (`68.188.102.65:17565`) works and is used from here on.
+
+**4.40 User: `/goal` "continue working on and improving this, getting the best scores you can, with the goal being to beat the base policy by 2x"; then "Once you reach 2x, continue working for 4x"; then "Get it as high as you can"**
+
+- "Base policy" = never cue: 48.22 on the public sets (ds1 and ds5 score 0 there because the car runs flat).
+- Said to the user: 2× on the public sets alone would be 96.4 of a possible 85, and 4× is impossible on any measure (the cap is 85 points). 2× is only reachable on the full-suite estimate, where the never-cue policy is assumed to fail the hidden stint (≈ 33.15, target 66.30).
+
+**4.41 Small gains on the pulse policy (before the big change)** — all on the local fast simulator, zero gate failures
+
+- "Tail": after a lift pulse the light stays on while the driver brakes or is still off the throttle (the cue changes nothing there, no extra switch, more of the lift window covered): public +0.24.
+- `hold_all`: the same hold after any cue (also a voltage derate): +0.04 public, +0.23 on endgame stints.
+- `primary_low` (0, 3, 14) with `low_mode_soc` 15: other pulse zones for stints whose no-cue finish is projected below 15 %: +0.11 public, +0.18 normal, +0.43 extreme.
+- Tried and dropped: ending a pulse only above 1 % brake (`pulse_end_brk`, negligible), rapid short pulses (about 2 % per second of lap time and all chatter points lost), other zone triples (1, 3, 12 is already near the best for stints with full energy score), a perfect voltage shield (ceiling +1.4 on endgame stints only).
+- Public after these: 58.13 / 78.96 / 79.16 / 78.94 / 56.33 → **70.69**. 640 normal stints 62.36, 320 extreme 53.68.
+
+**4.42 Finding: rows where lifting costs no time** (`solution/binscan.py`, `rowrule_oracle.py`, `rowrule2.py`, `rowrule2.out`)
+
+- Scan of 10 m lap bins (coast on every throttle-on row of one bin, every lap): many bins save energy at zero or negative time cost. ds1: 22 bins with more than 3 % per second, together +12.49 % SoC for +0.29 s. ds5: 17 bins, +8.64 % for −1.19 s. ds2: 14 bins, +6.94 % for −0.86 s.
+- Why: the simulator pulls our speed towards the logged speed (`v = 0.75 v + 0.25 ref`). Where the logged car is already slowing down faster than a coasting car would, coasting leaves us *above* the logged speed. And any speed lost before a brake row is forgiven, because a brake row snaps our speed back to the logged one.
+- Row rule (oracle version, uses the logged speed and power of the row): lift on a row if `energy saved (% SoC) > price × time lost (s)`, where the time lost is the speed gap times the number of rows it survives (until the next brake row, decaying 25 % per row).
+  - No limit on switches (chatter score 0): ds1 69.2–71.1, ds5 73.2 at the right price (2.5–4 % per second), against 58.1 and 56.3 for the pulse policy. The stints with full energy score lose (72–73 against 79) because the 8 chatter points are gone.
+  - Only the best pulse of each stretch kept (chosen in hindsight; chatter intact): ds1 68.5, ds5 65.0, ds2–4 79.3–79.5; public 74.56 at price 1.5.
+- Chatter is all-or-nothing in practice: the row rule switches 80–95 times a lap and the budget is 176 events for the stint, so two laps of it cost all 8 points. Hence two modes: the row rule proper for stints that are clearly short of energy, and one well-placed pulse per stretch everywhere else.
+- Advisor consulted before building (per the working rules): asked for the per-file reading above, a combined ceiling before engineering, a plausibility check on the distance counter, separate bookkeeping, and a re-run of all safety suites. All taken on board.
+
+**4.43 What the policy can know online** (checked on the public files)
+
+- Logged speed of the current row: `total_distance_m[i] − total_distance_m[i−1]` divided by 0.1 s reproduces it with an RMS error of 0.041 m/s. `g_long` integration is the fallback (0.16 m/s). The policy scores its own estimate on every row where the true value is known afterwards (non-coast rows) and switches the row logic off if the mean error passes 0.4 m/s (`row_trust`).
+  - This also exposed an off-by-one in the old time bookkeeping (it used the current row's logged speed as the previous row's on coast rows).
+- New bookkeeping (`save_acc` 2): saved energy now includes the catch-up energy of both runs, the no-cue shadow speed uses the right logged speed. Estimated against true at the end of the public stints: gain 8.55 vs 8.54 %, time 5.33 vs 5.33 s (before: 8.16 vs 8.54 and 5.99 vs 5.51). Public of the unchanged pulse policy 70.69 → 70.74.
+- The public files are built from three lap templates (631, 610 and 634 rows) in the same order in all five files, with identical brake traces (25–29 brake applications per lap, many only 1–2 rows long). Lap energy is not constant: ds1 uses 6.4 % per lap for 15 laps and then crawls at 0.44 % (pack empty); ds3 uses 6.4 % for 7 laps and then 1.6 %.
+- Three chatter stretches per lap (rows within 90 m of a braking zone): 145–559 m, 587–925 m, 932–132 m. 58 % of rows are in the lift window; 30 % of those have the throttle already off (the cue is free there).
+
+**4.44 Online implementation in `team_submission.py`** (backups: `team_submission_pre_rowrule.py`, `_rowv1.py`, `_rowv2.py`)
+
+- Row value: `_rowval()` (saving, time lost, speeds with and without the lift). Time to the next brake row comes from a *lap memory*: the brake points of the last 8 laps are kept, the remembered lap whose brake points agree with the current lap so far (within 4 m, at most 2 misses) predicts the next one; fallback is the track's braking zones.
+  - Brake prediction compared at equal saving (forced row mode): last lap only → ds5 4.8 s lost for 25 %; track zones → 2.6 s; lap memory → 0.3–0.9 s; true brake rows (oracle) → 0.9 s. Lap memory is as good as the oracle.
+- **Row mode** (`row_rule`): every row judged on its own, light also on in the lift window when the throttle is off (free), off while braking.
+  - Price per lap from a response table: on every lap the policy tallies what each of 14 prices (0.8–30 % per second) would have saved and cost; the next lap's price is the one that saves what is still needed for +25.5 % by the finish, with a correction factor for realised against tabulated saving.
+  - The plan assumes the logged car only has energy for `(SoC now − floor) / lap energy` more laps (ds1) and front-loads by 15 %.
+  - Never pays more than 1.5 s per percent once more than 3 s are lost (a second costs 1.5 points there), unless the 2 % SoC gate needs it.
+  - With time to spare, the weight of the lift-window term is raised (up to 30×).
+  - Entered when the no-cue finish projected from the last lap *and* the last two laps is below 25 % + margin (0.5 + 0.08 per lap to go) on two laps in a row (immediately if 6 % below), and the pace is sustainable (finish above the physical floor); or when even 1.6 % per lap from here cannot reach 25 %. Never left once the chatter budget is spent.
+- **Learned pulses** (`pulse_learn`, all other stints): a shadow run of the row rule finds the best pulse of each stretch; the next lap (or the remembered lap of the same type) puts its single pulse there. Value = energy (if the no-cue finish may end below 25 %) + lift-window term − price × time; the price follows a per-lap feedback that spends 2.8 s of the free 3 s by the finish. Lap 1 still uses the old zone pulses with the brain's price.
+- Mistakes on the way:
+  - First version entered row mode on ds2/ds4 from a noisy first-lap projection (23.7 % at 392 m, true 29.8) and on ds3 during the lap in which the driver changed pace: ds2 71.4, ds3 75.0. Fixed with the two-estimate / two-lap confirmation above.
+  - Price controller without the energy horizon under-saved on ds1 (19.8 %, then nothing left to save).
+  - Price wind-up in the pulse feedback (stuck at 60); capped at 3.
+
+| Public (fast simulator) | ds1 | ds2 | ds3 | ds4 | ds5 | weighted |
+|---|---|---|---|---|---|---|
+| pulse policy of 4.41 | 58.13 | 78.96 | 79.16 | 78.94 | 56.33 | 70.69 |
+| learned pulses only | 64.20 | 80.44 | 80.15 | 80.38 | 63.63 | 74.05 |
+| learned pulses + row mode (default) | 69.01 | 80.44 | 80.21 | 80.38 | 74.36 | **77.08** |
+| row mode also for unsustainable pace | 73.65 | 80.44 | 75.45 | 80.38 | 74.36 | 76.89 |
+
+- First generated-stint check (local, 32 normal + 16 extreme, seeds 60000+): 71.11 and 69.75 (pulse policy on the same kind of stints: 62.4 and 53.7), zero gate failures.
+- Cost to state plainly: in row mode the cue switches 80–95 times a lap. The scorer charges 8 points for that and it is still far ahead on points, but no driver could follow such a light. `row_rule: False` gives the drivable variant (74.05 public).
+- Large A/B of old policy / learned pulses / default / row-for-all started on the box (3,000 normal + 1,500 extreme + 1,500 noisy stints each, `ab3_rowrule.log`).
+
+**4.45 False row-mode entry and the fix** (`trace_gen.py 70003`)
+
+- Generated stint 70003 (no-cue finish 29.1 %): two hot laps (5.0 and 4.5 % per lap) inside an otherwise 3.3 % stint pulled both projections below 25 %, row mode was entered and then chased +25 % energy that scores nothing: 69.8.
+- Two changes: (1) in row mode with a no-cue finish above 25 % the rule switches to the lift-window objective (`row_energy` false: value = window term − price × time, price by the same time-budget feedback as the pulses); (2) optional `row_use_avg`: the stint-average pace must agree with the recent pace before entry. With both 80.2, with (1) alone 74.35.
+- `row_use_avg` has a price: it blocks stints that turn low late (measured below), so it ended up off.
+
+**4.46 Which mode on which stint** (`breakdown.py`, `regret.py`, `regret2.py`, local, seeds 70000–70095)
+
+- `breakdown.py` 160 stints: default (row mode only for sustainable pace) 71.0; `row_sust_only: false` 73.2–73.4 (single 77.6, composite 72.0, endgame 71.9; pace ≈ 43, energy ≈ 24.5–25, chatter ≈ 1.5, lift window ≈ 4).
+- `regret.py` 96 stints, same stint under different modes: auto 73.82 · pulses only 67.77 · row mode forced from lap 1 73.75 · sustainable-only 71.54 · best of pulses/row per stint 75.25.
+  - Forcing row mode on a healthy stint costs about 5 points (75.3 against 80.4: −8 chatter, +3 lift window). Pulses on a low stint cost about 10.
+  - Largest regrets (9–15 points) were stints that turn low late (70000, 70012, 70035, 70038, 70077), blocked by `row_use_avg`.
+- `regret2.py` 96 stints, entry variants (all with `row_sust_only: false`):
+
+| variant | all | single | composite | endgame |
+|---|---|---|---|---|
+| `row_use_avg` on | 73.82 | | | |
+| off ("eager") | 74.04 | | | |
+| eager, margins 0 / 0 | 74.21 | 78.21 | 72.86 | 72.50 |
+| eager, margins 0.3 / 0.03 | 74.10 | | | |
+| eager, `row_clear` 3 | 73.98 | | | |
+
+- Adopted: `row_sust_only` false, `row_use_avg` false, margins 0.2 + 0.02 per lap (between the two best; zero margin looked too thin against ds2/ds4, whose true no-cue finish is 29.8 %). Zero gate failures in every variant, lowest voltage 401.3 V, lowest finish 19.15 %.
+- `row_derate_hold` 0: the 4 extra ticks a voltage derate is held exist to stop flicker; in row mode the chatter score is gone anyway. 74.12 → 74.15.
+- Public with these defaults: [73.65, 80.44, 75.49, 80.38, 74.36] → **76.90** (sustainable-only was 77.04–77.08: ds1 +4.8, ds3 −4.7). The generated stints, which stand in for the hidden one, favour the eager entry by about 2 points, so it stays.
+
+**4.47 Box A/B on the row-rule file of 4.44** (`vast_results/ab3_rowrule.log`; 3,000 normal + 1,500 extreme + 1,500 noisy stints per row, zero gate failures in all 24,000 runs)
+
+| variant | public | normal | extreme | noisy | lowest V | lowest finish |
+|---|---|---|---|---|---|---|
+| pulse policy of 4.41 | 70.69 | 61.95 | 53.79 | 61.76 | 393.2 | 2.62 % |
+| learned pulses only | 74.05 | 67.01 | 60.47 | 66.67 | 393.1 | 3.56 % |
+| + row mode, sustainable pace only | 77.04 | 71.24 | 66.90 | 71.03 | 394.3 | 13.10 % |
+| + row mode for any low projection | 76.89 | 73.39 | 71.44 | 73.20 | 395.0 | 13.08 % |
+
+- *(A line here claimed 2.2× against the never-cue baseline; that compared against a suite figure that assumes never-cue fails the hidden stint. Corrected in 4.57.)*
+
+**4.48 Where the points still go** (`stints.py 96 70000`, `trace_gen.py`)
+
+- 74 stints in row mode: mean 72.42 (pace 43.28, energy 24.75, chatter 0, lift window 4.39, 3.86 s lost). 22 stints in pulse mode: 79.98 (pace 44.80, energy 25, chatter 7.77, lift window 2.41).
+- Three patterns behind the row-mode losses:
+  1. *Turning low late* (70000: 10 laps at 1.7 % per lap, then 12 at 4.9 %; 70035: 15 laps at 3.1 %, then 4.8–6.7 %). The pulses have spent the free 3 s on the lift window by then, row mode starts with 5–9 laps left at the 1.5 %/s floor and ends 10–11 s down: 61–62 points. Row mode from lap 1 would have given 70–71, pulses alone 63–65.
+  2. *Voltage derates at the end* (70054, 70092, 70038…): 200–380 forced lift ticks in the last 4–5 laps, 1.1–1.6 s per lap, on top of the planned saving; gain ends at 28–36 % where 25 % scores.
+  3. *Price follows the pace* (70052, 70037): an eco lap between hot ones makes the plan think little is left to save and the price drops to the floor.
+- A stint whose no-cue finish is just above 25 % (70026, 25.5 %) flipped between energy and window objective; in the energy laps the pulse price had been driven down to 0.3 %/s by the feedback and two laps cost 3.3 s: 76.05 where 80 was possible. 70065 (25.3 %) entered row mode on the last lap and lost 5 chatter points for 1.4 % of energy.
+
+**4.49 Tried on these patterns**
+
+- *Blend of last-lap and stint-average response table* (`row_tab_mix` 0.3 / 0.5 / 0.7 / 1.0): 74.17 / 74.09 / 74.02 / 73.91 against 74.15. No gain; left at 0.
+- *Lower voluntary target on eight derate-heavy stints* (`seeds.py`): target 25.5 → 70.32, 20 → 71.24, 15 → 70.51. Lower targets mean more derate ticks (301 → 436 on 70054) but less time in total. Worth about +1 on such stints if one could know in advance that derates are coming; before the hot final phase nothing in the telemetry says so. Not adopted.
+- *Higher cap on the lift-window weight* (`row_w_max` 100, 300): no change.
+- *Window rule for spare time* (cue also on window rows that cost little time, price from a second response table so that the stint ends 2.6 s down; kept as `team_submission_f1or_experiment.py`): works as designed (ds1 1.30 → 2.61 s lost, ds5 1.89 → 2.62 s) but the lift-window score only moves 3.65 → 3.90 and 4.36 → 4.46; public 76.90 → 76.96. About 0.2 points per second, less than the risk of a late derate pushing the stint over 3 s. Dropped.
+- *Late-entry guard and pulse time caps* (in the file, off by default until the large comparison is in): `row_min_laps` (no row-mode entry with fewer laps left), `pl_floor_e` (pulses pay at least 1.5 %/s once the time budget is gone, also in energy mode), `pl_lap_cap` (a lap may spend at most this multiple of its share of the time budget). 96 local stints: base 74.15 · min laps 6 / 9 / 12 → 74.23 / 74.31 / 74.32 · floor 74.19 · floor + cap 3 → 74.21 · floor + cap 2 + min laps 9 → 74.36.
+- Box: `r3_entry.log`, 1,000 fresh stints (seeds 80000+), eight variants of the above plus entry margins.
+
+**4.50 More small knobs, all inside ±0.1** (96 local stints)
+
+- `row_front` (share of the energy horizon the plan uses: below 1 saves early, above 1 saves late) 0.85 / 1.0 / 1.15 / 1.3 → 74.15 / 74.22 / 74.24 / 74.04; public 76.90 / 76.91 / 76.82 (ds1 no longer reaches 25 % with late saving). Left at 0.85.
+- `row_target` 25.2 instead of 25.5: 74.22, public 76.89. Left at 25.5.
+- Conclusion: the row-mode controller sits on a plateau; none of these is distinguishable from noise on 96 stints.
+
+**4.51 Advisor consultation and what followed**
+
+- Advice: (1) run the official scorer now, since everything after the row rule rests on the fast simulator matching it; (2) put `row_derate_hold` back to 4 — +0.03 does not pay for a lower voltage minimum when one gate failure zeroes the stint; (3) judge variants with paired per-stint differences on fresh seeds, the 96 local seeds have been looked at too often; (4) score knobs as 0.69 × public + 0.31 × generated; (5) try holding the window-only pulse spend back until mid-stint as insurance against stints that turn low late; (6) then freeze.
+- (1) Official run of the row-rule file: **76.90 / 85**, all five PASS, per-stint scores identical to the fast simulator (73.65 / 80.44 / 75.49 / 80.38 / 74.36). `results.json` and `eval_plots/` refreshed.
+- (2) `row_derate_hold` back to 4.
+- (3) `regret2.py` now prints the mean per-stint difference to the first variant with its paired standard error.
+- Box `r3_entry.log`, 1,000 stints, seeds 80000+ (means only): base 73.62 · min laps 9 → 73.70 · min laps 12 → 73.59 · floor + cap 2 → 73.65 · floor + cap 2 + min laps 9 → 73.72 · floor + cap 3 + min laps 12 → 73.61 · margins 0/0 → 73.63 · margins 0.5/0.08 → 73.57.
+- Box `r4_entry.log`, 2,000 stints, seeds 90000+, paired against base (73.69):
+
+| variant | difference | paired SE | stints that differ |
+|---|---|---|---|
+| `row_min_laps` 9 | +0.098 | 0.016 | 63 |
+| floor + lap cap 2 | +0.022 | 0.005 | 515 |
+| floor + lap cap 2 + min laps 9 | +0.118 | 0.017 | 526 |
+| floor + lap cap 2 + min laps 7 | +0.119 | 0.016 | 521 |
+| the same + window pulses held back for the first 30 % | +0.074 | 0.016 | 738 |
+| `row_derate_hold` 0 | +0.034 | 0.003 | 248 (lowest voltage 398.0 instead of 399.4) |
+
+- (5) Holding the window-only pulses back (`pl_back` 0.3 / 0.45): ds2 80.44 → 79.93–80.13, ds4 80.38 → 79.89–80.01 (the price feedback needs laps to find its level again after the hold), public 76.70–76.79, and worse than no hold on the 2,000 stints. Removed from the file.
+- The lap cap on pulse spending costs ds2 0.13 (public 76.86) for +0.02 on generated stints: left off (`pl_lap_cap` 0).
+- **Adopted:** `row_min_laps` 7 (no row-mode entry with fewer than 7 laps to go: giving up 8 chatter points needs laps to pay back) and `pl_floor_e` (pulses never pay more than 1 s per 1.5 % once the time budget is gone, also when energy counts). Public unchanged at 76.90.
+- Robustness checks on this file: `stitch_test.py` six stitched pairs all pass the gates (60.6–74.6); `scaled_ds1.py` ds1 and ds5 with power scaled ×1.08–1.22 all pass (71.9–74.4, finish 6.4–16.4 %); `hid_playback.py` on the three single-lap HID files gives 9–12 pulses in 3 laps, shortest 7 rows (pulse mode; three laps are too few for row mode).
+- Docstring of `team_submission.py` rewritten to describe the row value, the two modes, the brain's remaining role and the shield.
+- Running: `final_gate.log` on the box (4,000 normal + 2,000 extreme + 2,000 noisy stints, seeds 100000+, final file and its `row_rule: false` variant) and `final_check.py` locally (hidden-file branch of the official scorer).
+
+**4.52 Validation of the final defaults** (file md5 `009ba80d…`)
+
+- Official scorer again on this file: **76.90 / 85** (ds1 73.65 · ds2 80.44 · ds3 75.49 · ds4 80.38 · ds5 74.36, all PASS).
+- `final_check.py` (`final_check_rowrule.out`): 2,000 unseen stints mean 73.83 (single 77.55, composite 73.49, endgame 72.26), zero gate failures, lowest finish 15.84 %, lowest voltage 399.5 V. Three generated stints written out as the hidden file and scored through the official scorer's hidden branch (IR ×1.25 by phase): 74.65 / 73.01 / 68.10, identical to the fast simulator.
+- Box `final_gate.log` (seeds 100000+):
+
+| variant | public | 4,000 normal | 2,000 extreme | 2,000 noisy | gate failures | lowest V |
+|---|---|---|---|---|---|---|
+| final file | 76.90 | 73.71 | 71.42 | 73.60 | 0 / 8,000 | 393.9 (noisy) |
+| `row_rule: false` (one pulse per stretch, drivable) | 74.03 | 66.89 | 60.53 | 66.42 | **1** / 8,000 | 390.5 (noisy) |
+
+- The one failure (`diag_fail_cfg.py noise 100130`, pulse-only variant): lap 21, pack resistance 0.625 Ω (power scale 1.27 × IR 1.25), throttle 71 → 82.5 % in one tick, logged power 49.4 → 59.9 kW; the noisy current reading (105 A) was about 10 A below the true value, so the shield predicted 397 V and the simulator saw 390.5 V. The default file passes the same stint (397.4 V) only because its cue pattern differs there; the shield is the same.
+- How realistic is that noise? ds4 minus ds2 (same laps, ds4 with sensor noise): current SD 1.88 A (1st percentile −4.0 A, largest 7.4 A), speed SD 1.0 km/h, throttle SD 1.67 %. The noise suite adds SD 4 A on top of the generator's own noise, about 2.3× the real level; a −10 A error does not occur in ds4.
+- Shield option that already exists but was off: `cur_ramp` (when the current is rising, assume it rises by that fraction of the last step again). With 0.5 or 1.0 the failing stint passes at 400.9 / 401.5 V and the public score stays 76.90. Box run `ramp_gate.log` on the same 4,000 + 2,000 seeds to price it.
+
+**4.53 Ramp guard priced, tried, and taken out again**
+
+- Box `ramp_gate.log`, same seeds as `final_gate.log`:
+
+| `cur_ramp` | public | 4,000 normal | 2,000 noisy | lowest V (noisy) |
+|---|---|---|---|---|
+| 0 (final file) | 76.90 | 73.71 | 73.60 | 393.9 |
+| 0.5 | 76.90 | 73.58 | 73.27 | 396.9 |
+| 1.0 | 76.90 | 73.35 | 72.67 | 398.9 |
+| 1.0, `row_rule: false` | 73.98 | 66.18 | 65.11 | 393.9 (no failure) |
+
+- Set to 0.5 at first (3 V more margin under 2.3× noise for 0.13 points on generated stints) and ran the checks on that file: official 76.90, stitched and scaled stints pass, 2,000 extreme stints 70.92 with zero failures (`final_gate2.log`).
+- Then `hid_playback.py`: on `hid_test_3_noisy_chatter.csv` the guard fired 23 derate rows (5 extra pulses in 3 laps) where the unguarded shield fires none; the logged bus voltage on those rows was 429–506 V. On the one file meant to show that noise does not make the light chatter, that is the wrong behaviour.
+- Reckoning: the default file has no failure in 3,500 noisy stints at 2.3× the noise of ds4 (plus 14,000 others); the guard costs 0.13 points on every hidden-like stint for certain and adds flicker under noise. **Reverted to `cur_ramp` 0**; it stays as an option for anyone who expects a noisier current sensor than ds4's.
+- Final file (md5 `b8701526…`, same content as the validated `009ba80d…` apart from line endings; `diff` against the box copy shows only the `cur_ramp` line). Official scorer once more: **76.90 / 85**, all PASS; `results.json` and `eval_plots/` are from this run.
+
+**4.54 Box closed**
+
+- All box logs copied to `solution/vast_results/` (`ab1_stopped.log`, `ab3_rowrule.log`, `r3_entry.log`, `r4_entry.log`, `final_gate.log`, `final_gate2.log`, `ramp_gate.log` added today).
+- `vastai destroy instance 63066133 -y` → destroyed. `vastai show instances` lists only 61319800 (ai2c-humans, exited, not touched). Total cost of the box about $0.56 at $0.182/h.
+
+**4.55 Where it stands**
+
+| | public (official) | generated stints | gate failures |
+|---|---|---|---|
+| never-cue baseline | 48.22 | ≈ 0 on low stints (gates) → suite estimate ≈ 33.2 | — |
+| pulse policy before the row rule (4.41) | 70.69 | 61.95 normal / 53.79 extreme / 61.76 noisy | 0 |
+| final file | **76.90** | 73.71 normal / 71.42 extreme / 73.60 noisy | 0 / 8,000 (+ 2,000 in `final_check.py`) |
+
+- Suite estimate with the scorer's weights (public 5.5, hidden stand-in 2.5): 0.6875 × 76.90 + 0.3125 × 73.7 ≈ **75.9**. On the public files alone the ratio to never-cue is 1.59×, and 2× there would need 96.4 of 85 possible points. 4× is impossible on any reading. *(The "2.3×" first written here assumed the never-cue policy scores 0 on the hidden stint; see 4.57 for the measured picture.)*
+- What the points rest on: in low-battery stints the cue is switched row by row, 80–95 times a lap. The scorer takes its 8 chatter points for that and the stint still gains about 10; a driver could not follow such a light. `row_rule: false` is the followable variant (74.03 public, 66.9 on generated stints, one voltage failure in 8,000 at 2.3× sensor noise).
+- The neural network's share is small: it sets the price on lap 1 and on stretches not yet learned. The gains since 4.38 come from the row value, the lap memory of brake points and the response-table price control, none of which is learned offline.
+- Not built: the HMI deliverable (15 of the 100 points).
+- Nothing committed since `432d08f`; all of today's work is uncommitted in the working tree.
+
+**4.56 Second advisor consultation and last checks**
+
+- Advice: tuning is finished; re-run the stitch and scaling checks on the exact final file (they had last run with `cur_ramp` 0.5, and before that without `row_min_laps` 7 / `pl_floor_e`); correct the table row in 4.55 that attached the 70.69 policy's generated-stint figures to 70.28 (done above); leave the unused knobs (`row_tab_mix`, `pl_lap_cap`, `row_use_avg`) in the file rather than re-validate after removing them; say plainly in the report what the score rests on.
+- The advisor's earlier suggestion to hold the window-only pulses back tested worse (4.51) and was dropped; reverting `cur_ramp` was confirmed as the right call.
+- Re-run on the final file (md5 `b8701526…`): `stitch_test.py` six pairs pass (61.7 / 73.9 / 74.6 / 74.0 / 60.6 / 64.1, lowest voltage 402 V, lowest finish 7.73 %); `scaled_ds1.py` eight scaled stints pass (71.9–74.4, lowest finish 6.35 %); `hid_playback.py` 9 / 12 / 9 pulses on the three HID laps, no derate rows on the noisy file.
+
+**4.57 The 2× target, measured instead of estimated** (stop-hook feedback: the 2× claim rested on my own estimate of the base policy, not on the official scorer)
+
+- The feedback is right. The only officially measured comparison so far was public: 76.90 against 48.22 = 1.59×. The base figure of 33.15 for the full suite silently assumed that never-cue scores 0 on the hidden stint.
+- `official_suite.py 24 130000` (`official_suite_mix.out`): 24 generated stints from the normal generator mix, each written out as `BC_Hacks_hidden_judging_stress_test.csv` next to the five public files, and the **official scorer's full six-scenario suite** run for `baseline_zero.py` (never cue) and for the final `team_submission.py`. Numbers are the scorer's own "Weighted Auto Score".
+
+| stand-in hidden stint | n | never-cue suite | ours suite | ratio |
+|---|---|---|---|---|
+| never-cue **fails** the hidden gates (all 12 are endgame-type) | 12 | 33.15 | 75.26 | **2.27×** (2.18–2.30) |
+| never-cue passes the hidden gates | 12 | 52.96 | 76.16 | 1.44× (1.35–1.53) |
+| all | 24 | 43.06 | 75.71 | 1.76× |
+
+  - Our policy passed the gates on all 24 hidden stand-ins (62.5–80.6 on the hidden stint).
+- `base_dist.py 1000 100000` (fast simulator, never-cue only): never-cue fails the gates on 100 % of 520 endgame-type stints, 32.7 % of composites, 24.0 % of singles; 65.8 % overall, mean score 24.1.
+- What this means for the target:
+  - If never-cue **fails** the real hidden stint, its suite score is exactly 33.15 and 2× needs 66.30, i.e. at least 43.0 on the hidden stint from us. We score 62–75 there with no failures in any validation run: 2× holds with margin.
+  - If never-cue **passes** the real hidden stint it scores at least 53 there (45 pace + 8 chatter), its suite score is at least 49.71, and 2× would need 99.4 of 85 points. No policy can reach 2× in that case; a perfect 85 would be 1.71×.
+  - So whether 2× is met is decided by the hidden file, not by anything left to tune. The file is not in the data directory and cannot be checked here. Its name (stress test) and its last phase (`PHASE5_LOW_SOC_ENDGAME`, IR × 1.25) point to a stint never-cue fails, as it fails ds1 and ds5, but that is an inference.
+- Temporary folder `_suite_check` (copies of the public files and plots, ~150 MB) deleted after the run.
+
+**4.58 Second stop-hook feedback: 2× still unverified, and "nothing left to tune" is not an answer to "keep improving"**
+
+- Both points taken. The real hidden file is not here, so 2× on it cannot be shown by anyone without the file. What can be done: (a) tighten the evidence on whether never-cue fails the hidden stint, (b) go back to improving the score.
+- (a) From the organizers' own material. The readme (section 4) describes the private judging lap as "Lap 22, 6.5 % → 2.02 % SoC … noisy internal resistance, low-SoC sag (392.8 V), and tight reserve margin". Logged end-of-stint values of the public files against the official never-cue result:
+
+| public file | logged end SoC | logged energy | logged lowest V | official never-cue result |
+|---|---|---|---|---|
+| unmanaged (ds1) | 0.28 % | 4.699 kWh | 392.0 | **FAIL** (scorer SoC −1.8 %, 387 V) |
+| time-optimal (ds5) | 5.00 % | 4.555 kWh | 392.0 | **FAIL** (scorer SoC −2.4 %, 315 V) |
+| lift-and-coast (ds2) | 43.30 % | 2.872 kWh | 461.9 | pass, 78.00 |
+| hard push (ds3) | 40.72 % | 2.953 kWh | 462.6 | pass, 78.00 |
+| noisy (ds4) | 42.45 % | 2.868 kWh | 443.0 | pass, 78.00 |
+
+  - The scorer's own never-cue run ends 2–13 points of SoC below the logged value (it books 9–23 % more energy than the log). A stint that ends at 2.02 % logged SoC lies between ds5 (5.00 %) and ds1 (0.28 %), both of which never-cue fails; to pass, the scorer would have to book at most 6 % more than the log, less than on any public file, and the hidden branch additionally raises the pack resistance by 25 % in its last two phases.
+  - So if the private judging lap is the last lap of the hidden 22-lap stint (same lap number, same description as the scorer's `PHASE4_NOISY_HIGH_IR` / `PHASE5_LOW_SOC_ENDGAME`), never-cue fails it, its suite score is 33.15, and 2× needs 43 from us on that stint. That link is the one step I cannot check.
+- (b) Back to tuning, with the paired test on fresh seeds each time (local, 16 processes; the box is gone):
+
+| change (seeds) | difference | paired SE |
+|---|---|---|
+| `row_pmin` 1.25 (140000, n 96) | −0.138 | 0.053 |
+| `row_pmin` 1.8 | +0.168 | 0.038 |
+| `row_pmin` 2.2 | +0.245 | 0.045 |
+| `row_pmin` 2.7 | +0.275 | 0.045 |
+| `row_pmin` 3.3 / 4.0 / 5.0 / 7.0 | +0.192 / +0.127 / +0.115 / +0.114 | ≈ 0.05 |
+| `row_pmin` 2.0 / 2.5 / 3.0 (150000, n 240) | +0.240 / **+0.335** / +0.281 | 0.039 / 0.046 / 0.048 |
+| back from 2.5 to 1.5 (160000, n 200) | −0.291 | 0.045 |
+| `row_f1` 0.5 / 1.5 / 2.5 | −0.092 / −0.028 / −0.077 | 0.02–0.04 |
+| `pl_dt` 2.65 + hard stop 2.8 | +0.011 | 0.006 |
+| with floor 2.5: `row_target` 25.2 · `row_front` 1.0 · `row_min_laps` 5 / 10 | +0.024 · −0.040 · −0.012 / +0.051 | 0.010 · 0.020 · 0.008 / 0.046 |
+| `row_w_max` 1 / 8 · `row_eco` 1.2 / 2.0 · `row_clear` 3 / 9 · `row_off` 0.002 (170000, n 200) | −0.004 / +0.005 · 0 / 0 · +0.059 / −0.003 · −0.058 | all within 2 SE except `row_off` |
+| `row_tscale` 0.7 / 1.5 / 2.5 / 100 (180000, n 200; pessimism factor on the tabulated seconds behind the floor) | −0.027 / +0.013 / +0.005 / −0.011 | 0.01–0.02 |
+
+- **One real lever found: the time-price floor `row_pmin`.** It is the lowest price (percent of SoC per second) the row mode accepts once the stint is projected to end more than 3 s down. I had set it to 1.5 from the scoring rule (a second costs 1.5 points, a percent earns 1). Measured optimum is about 2.5: +0.34 ± 0.05 overall, +0.49 on endgame-type stints, confirmed on three independent seed sets, public unchanged (76.89–76.92 for 2.2–5.0). The rule's 1.5 is the break-even only if the row's tabulated seconds and percent are exact; the realised exchange is worse (savings beyond the 25 % cap score nothing, and the tabulated time is open-loop), so the nominal floor has to sit higher.
+- I was wrong to call the controller tuned out in 4.50: that judgement came from knobs that move the plan, and this one moves the stopping rule, which I had taken from theory and never tested.
+- **Adopted `row_pmin` 2.5.** Public (fast simulator) 76.90: ds1 73.65 · ds2 80.43 · ds3 75.49 · ds4 80.38 · ds5 74.39. Previous file kept as `team_submission_rowv5_pmin15.py`. `row_tscale` stays in the file at 1.0 (no effect).
+- Local validation chain started on this file (md5 `f7b2770c…`): gate check 1,500 normal + 700 extreme + 700 noisy (seeds 200000+), the official full-suite comparison of 4.57 on the same 24 stand-ins, `final_check.py 300`, stitch, scaling and HID playback.
+
+**4.59 Validation of the `row_pmin` 2.5 file (md5 `f7b2770c…`), all local**
+
+- Official scorer, public data: **76.90 / 85** — ds1 73.65 · ds2 80.43 · ds3 75.49 · ds4 80.38 · ds5 74.39, all PASS (`solution/results.json`, plots in `solution/eval_plots/`). Fast simulator gives the same five numbers.
+- Gate check `review_check.py '[{}]' 1500 700 700` on seeds 200000+ (`final2_gate.out`):
+
+| suite | n | mean | gate failures | lowest final SoC | lowest V |
+|---|---|---|---|---|---|
+| normal | 1,500 | 73.87 | 0 | 11.34 % | 399.6 |
+| extreme | 700 | 71.85 | 0 | 13.24 % | 398.9 |
+| noisy (current SD 4 A) | 700 | 73.80 | 0 | 11.77 % | 395.3 |
+
+- `final_check.py 300` (`final2_check.out`): all 74.04 (single 77.79, composite 73.58, endgame 72.94), 0 gate failures, lowest V 400.3. Official hidden branch against the fast simulator on three stints: 74.64 / 72.89 / 70.02 in both.
+- Stitched public files (`final2_stitch.out`): all six pass, 60.0–74.6 (three of them fail outright with the pre-row-mode policy). Scaled ds1/ds5 ×1.08–1.22 (`final2_scaled.out`): all pass, 71.9–74.4. HID playback (`final2_hid.out`): 9 / 12 / 9 pulses, shortest 7 rows, derate rows 0 / 16 / 0 (none on the noisy file).
+- Official full-suite comparison on the 24 stand-in hidden stints of 4.57, this file (`official_suite_final.out`):
+
+| group | n | never-cue suite | ours suite | ratio |
+|---|---|---|---|---|
+| never-cue FAILS the hidden gates | 12 | 33.15 | 75.31 | **2.27×** (2.18–2.30) |
+| never-cue passes the hidden gates | 12 | 52.96 | 76.22 | 1.44× (1.35–1.53) |
+| all | 24 | 43.06 | 75.76 | 1.76× |
+
+  Our policy passes the hidden gates on all 24. The 2× statement therefore still stands or falls with whether never-cue fails the real hidden stint (evidence for that in 4.58 (a); not checkable without the file).
+- Where the remaining points are (`stints.py 96 70000`, `stints_pmin25.out`): mean 74.50. Row-mode stints (n 73) 72.88: pace 44.17, chatter 0.00 (given up by design), F1 4.40. Pulse stints (n 23) 79.66: pace 44.99, chatter 8.00, F1 2.36 of 7 with 2.83 of the 3 free seconds used. Worst stints are derate-heavy endgame types (70038 60.3, 70054 65.8, 70076 67.3) and composites that turn low late (63–66).
+- Perfect-knowledge shield (`oracle_shield.py 96`, endgame-type stints): policy 72.34 with 77 forced-lift ticks per stint (lowest V 400.8); a shield that knows the row's true power and resistance 73.63 with 17 ticks (lowest V 392.3); policy with `v_guard_margin` 2 V 72.65 (398.5 V); policy with derate hold 0 72.45. So the shield's caution costs about 1.3 points on endgame-type stints, and the margin and hold knobs recover only 0.1–0.3 of it. The rest sits in the power estimate itself (calibration factor, +4 %/+10 %, and a blanket +1.8 kW allowance for catch-up power).
+
+**4.60 Looking for the next lever: shield parts, and hindsight ceilings for both modes**
+
+- *Shield, split into parts.* `oracle_shield.py` now has an `oracle_mode` (research hook in the policy, never set in the submission): give the shield only the true power, only the true resistance, or only the true catch-up power. 96 endgame-type stints (seeds 80000+):
+
+| shield knows | total | forced-lift ticks | lowest V |
+|---|---|---|---|
+| nothing extra (the policy) | 72.34 | 77 | 400.8 |
+| everything, margin 0.3 V | 73.61 | 18 | 392.3 |
+| true power only | 73.24 | 37 | 398.2 |
+| true resistance only | 72.73 | 61 | 398.5 |
+| true catch-up power only | 72.34 | 77 | 400.8 |
+
+  - The idea I had announced (replace the blanket +1.8 kW catch-up allowance by the computed value) is worth exactly nothing: on the rows where the shield decides, the car is always more than 0.27 m/s behind the logged speed, so the scorer's catch-up term is at its 12 kW cap and the blanket is the true value. Dropped.
+  - `probe_shield.py` (same stints, 17,124 rows within 25 V of the cutoff): true logged power over the policy's estimate has mean 0.9966, SD 0.0113 outside the "risky" rows (99.9th percentile 1.042, largest 1.049, against the 1.04 allowance) and SD 0.036 on risky rows (largest 1.27, against 1.10). That spread is the sensor noise between logged current and logged power on the same row; the policy cannot see the row's power before answering, so this part of the +0.9 is not recoverable.
+  - The resistance estimate is exact: the ratio of true to used resistance is 0.9804 on every row, i.e. the only error is the policy's own ×1.02 factor. (The scorer computes the bus voltage it reports from the same resistance it then uses on that row.) Made a knob, `r_factor` (default 1.02, behaviour unchanged). Removing it is the same trade as a smaller voltage margin: about 1.3 V of headroom for about +0.4 on endgame-type stints. Measured below.
+- *Scorer re-read* (chatter, window and speed rules, `test.py` lines 236–300) against the policy: nothing new. The lift window is `10 ≤ dist ≤ 85 m and brake == 0`; chatter stretches (`dist ≤ 90 m`) are long, 130–250 rows, because the braking zones are less than 90 m apart, so a lap has only three stretches (145–558 m, 587–923 m, 932–131 m) with three to five windows each. One pulse per stretch therefore reaches only one cluster of window rows; a second pulse costs 2 events = 0.09 points and a typical cluster of free rows (driver already off the throttle, 7–18 rows) is worth 0.01–0.02.
+- `fp_break.py` (where the lift-window errors are): ds2 TP 1,907 / FP 1,054 (847 of them rows with brake > 0 inside a pulse) / FN 6,098 (1,758 of them free rows the single pulse cannot reach). ds1 (row mode) TP 3,032 / FP 598 / FN 4,973, no free row missed.
+- *Hindsight ceiling for pulses* (`hind_pulse.py`: every interval of every stretch simulated with the scorer's dynamics, the best one per stretch taken at a time price, the file scored exactly):
+  - ds2 (pulse stint): best 80.80 at 1.89 s lost (lift-window 2.80), about 80.9–81.0 if the full 2.8 s were used; the policy scores 80.43 (2.43). `hind_cmp.py` shows the policy's pulses sit where the hindsight ones do in two of three stretches. So pulse mode is within about 0.4–0.5 of what one interval per stretch can give with full knowledge of the file.
+  - ds1 (energy stint), with the saved energy in the objective: best 70.85 (gain 18.1 % for 4.5 s). Row mode scores 73.65 on it. One interval per stretch cannot match the flicker even in hindsight, so giving up the 8 chatter points there is right.
+  - Side result: intervals alone can gain time (ds2 −3.06 s with 800 window rows, ds1 −2.6 s with +5.8 % SoC), the effect of 4.42.
+- ds3 (75.49, below never-cue's 78.00) is the known price of the eager row-mode entry (4.4x: sustainable-only entry gives ds3 +4.7 and ds1 −4.8 and loses about 2 points on the generated stints). During the first seven laps ds1 and ds3 use the same energy per lap to within 1–4 % (0.3227 / 0.3214 kWh on lap 1, 0.3368 / 0.3326 on lap 2) and have identical brake traces, so the energy projection that drives the entry decision cannot separate them. *(Correction after the advisor asked for the evidence: I first wrote that the laps are the same. They are not; the throttle differs on 73 % of the rows (ds3 78 % where ds1 has 66 %, different lift points), current correlation 0.81.)* A rule keyed on those throttle traces would be fitted to two files, and the generated stints are cut from the same two files, so it could only be validated in a circle. Left as it is.
+- *Resistance allowance measured* (`regret2.py 240 210000`, paired against the default):
+
+| variant | difference | paired SE | lowest V in the sample |
+|---|---|---|---|
+| default (`r_factor` 1.02, margin 4 V) | – | – | 400.0 |
+| `r_factor` 1.01 | +0.045 | 0.010 | 399.2 |
+| `r_factor` 1.00 | +0.101 | 0.020 | 397.2 |
+| `v_guard_margin` 3 V | +0.033 | 0.008 | 399.2 |
+
+  +0.10 on the generated stints is about +0.03 on the suite (weight 2.5 of 8), bought with 2.8 V of the worst-case headroom on the one gate that zeroes the hidden stint. Not taken; `r_factor` stays 1.02.
+- **No change adopted in this round.** The submission's behaviour is that of 4.59 (the file gained the `r_factor` knob at its old value and the research-only `oracle_mode` hook). What is left on the table, as far as I can measure it: about 0.4 on pulse stints (hindsight placement), about 0.1 on energy stints for voltage headroom I am not willing to spend, 0.2 points per spare second in row mode (4.5x, dropped for the risk of running over 3 s), and the ds3-type misclassification that cannot be known in time.
+- File md5 after adding the knob and the research hook: `15cf9960…`; official scorer on it: 76.90 (ds1 73.65 · ds2 80.43 · ds3 75.49 · ds4 80.38 · ds5 74.39), identical to 4.59. `final_check.py 300` re-run on this file as an equality check (result below).
+- Equality check: `final_check.py 300` on the new file (`final3_check.out`) is byte-identical to the run on the validated file (`final2_check.out`). The full validation chain of 4.59 ran on the behaviour-identical predecessor `f7b2770c…`. Shipping file saved as `team_submission_rowv6_final.py`.
+- *Row mode against hindsight* (advisor: the one mode I had not bounded). `row_ceiling.py 60 220000`: every stint run with the adaptive price and with the row price held constant at each of the 14 grid values (research override `row_price_override`):
+
+| stints that use row mode | n | adaptive | best constant per stint (hindsight) | best single constant |
+|---|---|---|---|---|
+| endgame-type | 60 | 71.37 | 71.60 (+0.23 ± 0.08) | 70.81 at 2.7 (−0.56 ± 0.12) |
+| composite | 43 | 72.69 | 72.56 (−0.13 ± 0.08) | 72.07 at 2.7 (−0.61 ± 0.10) |
+| both | 103 | 71.92 | 72.00 (+0.08 ± 0.06) | 71.34 at 2.7 (−0.58 ± 0.08) |
+
+  The adaptive price beats every constant price on 48 of 103 stints and is within 0.08 ± 0.06 of picking the best constant in hindsight. The price control is done; what is left in row mode is not in the price.
+- User answered "yes" to the standing question "Commit today's work to the repository?" → committed (no push). User also switched on multi-agent orchestration (ultracode); subagents stay non-Fable as instructed earlier.

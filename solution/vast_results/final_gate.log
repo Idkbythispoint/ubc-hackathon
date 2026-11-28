@@ -1,0 +1,9 @@
+{} PUBLIC [73.65, 80.44, 75.49, 80.38, 74.36] weighted 76.90
+   std      n 4000 mean 73.71 | fails 0 (soc 0, volt 0) | min final SoC 12.84 min V 399.4 | base SoC min -9.2 med -1.4 | mean chatter 1485
+   extreme  n 2000 mean 71.42 | fails 0 (soc 0, volt 0) | min final SoC 12.88 min V 398.5 | base SoC min -14.6 med -8.3 | mean chatter 1809
+   noise    n 2000 mean 73.60 | fails 0 (soc 0, volt 0) | min final SoC 15.16 min V 393.9 | base SoC min -7.5 med -1.4 | mean chatter 1506
+{'row_rule': False} PUBLIC [64.2, 80.44, 80.15, 80.38, 63.53] weighted 74.03
+   std      n 4000 mean 66.89 | fails 0 (soc 0, volt 0) | min final SoC 3.57 min V 398.0 | base SoC min -9.2 med -1.4 | mean chatter 15
+   extreme  n 2000 mean 60.53 | fails 0 (soc 0, volt 0) | min final SoC 3.31 min V 396.8 | base SoC min -14.6 med -8.3 | mean chatter 48
+   noise    n 2000 mean 66.42 | fails 1 (soc 0, volt 1) | min final SoC 4.17 min V 390.5 | base SoC min -7.5 med -1.4 | mean chatter 20
+      failing seeds: [(100130, ('volt',), 390.5, 25.11)]

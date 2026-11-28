@@ -15,6 +15,7 @@ from labels2 import PRICES
 ARCHS = [(32, 16), (64, 32), (64, 64)]
 TAUS = [0.15, 0.3, 0.6, 1.2]
 SEEDS = [0, 1, 2]
+BATCH = 8192      # 1.6 million rows: large batches keep the GPU busy instead of the Python loop
 
 def load(paths, tau):
     X, Y, G = [], [], []
@@ -52,14 +53,14 @@ def train_one(X, Y, G, arch, seed, epochs, dev):
     with torch.no_grad():
         net[-1].bias.fill_(float(Yt.mean()))
     opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=1e-4)
-    n = len(Xt); steps = epochs * ((n + 511) // 512)
+    n = len(Xt); steps = epochs * ((n + BATCH - 1) // BATCH)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
     best = (1e9, None)
     for ep in range(epochs):
         perm = torch.randperm(n, device=dev)
         net.train()
-        for k in range(0, n, 512):
-            idx = perm[k:k + 512]
+        for k in range(0, n, BATCH):
+            idx = perm[k:k + BATCH]
             loss = torch.mean((net(Xt[idx])[:, 0] - Yt[idx]) ** 2)
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
         net.eval()
@@ -76,7 +77,7 @@ def train_one(X, Y, G, arch, seed, epochs, dev):
     return {"mu": mu, "sd": sd, "W": W, "b": b}, tr, best[0], base
 
 if __name__ == "__main__":
-    args = sys.argv[1:]; out = "brains"; epochs = 60
+    args = sys.argv[1:]; out = "brains"; epochs = 30
     if "--out" in args:
         k = args.index("--out"); out = args[k + 1]; args = args[:k] + args[k + 2:]
     if "--epochs" in args:

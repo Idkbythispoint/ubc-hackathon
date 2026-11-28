@@ -4,8 +4,8 @@ import sys, numpy as np
 from multiprocessing import Pool
 import fastsim as fs, gen, harness as h
 _track = None
-VARIANTS = [("policy", {}, False), ("oracle hold0", {"derate_hold": 0}, True), ("oracle hold4", {}, True),
-            ("policy margin2", {"v_guard_margin": 2.0}, False), ("policy hold0", {"derate_hold": 0}, False)]
+VARIANTS = [("policy", {}, False), ("oracle full", {}, "full"), ("true power", {}, "p"), ("true resistance", {}, "r"),
+            ("true catch-up", {}, "catch")]
 def work(seed):
     global _track
     if _track is None: _track = fs.load_track()
@@ -18,8 +18,9 @@ def work(seed):
                 ref_v = sc.speed[i] / 3.6
                 vn = 0.75 * v + 0.25 * ref_v
                 catch = min(12.0, 295.0 * vn * max(0.0, ref_v - vn) / 0.1 / 1000.0)
-                return min(75.0, max(0.0, sc.pwr[i]) + 0.15 * catch), sc.rint[i]
+                return min(75.0, max(0.0, sc.pwr[i]) + 0.15 * catch), sc.rint[i], catch
             m.CONFIG["oracle_fn"] = ofn
+            m.CONFIG["oracle_mode"] = orc
         r = fs.score(sc, _track, fs.run(sc, _track, step_fn=m.step), base=base)
         out.append((r["total"], r["pace"], r["energy"], r["chatter"], r["f1"], r["dt"], r["min_v"], m._POLICY.n_derate))
     return out

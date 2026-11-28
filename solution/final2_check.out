@@ -1,0 +1,11 @@
+{} PUBLIC [73.65, 80.43, 75.49, 80.38, 74.39] weighted 76.90 | price ranges ['0.69-3.00', '0.53-0.74', '0.66-2.84', '0.61-1.13', '0.69-3.00']
+   single    n   56 mean 77.79 gate fails 0 | price min 0.534 max 3.000 | min final SoC 19.56 min V 418.3
+   composite n   89 mean 73.58 gate fails 0 | price min 0.301 max 3.000 | min final SoC 19.43 min V 402.8
+   endgame   n  155 mean 72.94 gate fails 0 | price min 0.302 max 3.000 | min final SoC 18.61 min V 400.3
+   ALL       n  300 mean 74.04 gate fails 0 | price min 0.301 max 3.000 | min final SoC 18.61 min V 400.3
+seed 50001 fastsim: total 74.64 base SoC -2.3 -> 23.3 minV 406 fails []
+          official: hidden_stress_22lap  PASS          1422->1424s         -2.3->23.3%         279->406V     1954   0.663   74.64
+seed 50002 fastsim: total 72.89 base SoC -3.3 -> 25.5 minV 403 fails []
+          official: hidden_stress_22lap  PASS          1420->1424s         -3.3->25.4%         256->403V     1785   0.684   72.89
+seed 50003 fastsim: total 70.02 base SoC -1.8 -> 26.3 minV 404 fails []
+          official: hidden_stress_22lap  PASS          1427->1432s         -1.8->26.3%         267->404V     1416   0.536   70.02

@@ -1,0 +1,8 @@
+base           ALL 73.62 | single 77.54 composite 72.94 endgame 72.42 | base<23 72.08 (n753) 23-27 74.73 (n51) >27 79.23 (n196) | fails 0 minV 398.0 minSoC 17.60 mean dt 3.73
+ml9            ALL 73.70 | single 77.54 composite 73.22 endgame 72.41 | base<23 72.14 (n753) 23-27 75.34 (n51) >27 79.23 (n196) | fails 0 minV 398.0 minSoC 11.06 mean dt 3.62
+ml12           ALL 73.59 | single 77.54 composite 73.10 endgame 72.27 | base<23 71.99 (n753) 23-27 75.51 (n51) >27 79.23 (n196) | fails 0 minV 398.0 minSoC 9.81 mean dt 3.60
+fl_cap2        ALL 73.65 | single 77.56 composite 72.99 endgame 72.43 | base<23 72.12 (n753) 23-27 74.89 (n51) >27 79.21 (n196) | fails 0 minV 398.0 minSoC 17.60 mean dt 3.69
+fl_cap2_ml9    ALL 73.72 | single 77.56 composite 73.26 endgame 72.43 | base<23 72.17 (n753) 23-27 75.51 (n51) >27 79.21 (n196) | fails 0 minV 398.0 minSoC 10.42 mean dt 3.57
+fl_cap3_ml12   ALL 73.61 | single 77.57 composite 73.13 endgame 72.28 | base<23 72.00 (n753) 23-27 75.67 (n51) >27 79.23 (n196) | fails 0 minV 398.0 minSoC 9.33 mean dt 3.57
+m0             ALL 73.63 | single 77.58 composite 72.96 endgame 72.41 | base<23 72.09 (n753) 23-27 74.89 (n51) >27 79.24 (n196) | fails 0 minV 398.0 minSoC 17.60 mean dt 3.72
+m5             ALL 73.57 | single 77.05 composite 73.08 endgame 72.44 | base<23 72.18 (n753) 23-27 72.57 (n51) >27 79.14 (n196) | fails 0 minV 398.0 minSoC 17.60 mean dt 3.72

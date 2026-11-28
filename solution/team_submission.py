@@ -5,25 +5,34 @@ BC Hacks FSAE EV — lift-and-coast strategy (standalone submission).
 
 How it works
 ------------
-1. PRICE RULE (when to lift).  On the approach to a chosen braking zone the cue
-   switches on when the time left until the driver's brake point drops below
+Every 0.1 s the policy asks what a lift on this row would be worth:
 
-        T* = KAPPA * m * v^2 / (ETA * price * E_POINT)
+        value = energy saved (% SoC) + lift-window credit - price * seconds lost
 
-   i.e. kinetic energy divided by a "price of energy" (seconds of lap time we
-   are willing to pay per % of battery).  A low price gives long coasts, a
-   high price short ones.  This is the co-state threshold rule of the racing
-   optimal-control literature, written for this simulator.
+(`_rowval`).  The seconds depend on how far away the driver's next brake point
+is, because from there on the car is back on its logged speed; brake points
+are remembered from the laps already driven (`_dist_brake`).
 
-2. BRAIN (what the price should be).  Once per lap a small neural network
-   (weights embedded below, plain-Python forward pass) reads the state of the
-   stint and outputs the price.  A deterministic guard overrides it when the
-   projected finish would breach the 2 % SoC / 392 V gates.
+1. LEARNED PULSES - stints that would finish above 25 % SoC without any cue.
+   One pulse per run of track that lies within 90 m of a braking zone, so the
+   light cannot chatter.  A shadow run of the row rule finds the best place
+   for that pulse on every lap; the next lap of the same type puts it there.
+   The price follows the time budget (the first 3 s lost are free).
 
-3. SHIELD (what may never happen).  One cue pulse per zone pass (latched, so
-   sensor noise cannot make it chatter), never while braking, never in a
-   corner tighter than 40 m, and an emergency "derate" cue if the pack
-   voltage is about to cross the cutoff.
+2. ROW MODE - stints that would finish below 25 %, where every saved percent
+   scores.  Each row is decided on its own value.  The price for the coming
+   lap is read from a table of what each of 14 prices would have saved and
+   cost on the last lap, so that the stint ends 25 % up.  This switches the
+   light dozens of times a lap and gives up the chatter score on purpose;
+   CONFIG["row_rule"] = False keeps the one-pulse behaviour everywhere.
+
+3. BRAIN - a small neural network (weights embedded below, plain-Python
+   forward pass) sets the price for the first lap and for stretches of track
+   that have not been learned yet.
+
+4. SHIELD - a forced lift when the pack voltage is predicted to come within
+   4 V of the 392 V cutoff, and a guard that lowers the price when the
+   projected finish would breach the 2 % SoC gate.
 
 No third-party imports: the file runs on a bare Python 3.9+.
 """
@@ -62,6 +71,8 @@ CLEAN_TABLES = {
     10: [23, 41, 35, 85, 34, 46, 76, 58, 74, 68, 20, 73, 39, 8, 66],
     0: [85, 67, 35, 85, 34, 77, 76, 58, 74, 85, 20, 73, 76, 8, 66],
 }
+# price grid of the row rule's per-lap response table (% SoC per second)
+ROW_PRICES = (0.8, 1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 4.0, 5.0, 6.5, 9.0, 14.0, 30.0)
 SOC_TARGET = 2.8                          # finish-SoC the guard protects (gate is 2.0)
 B_FLOOR = -7.0                           # lowest physically possible no-cue finish SoC (from 100 %)
 PRICE_MIN = 0.30                          # below this the primary pulses are already as long as the straights allow
@@ -84,8 +95,10 @@ CONFIG = {
     "price_hi": 3.0,
     "b_floor": B_FLOOR,      # lowest no-cue finish the guard will plan for (gate SoC, %)
     "primary": PRIMARY,      # the three zones (one per chatter stretch) that get a lift pulse every lap
-    "primary_low": None,     # alternative three zones for stints whose no-cue finish is projected below low_mode_soc
-    "low_mode_soc": 22.0,
+    "primary_low": (0, 3, 14), # alternative three zones for stints whose no-cue finish is projected below low_mode_soc
+    "low_mode_soc": 15.0,
+    "pulse_end_brk": 0.0,    # a lift pulse ends when the brake exceeds this (%, the scorer coasts up to 1 %)
+    "r_factor": 1.02,        # shield: allowance on the measured pack resistance
     "hold_all": True,        # hold the light through no-effect rows after ANY cue (lift, derate), not only lift pulses
     "tail": True,            # keep the light on after a pulse while the driver brakes / stays off throttle
     "limp": True,            # last-resort SoC protection: hold the cue on at the roll-home reserve
@@ -97,6 +110,46 @@ CONFIG = {
     "seam_samples": 2,       # fresh calibration samples needed after a lap start
     "seam_den": 0.0008,      # ...and enough measured energy (kWh, weighted) behind them
     "cur_ramp": 0.0,         # shield adds this share of the last rise in current (ramp + sensor noise)
+    # --- row rule (stints whose no-cue finish is below 25 %: every saved percent scores)
+    "row_rule": True,
+    "row_soc": 25.0,         # the scorer's threshold on the no-cue finish
+    "row_margin": 0.2,       # safety margin on our projection of that finish, % ...
+    "row_margin_lap": 0.02,  # ... plus this much per lap still to go
+    "row_clear": 6.0,        # a projection this far below the threshold needs no confirmation lap
+    "row_hyst": 1.5,         # leave row mode only when the projection is this far above the threshold
+    "row_target": 25.5,      # % SoC to save by the finish (the energy score is full at 25)
+    "row_price0": 3.0,       # price (% SoC per second) until a lap of history exists
+    "row_pmin": 2.5,         # once more than 3 s are lost, a second costs 1.5 points: never pay more per %
+    "row_off": 0.0,          # hysteresis: stay on while the row value is above -row_off
+    "row_f1": 1.0,           # weight of the lift-window (F1) term in the row value
+    "row_horizon": 3,        # brake horizon: 0 none, 1 track zones, 2 brake points of the last lap, 3 lap memory
+    "row_trust": 0.4,        # max mean error (m/s) of the logged-speed estimate before the row rule is switched off
+    "row_tscale": 1.0,       # factor on the tabulated seconds when projecting the finish for the price floor
+    "row_min_laps": 7,       # row mode is not entered with fewer laps left than this
+    "pl_floor_e": True,      # pulses: once the time budget is gone, energy too must pay 1.5 %/s
+    "pl_lap_cap": 0.0,       # pulses: a lap may spend at most this many times its share of the time budget ...
+    "pl_lap_min": 0.25,      # ... but at least this many seconds
+    "row_tab_mix": 0.0,      # row mode plans with this share of the stint-average response table (rest: last lap)
+    "row_derate_hold": 4,    # extra ticks a voltage derate is held in row mode
+    "row_use_avg": False,     # row mode needs the stint-average pace to agree with the recent pace
+    "row_sust_only": False,   # row mode only if the current pace is sustainable (finish above the physical floor)
+    "row_definite": True,    # ... or once even an economical finish (row_eco per lap) cannot reach 25 %
+    "row_eco": 1.6,          # % per lap of the most economical driving seen in the logs
+    "row_front": 0.85,       # plan to have the target saved after this share of the remaining laps
+    # --- learned pulses: one lift pulse per chatter stretch, placed where the row values of the last lap were best
+    "pulse_learn": True,
+    "pl_memory": True,       # take the pulse position from the remembered lap that matches this one
+    "pl_dt_hard": 2.95,      # with only the lift-window score to gain, stop paying time here
+    "row_w_max": 30.0,       # row mode: upper limit of the lift-window weight
+    "pl_pre": 3.0,           # start at most this many metres before last lap's pulse start
+    "pl_post": 30.0,         # ... and not later than this many metres after its end
+    "pl_off": 0.003,         # a pulse survives rows worth down to -pl_off (% SoC) before its planned end
+    "pl_min": 0.0,           # smallest pulse value worth a cue
+    "pl_dt": 2.8,            # seconds of the free 3 s we plan to use by the finish
+    "pl_price_e": 1.5,       # starting price when energy counts (% SoC per second)
+    "pl_price_f": 0.5,       # starting price when only the lift-window score counts (points per second)
+    "pl_gamma": 0.6,         # gain of the per-lap price feedback
+    "save_acc": 2,           # bookkeeping of saved energy: 1 = simple, 2 = with catch-up energy of both runs
 }
 
 _OCV_X = (0.00, 0.05, 0.15, 0.50, 0.85, 1.00)
@@ -241,6 +294,56 @@ class Policy:
         self.p_peak = 0.0         # recent peak power demand
         self.total_laps = TOTAL_LAPS_NOMINAL
         self.log = []             # (lap, price, n_extra) decisions, for debugging / HMI
+        # row rule
+        self.row_mode = False     # stint is one where every saved percent scores
+        self.row_on = False       # row rule had the cue on at the previous step
+        self.row_price = CONFIG["row_price0"]
+        self.sh_s = [0.0] * len(ROW_PRICES)   # this lap: % SoC each grid price would have saved
+        self.sh_t = [0.0] * len(ROW_PRICES)   # ... and the seconds it would have cost
+        self.pl_budget = 0.2      # seconds per lap the pulses may spend (time budget over the laps left)
+        self.sh_last = None       # the same table for the last complete lap
+        self.sh_sum = None        # ... and summed over all complete laps
+        self.sh_n = 0
+        self.ref_last = None      # logged speed estimated for the previous row
+        self.ref_err = 0.0        # running mean error of that estimate (m/s)
+        self.ref_bad = 0
+        self.brk_cur = []         # lap positions where the driver started braking, this lap
+        self.brk_prev = []        # ... and on the previous lap
+        self.lap_brk = []         # the same for the last few complete laps (lap memory)
+        self.mem_best = None
+        self.mem_idx = None
+        self.mem_miss = 99
+        self.mem_due = 0
+        self.lap_plans = []       # pulse plans (stretch key -> pulse) of the same remembered laps
+        self.plan_cur = {}
+        self.row_w = 1.0          # weight of the lift-window term in row mode (raised while time is to spare)
+        self.row_gate = False
+        self.row_energy = True    # row mode is saving energy (False: only the lift-window score is left)
+        self.mu_rf = CONFIG["pl_price_f"]
+        self.totd0 = None
+        self.proj_b = None
+        self.n_row = 0
+        self.prev_pref = 0.0
+        self.row_seen = 0         # consecutive laps whose projection asked for row mode
+        self.row_corr = 1.0       # realised / tabulated saving of the row rule
+        self.row_lap_full = False
+        self.row_price_used = None
+        self.ev = 0               # chatter events so far (mirror of the scorer)
+        self.sw = 0
+        self.lam_e = 1.0          # 1: energy counts, 0: only the lift-window score is left to gain
+        self.mu_e = CONFIG["pl_price_e"]
+        self.mu_f = CONFIG["pl_price_f"]
+        self.t1_price = CONFIG["pl_price_e"]
+        self.dt_at_lap = 0.0
+        self.sv = None            # speed of the shadow run (row rule without the one-pulse limit)
+        self.s_on = False
+        self.sp = None            # shadow pulse being built: [start, cum, best, best_end]
+        self.sbest = None         # best shadow pulse of the current stretch: (value, start, end)
+        self.pwin = {}            # stretch key -> (start, end, value) of last pass's best pulse, or None
+        self.st_key = None        # current chatter stretch (None on rows more than 90 m from a brake zone)
+        self.st_plan = "legacy"
+        self.st_cue = False
+        self.st_fired = False
         self.feat_log = []        # brain inputs at each lap start (used to build training data)
 
     @staticmethod
@@ -318,7 +421,289 @@ class Policy:
             if self.low_mode:
                 prim = CONFIG["primary_low"]
         self.active = set(prim) | set(ESCALATION[: self.n_extra])
-        self.log.append((self.lap_idx, round(self.price, 3), self.n_extra))
+        if (CONFIG["row_rule"] or CONFIG["pulse_learn"]) and h:
+            cfg = CONFIG
+            scale = TOTAL_LAPS_NOMINAL / float(self.total_laps)
+            pack = PACK_KWH / scale
+            laps_left = max(1, self.total_laps - (self.lap - 1))
+            e_rec = sum(x["e"] for x in h[-2:]) / len(h[-2:])
+            base_now = 100.0 - self.e_base / pack * 100.0
+            proj = base_now - laps_left * e_rec / pack * 100.0       # no-cue finish at the current pace
+            lim = cfg["row_soc"] + cfg["row_margin"] + cfg["row_margin_lap"] * laps_left
+            self.proj_b = proj
+            # does energy count? (below 25 % no-cue finish every saved percent is a point)
+            if self.lam_e > 0.5:
+                if proj > lim + 0.3:
+                    self.lam_e = 0.0
+            elif proj < lim:
+                self.lam_e = 1.0
+            # row mode (cue on every worthwhile row, gives up the chatter score)
+            budget_ev = max(25.0, self.total_laps * 8.0)
+            if cfg["row_rule"] and not self.row_mode:
+                # the same projection from the last lap alone: a change of pace must not look like a trend
+                proj_l = base_now - laps_left * h[-1]["e"] / pack * 100.0
+                worst = max(proj, proj_l)
+                if cfg["row_use_avg"]:
+                    # ... and neither must a short burst: the average pace of the whole stint so far has a say
+                    e_all = sum(x["e"] for x in h) / len(h)
+                    worst = max(worst, base_now - laps_left * e_all / pack * 100.0)
+                sustainable = min(proj, proj_l) > self.b_floor_cfg() + 1.5
+                definite = base_now - laps_left * cfg["row_eco"] * scale < cfg["row_soc"] - 0.5
+                late = laps_left < cfg["row_min_laps"]       # too few laps left to earn back the chatter score
+                want = worst < lim and (sustainable or not cfg["row_sust_only"]) and not late
+                self.row_seen = self.row_seen + 1 if want else 0
+                if want and (self.row_seen >= 2 or worst < lim - cfg["row_clear"]):
+                    self.row_mode = True
+                elif cfg["row_definite"] and definite and not late:
+                    self.row_mode = True
+            elif self.row_mode and self.ev < budget_ev and proj > lim + cfg["row_hyst"]:
+                self.row_mode = False
+            # --- price of the learned pulses: feedback on the time budget
+            dtn = self.dt_lost * scale
+            dt_last = dtn - self.dt_at_lap
+            self.dt_at_lap = dtn
+            # laps in which there is still something to gain: with energy at stake only while the
+            # logged car has charge left to spend at its current pace
+            hor = float(laps_left)
+            if self.lam_e > 0.5:
+                e_pct = max(0.05, e_rec / pack * 100.0)
+                hor = max(1.0, min(hor, (base_now - cfg["b_floor"]) / e_pct) * cfg["row_front"])
+            budget = (cfg["pl_dt"] - dtn) / hor
+            self.pl_budget = budget
+            if budget <= 0.003:
+                f = 2.0
+            elif dt_last <= 0.0:
+                f = 0.5
+            else:
+                f = min(2.0, max(0.5, dt_last / budget))
+            f = f ** cfg["pl_gamma"]
+            if len(h) >= 2 and not self.row_mode:
+                if self.lam_e > 0.5:
+                    self.mu_e = min(3.0, max(0.05, self.mu_e * f))
+                else:
+                    self.mu_f = min(3.0, max(0.02, self.mu_f * f))
+            mu = self.mu_e if self.lam_e > 0.5 else self.mu_f
+            gain = self.saved_kwh / pack * 100.0
+            if self.lam_e > 0.5 and gain >= cfg["row_target"]:
+                mu = 60.0
+            self.t1_price = min(cfg["row_pmin"], mu) if mu < 60.0 else mu
+            ovp = cfg.get("pl_price_override")
+            if ovp is not None:
+                self.t1_price = ovp
+            self.row_energy = self.lam_e > 0.5
+            if self.row_mode and not self.row_energy:
+                # row mode, but the no-cue finish is above 25 % after all: only the lift window
+                # is left to score, within the free 3 s
+                if self.row_lap_full:
+                    self.mu_rf = min(3.0, max(0.02, self.mu_rf * f))
+                self.row_price = min(cfg["row_pmin"], self.mu_rf)
+                self.row_gate = False
+                self.row_w = 1.0
+                self.row_lap_full = True
+                self.row_price_used = None
+            elif self.row_mode:
+                # time to spare at the finish is spent on the lift-window score
+                if self.row_lap_full:
+                    proj_dt = dtn + laps_left * max(0.0, dt_last)
+                    if proj_dt < 2.3:
+                        self.row_w = min(cfg["row_w_max"], self.row_w * 1.5)
+                    elif proj_dt > 2.8:
+                        self.row_w = max(1.0, self.row_w / 1.5)
+                self.row_price = self._row_price(laps_left, pack, h, base_now, e_rec)
+                self.row_lap_full = True
+        self.log.append((self.lap_idx, round(self.row_price if self.row_mode else self.t1_price, 3), self.n_extra))
+
+    def b_floor_cfg(self):
+        return CONFIG["b_floor"]
+
+    @staticmethod
+    def _circ(d):
+        if d > LAP_LEN / 2:
+            return d - LAP_LEN
+        if d < -LAP_LEN / 2:
+            return d + LAP_LEN
+        return d
+
+    def _dist_brake(self, lapd, dnb, tgt):
+        """Metres until the driver is expected to brake (the simulator then snaps our
+        speed back to the logged one, so speed lost before that point is forgiven)."""
+        hz = CONFIG["row_horizon"]
+        if hz >= 3 and self.lap_brk:
+            # Lap memory: the remembered lap whose brake points agree best with this lap so far
+            # says where the next one comes.
+            if self.mem_due <= 0 or self.mem_best is None:
+                self.mem_due = 5
+                cur = self.brk_cur
+                best, bs, bi = None, 99, None
+                for ci in range(len(self.lap_brk) - 1, -1, -1):
+                    c = self.lap_brk[ci]
+                    miss = 0
+                    for q in c:
+                        if q > lapd - 4.0:
+                            break
+                        ok = False
+                        for x in cur:
+                            if abs(x - q) < 4.0:
+                                ok = True
+                                break
+                        if not ok:
+                            miss += 1
+                    for x in cur:
+                        ok = False
+                        for q in c:
+                            if abs(x - q) < 4.0:
+                                ok = True
+                                break
+                        if not ok:
+                            miss += 1
+                    if miss < bs:
+                        best, bs, bi = c, miss, ci
+                self.mem_best = best
+                self.mem_idx = bi
+                self.mem_miss = bs
+            self.mem_due -= 1
+            if self.mem_miss <= 2:
+                for q in self.mem_best:
+                    if q > lapd + 0.5:
+                        return q - lapd
+                # nothing left on this lap: first brake point of a remembered lap
+                return LAP_LEN - lapd + min(c[0] for c in self.lap_brk if c)
+            if tgt >= 0:
+                return max(0.0, dnb - self.b_off.get(tgt, 1.0))
+            return None
+        if hz == 2 and self.brk_prev:
+            d_b = 1e9
+            for pz in self.brk_prev:
+                d = pz - lapd
+                if d < 0.5:
+                    late = d > -15.0
+                    if late:
+                        for q in self.brk_cur:
+                            if abs(q - pz) < 20.0:
+                                late = False
+                    d = 1.0 if late else d + LAP_LEN
+                if d < d_b:
+                    d_b = d
+            return d_b
+        if hz >= 1 and tgt >= 0:
+            return max(0.0, dnb - self.b_off.get(tgt, 1.0))
+        return None
+
+    @staticmethod
+    def _rowval(vv, ref_now, p_ref, grade, d_b, scale, pack):
+        """Lifting on this row: % SoC saved, seconds lost (both on the scorer's scale),
+        and the speed after the row with and without the lift."""
+        a_c = -(0.5 * RHO * CDA * vv * vv + CRR * MASS * GRAV + MASS * GRAV * grade / 100.0) / MASS
+        vc = max(1.0, vv + a_c * DT)
+        vd = 0.75 * vv + 0.25 * ref_now
+        catch = MASS * vd * max(0.0, ref_now - vd) / DT / 1000.0
+        if catch > 12.0:
+            catch = 12.0
+        geo = 4.0
+        if d_b is not None:
+            k = d_b / vv / DT
+            if k < 40.0:
+                geo = (1.0 - 0.75 ** max(1.0, k)) / 0.25
+        loss = (vd - vc) * DT / max(1.0, ref_now) * geo * scale
+        save = (p_ref + 0.15 * catch - 0.15) * DT / 3600.0 / pack * 100.0
+        return save, loss, vc, vd
+
+    def _close_pulse(self):
+        sp = self.sp
+        if sp is not None and (self.sbest is None or sp[2] > self.sbest[0]):
+            self.sbest = (sp[2], sp[0], sp[3])
+        self.sp = None
+
+    def _regime(self, proj, laps_left):
+        """Row mode is for stints whose no-cue finish is below 25 % SoC: the scorer
+        then pays one point per percent saved (above 25 % the energy score is full anyway)."""
+        cfg = CONFIG
+        lim = cfg["row_soc"] + cfg["row_margin"] + cfg["row_margin_lap"] * laps_left
+        self.proj_b = proj
+        if self.row_mode:
+            if proj > lim + cfg["row_hyst"]:
+                self.row_mode = False
+        elif proj < lim:
+            self.row_mode = True
+
+    def _row_price(self, laps_left, pack, h, base_now, e_rec):
+        """Price for the coming lap: the one at which the last lap's rows would have
+        saved what is still needed per lap to reach the target."""
+        cfg = CONFIG
+        laps_left = max(1, laps_left)
+        gain = self.saved_kwh / pack * 100.0
+        # The logged car cannot spend more than its pack: at the current pace it only has
+        # energy (and so only offers savings) for this many more laps.
+        e_pct = max(0.05, e_rec / pack * 100.0)
+        laps_fuel = (base_now - cfg["b_floor"]) / e_pct
+        horizon = max(1.0, min(float(laps_left), laps_fuel) * cfg["row_front"])
+        need = (cfg["row_target"] - gain) / horizon
+        # the SoC gate comes first
+        need_gate = (SOC_TARGET + 0.7 - (max(cfg["b_floor"], base_now - laps_left * e_pct) + gain)) / horizon
+        gate = need_gate > need
+        self.row_gate = gate
+        if gate:
+            need = need_gate
+        tab = self.sh_last
+        if tab is None:
+            return cfg["row_price0"]
+        n = len(ROW_PRICES)
+        S = list(tab[0])
+        T = list(tab[1])
+        for j in range(n - 2, -1, -1):
+            if S[j] < S[j + 1]:
+                S[j] = S[j + 1]
+        S_last = S
+        mix = cfg["row_tab_mix"]
+        if mix > 0.0 and self.sh_n >= 2:
+            # the laps to come are not all like the last one: plan with a blend of the last
+            # lap's response and the average response of the stint so far
+            S = [(1.0 - mix) * tab[0][j] + mix * self.sh_sum[0][j] / self.sh_n for j in range(n)]
+            T = [(1.0 - mix) * tab[1][j] + mix * self.sh_sum[1][j] / self.sh_n for j in range(n)]
+            for j in range(n - 2, -1, -1):
+                if S[j] < S[j + 1]:
+                    S[j] = S[j + 1]
+
+        def at(tabv, p):
+            if p <= ROW_PRICES[0]:
+                return tabv[0]
+            for j in range(n - 1):
+                if p <= ROW_PRICES[j + 1]:
+                    w = math.log(p / ROW_PRICES[j]) / math.log(ROW_PRICES[j + 1] / ROW_PRICES[j])
+                    return tabv[j] + w * (tabv[j + 1] - tabv[j])
+            return tabv[-1]
+
+        if self.row_lap_full and self.row_price_used is not None and h:
+            pred = at(S_last, self.row_price_used)
+            real = h[-1]["saved_pct"] * PACK_KWH / pack
+            if pred > 0.05:
+                self.row_corr += 0.5 * (min(1.3, max(0.6, real / pred)) - self.row_corr)
+        need = need / self.row_corr
+        self.row_price_used = None
+        if need <= S[-1]:
+            p = 60.0                                   # target (nearly) reached: only rows that cost no time
+        elif need >= S[0]:
+            p = max(0.3, ROW_PRICES[0] * (S[0] / need) ** 0.8)
+        else:
+            p = ROW_PRICES[-1]
+            for j in range(n - 1):
+                if S[j] >= need > S[j + 1]:
+                    w = (S[j] - need) / max(1e-9, S[j] - S[j + 1])
+                    p = math.exp(math.log(ROW_PRICES[j]) + w * math.log(ROW_PRICES[j + 1] / ROW_PRICES[j]))
+                    break
+        # Time: the first 3 s are free, after that a second costs 1.5 points, so never pay more than
+        # 1.5 s per percent once the stint is projected to end more than 3 s down.
+        scale = TOTAL_LAPS_NOMINAL / float(self.total_laps)
+        pmin = cfg["row_pmin"]
+        ts = cfg["row_tscale"]      # the table's seconds are optimistic: allow for that in the projection
+        if not gate and p < pmin and self.dt_lost * scale + laps_left * ts * at(T, p) > 3.0:
+            cands = [q for q in ROW_PRICES if p < q < pmin] + [pmin]
+            for q in cands:
+                p = q
+                if self.dt_lost * scale + laps_left * ts * at(T, q) <= 3.0:
+                    break
+        self.row_price_used = p
+        return p
 
     def _guard(self, tel, price, n_extra):
         """Deterministic gate guard: if a pessimistic projection of the finish
@@ -386,6 +771,9 @@ class Policy:
         radius = _num(trk, "corner_radius_m", 9999.0)
         in_bz = int(_num(trk, "braking_zone", 0))
         grade = _num(trk, "grade_pct", 0.0)
+        glong = _num(tel, "g_long", 0.0)
+        if self.totd0 is None:
+            self.totd0 = totd
         self.soc_now = soc
         self.cum_now = cum_now
         if self.soc0 is None:
@@ -447,13 +835,31 @@ class Policy:
                 ref_prev = v
                 self.vb = v
             elif self.prev_coast:
-                ref_prev = (totd - self.prev_totd) / DT if self.prev_totd is not None else v
-                if ref_prev < 1.0:
-                    ref_prev = self.prev_ref or v
+                if cfg["save_acc"] >= 2 and self.ref_last is not None:
+                    ref_prev = self.ref_last
+                else:
+                    ref_prev = (totd - self.prev_totd) / DT if self.prev_totd is not None else v
+                    if ref_prev < 1.0:
+                        ref_prev = self.prev_ref or v
             else:
                 ref_prev = (v - 0.75 * self.prev_v) / 0.25
+            if not self.prev_coast and self.ref_last is not None:
+                # here the logged speed of the previous row is known exactly: score our estimate of it
+                self.ref_err += 0.02 * (min(3.0, abs(self.ref_last - ref_prev)) - self.ref_err)
             if self.vb is not None and self.prev_brk <= 1.0:
                 vb_new = 0.75 * self.vb + 0.25 * ref_prev
+                if cfg["save_acc"] >= 2:
+                    # energy the no-cue run used on that row minus what we used
+                    cb = MASS * vb_new * max(0.0, ref_prev - vb_new) / DT / 1000.0
+                    if cb > 12.0:
+                        cb = 12.0
+                    if self.prev_coast:
+                        self.saved_kwh += (self.prev_pref + 0.15 * cb - 0.15) * DT / 3600.0
+                    else:
+                        co = MASS * v * max(0.0, ref_prev - v) / DT / 1000.0
+                        if co > 12.0:
+                            co = 12.0
+                        self.saved_kwh += 0.15 * (cb - co) * DT / 3600.0
                 rv = max(1.0, ref_prev)
                 ra = min(1.10, max(0.75, v / rv))
                 rb = min(1.10, max(0.75, vb_new / rv))
@@ -466,6 +872,22 @@ class Policy:
             self.prev_ref = ref_prev
         else:
             self.vb = v
+
+        # ---- logged speed on this row (the simulator pulls our speed towards it).
+        # The logged distance counter advances by exactly that speed; g_long is the fallback.
+        ref_now = (ref_prev if ref_prev is not None else v) + glong * GRAV * DT
+        if self.prev_totd is not None:
+            d_tot = totd - self.prev_totd
+            if 0.02 < d_tot < 6.0 and abs(d_tot / DT - ref_now) < 3.0:
+                ref_now = d_tot / DT
+            else:
+                self.ref_bad += 1
+        if ref_now < 1.0:
+            ref_now = 1.0
+        self.ref_last = ref_now
+        if brk > 1.0 and self.prev_brk <= 1.0:
+            self.brk_cur.append(lapd)
+            self.mem_due = 0
 
         # ---- lap bookkeeping + planning
         if self.lap is None or lap != self.lap:
@@ -492,12 +914,44 @@ class Policy:
                 self.calf_num = 0.0
                 self.calf_den = 0.0
                 self.cal_fresh = 0
+            if self.ticks_in_lap > 300:
+                self.sh_last = (list(self.sh_s), list(self.sh_t))
+                if self.sh_sum is None:
+                    self.sh_sum = (list(self.sh_s), list(self.sh_t))
+                else:
+                    for j in range(len(ROW_PRICES)):
+                        self.sh_sum[0][j] += self.sh_s[j]
+                        self.sh_sum[1][j] += self.sh_t[j]
+                self.sh_n += 1
+                self.brk_prev = self.brk_cur
+                if self.brk_cur:
+                    self.lap_brk.append(self.brk_cur)
+                    self.lap_plans.append(self.plan_cur)
+                    if len(self.lap_brk) > 8:
+                        del self.lap_brk[0]
+                        del self.lap_plans[0]
+            self.plan_cur = {}
+            self.mem_best = None
+            self.mem_idx = None
+            self.sh_s = [0.0] * len(ROW_PRICES)
+            self.sh_t = [0.0] * len(ROW_PRICES)
+            self.brk_cur = []
             self.lap = lap
             self.lap_idx += 1
             self.ticks_in_lap = 0
             self._plan(tel)
         self.e_base = cum_now + self.saved_kwh
         self.ticks_in_lap += 1
+        scale = TOTAL_LAPS_NOMINAL / float(self.total_laps)
+        pack = PACK_KWH / scale
+        if (cfg["row_rule"] and not self.lap_hist and self.first_lap == 1 and self.lap == 1
+                and self.ticks_in_lap % 20 == 0 and totd - self.totd0 > 250.0):
+            # first lap: no lap history yet, so project the no-cue finish from the distance covered
+            frac = (totd - self.totd0) / max(1.0, self.total_laps * LAP_LEN)
+            proj1 = 100.0 - self.e_base / frac / pack * 100.0
+            lim1 = cfg["row_soc"] + cfg["row_margin"] + cfg["row_margin_lap"] * self.total_laps - cfg["row_clear"] - 2.0
+            if proj1 < lim1 and (proj1 > cfg["b_floor"] + 1.5 or not cfg["row_sust_only"]):
+                self.row_mode = True
         c = self.cur
         c["n"] += 1
         if thr > 5.0:
@@ -524,14 +978,46 @@ class Policy:
             old = self.b_off.get(tgt)
             self.b_off[tgt] = dnb if old is None else 0.7 * old + 0.3 * dnb
 
+        # ---- chatter stretches (rows within 90 m of a braking zone; the scorer allows one pulse in each)
+        if dnb > 90.0:
+            if self.st_key is not None:
+                self._close_pulse()
+                b = self.sbest
+                self.pwin[self.st_key] = (b[1], b[2], b[0]) if (b is not None and b[0] > cfg["pl_min"]) else None
+                self.plan_cur[self.st_key] = self.pwin[self.st_key]
+                self.st_key = None
+            if self.sw > 2:
+                self.ev += self.sw - 2
+            self.sw = 0
+        elif self.st_key is None:
+            key = None
+            for kk in self.pwin:
+                if abs(self._circ(kk - lapd)) < 40.0:
+                    key = kk
+            if key is None:
+                key = lapd
+            self.st_key = key
+            self.st_plan = self.pwin.get(key, "legacy") if cfg["pulse_learn"] else "legacy"
+            self.st_cue = False
+            self.st_fired = False
+            self.sbest = None
+            self.sp = None
+        if cfg.get("row_force") is not None:           # research only
+            self.row_mode = bool(cfg.get("row_force"))
+        if cfg.get("row_price_override") is not None:  # research only
+            self.row_price = cfg.get("row_price_override")
+        row_ok = bool(cfg["row_rule"] and self.row_mode and self.ref_err < cfg["row_trust"])
+        t1 = bool(cfg["pulse_learn"] and not row_ok and self.st_key is not None and self.st_plan != "legacy"
+                  and self.ref_err < cfg["row_trust"])
+
         # ---- price rule with latch
         clean = CLEAN_TABLES.get(int(cfg["radius_min"]), CLEAN_M)
         if self.cue:
-            if brk > 0 or radius < cfg["radius_min"] or in_bz:
+            if brk > cfg["pulse_end_brk"] or radius < cfg["radius_min"] or (in_bz and cfg["pulse_end_brk"] <= 0.0):
                 self.cue = 0
                 self.fired = True
                 self.tail = bool(cfg["tail"])
-        elif (tgt in self.active and not self.fired and brk <= 0 and not in_bz
+        elif (not t1 and not row_ok and tgt in self.active and not self.fired and brk <= 0 and not in_bz
               and radius >= cfg["radius_min"] and 0.0 < dnb <= clean[tgt]):
             t_brake = max(0.0, dnb - self.b_off.get(tgt, 1.0)) / v
             t_star = cfg["kappa"] * MASS * v * v / (ETA * self.price * E_POINT_J)
@@ -553,6 +1039,106 @@ class Policy:
                 self.tail = False
         holding = bool(self.tail and out and not self.cue)
 
+        # ---- value of a lift on this row (shared by the learned pulses and the row rule)
+        acts = thr > 5.0 and brk <= 1.0          # the cue changes something on this row
+        win = 10.0 <= dnb <= 85.0 and brk == 0   # the scorer's lift window
+        f1v = cfg["row_f1"] * ((12.8 if win else -4.0) / (self.total_laps * 700.0))
+        dtn_now = self.dt_lost * scale
+        p_t1 = self.t1_price
+        if (self.lam_e < 0.5 or cfg["pl_floor_e"]) and dtn_now >= cfg["pl_dt_hard"] and p_t1 < cfg["row_pmin"]:
+            p_t1 = cfg["row_pmin"]
+        if (cfg["pl_lap_cap"] > 0.0 and p_t1 < cfg["row_pmin"]
+                and dtn_now - self.dt_at_lap > max(cfg["pl_lap_min"], cfg["pl_lap_cap"] * self.pl_budget)):
+            # this lap has used its share of the time budget several times over: no more cheap pulses in it
+            p_t1 = cfg["row_pmin"]
+        p_row = self.row_price
+        if dtn_now >= cfg["pl_dt_hard"] and p_row < cfg["row_pmin"] and not self.row_gate:
+            p_row = cfg["row_pmin"]
+        val_row = 0.0
+        val_t1 = 0.0
+        if cfg["row_rule"] or cfg["pulse_learn"]:
+            d_b = self._dist_brake(lapd, dnb, tgt)
+            hk = cfg.get("oracle_k")
+            if hk is not None:
+                kk, pp_true = hk(self.tick - 1)        # research only: true rows to the next brake row, true power
+                if cfg.get("oracle_use_k", True):
+                    d_b = kk * v * DT
+                if cfg.get("oracle_use_p", False):
+                    p_ref = pp_true
+            # Shadow run: the row rule without the one-pulse limit, at the pulse price. Its best
+            # pulse in each stretch tells the next lap where the single allowed pulse should go.
+            if self.sv is None:
+                self.sv = v
+            s_val = 0.0
+            if brk > 1.0:
+                self.sv = ref_now
+                self.s_on = False
+            elif thr > 5.0:
+                s_save, s_loss, s_vc, s_vd = self._rowval(self.sv, ref_now, p_ref, grade, d_b, scale, pack)
+                s_val = self.lam_e * s_save + f1v - p_t1 * s_loss
+                self.s_on = s_val > 0.0 or (self.s_on and s_val > -cfg["pl_off"])
+                self.sv = s_vc if self.s_on else s_vd
+            else:
+                self.sv = 0.75 * self.sv + 0.25 * ref_now
+            if self.st_key is not None:
+                if self.sp is None and ((acts and self.s_on) or (not acts and win)):
+                    self.sp = [lapd, 0.0, 0.0, lapd]
+                if self.sp is not None:
+                    if acts and not self.s_on:
+                        self._close_pulse()
+                    else:
+                        sp = self.sp
+                        sp[1] += s_val if acts else f1v
+                        if sp[1] > sp[2]:
+                            sp[2] = sp[1]
+                            sp[3] = lapd
+            if acts:
+                save, loss, _vc, _vd = self._rowval(v, ref_now, p_ref, grade, d_b, scale, pack)
+                base = save + self.row_w * f1v
+                for j in range(len(ROW_PRICES)):
+                    if base - ROW_PRICES[j] * loss > 0.0:
+                        self.sh_s[j] += save
+                        self.sh_t[j] += loss
+                val_row = (base if self.row_energy else f1v) - p_row * loss
+                val_t1 = self.lam_e * save + f1v - p_t1 * loss
+        if row_ok:
+            # Row rule: every row is judged on its own (stints where each saved percent scores).
+            self.cue = 0
+            self.tail = False
+            holding = False
+            if acts:
+                out = 1 if (val_row > 0.0 or (self.row_on and val_row > -cfg["row_off"])) else 0
+            else:
+                out = 1 if win else 0      # the cue changes nothing here: light on inside the lift window only
+            self.row_on = bool(out)
+            if out:
+                self.n_row += 1
+        else:
+            self.row_on = False
+            self.row_lap_full = False
+        if t1:
+            # Learned pulse: one per stretch, around the place where last lap's row values were best.
+            self.cue = 0
+            self.tail = False
+            holding = False
+            plan = self.st_plan
+            if (cfg["pl_memory"] and not self.st_cue and self.mem_idx is not None and self.mem_miss <= 2
+                    and self.mem_idx < len(self.lap_plans) and self.st_key in self.lap_plans[self.mem_idx]):
+                # the remembered lap that looks like this one knows better where its pulse was
+                plan = self.lap_plans[self.mem_idx][self.st_key]
+                self.st_plan = plan
+            if plan is not None and not self.st_fired:
+                ra = self._circ(lapd - plan[0])
+                rb = self._circ(lapd - plan[1])
+                if not self.st_cue:
+                    if ra >= -cfg["pl_pre"] and rb <= cfg["pl_post"]:
+                        if (acts and val_t1 > 0.0) or (not acts and win):
+                            self.st_cue = True
+                elif acts and val_t1 <= (-cfg["pl_off"] if rb < 0.0 else 0.0):
+                    self.st_cue = False
+                    self.st_fired = True
+            out = 1 if (self.st_cue and not self.st_fired) else 0
+
         # ---- shield: voltage derate (overrides everything except braking)
         was_derating = self.guard_on
         self.guard_on = False
@@ -560,7 +1146,7 @@ class Policy:
         if len(self.cur_hist) > 8:
             del self.cur_hist[0]
         if brk <= 1.0 and thr > 5.0 and not out:
-            r = max(self.r_est, self.r_now) * 1.02
+            r = max(self.r_est, self.r_now) * cfg["r_factor"]
             cur_s = cur
             if cfg["cur_hold"] > 1:
                 # the current sensor is noisy: take the largest recent reading
@@ -590,13 +1176,24 @@ class Policy:
             ofn = cfg.get("oracle_fn")
             if ofn is not None:
                 # research only: exact power and resistance of this row (ceiling of what a perfect shield could do)
-                p_true, r = ofn(self.tick - 1, v)
-                p_w = p_true * 1000.0
-                margin = cfg.get("oracle_margin", 0.3)
+                o = ofn(self.tick - 1, v)
+                omode = cfg.get("oracle_mode", "full")
+                if omode in ("full", "p"):
+                    p_w = o[0] * 1000.0
+                if omode in ("full", "r"):
+                    r = o[1]
+                if omode == "catch":
+                    p_w = min(75.0, p_s + 0.15 * o[2] + cfg.get("oracle_add", 0.0)) * 1000.0
+                if omode == "full":
+                    margin = cfg.get("oracle_margin", 0.3)
+                if omode == "probe":
+                    cfg["probe_log"].append((cur_s, p_raw, self.k_pow, self.k_fast, 1.0 if risky else 0.0, o[0] - 0.15 * o[2],
+                                             r, o[1], voc, p_s, soc, self.ticks_in_lap, self.lap_i if hasattr(self, "lap_i") else 0))
             disc = voc * voc - 4.0 * r * p_w
             v_pred = voc - (voc - math.sqrt(disc)) / 2.0 if disc > 0 else 0.0
             if v_pred < V_CUTOFF + margin:
-                self.derate_hold = cfg["derate_hold"] + 1
+                # the extra hold is against flicker; in row mode the chatter score is gone anyway
+                self.derate_hold = (cfg["row_derate_hold"] if row_ok else cfg["derate_hold"]) + 1
             if self.derate_hold > 0:
                 self.derate_hold -= 1
                 out = 1
@@ -612,7 +1209,7 @@ class Policy:
             self.derate_hold = 0
 
         # ---- hold: the light was on and would go off, but the cue changes nothing on this row
-        if (cfg["hold_all"] and self.prev_out and not out and (thr <= 5.0 or brk > 1.0) and dnb <= 90.0):
+        if (cfg["hold_all"] and not row_ok and self.prev_out and not out and (thr <= 5.0 or brk > 1.0) and dnb <= 90.0):
             out = 1
             holding = True
 
@@ -620,7 +1217,6 @@ class Policy:
         # Works on the measured state of charge only, no projection: once it is
         # down to the reserve needed to roll to the finish, the cue stays on.
         # Coasting uses almost nothing, so the 2 % gate cannot be lost from here.
-        scale = TOTAL_LAPS_NOMINAL / float(self.total_laps)
         gate_soc = min(soc, 100.0 - cum_now * scale / PACK_KWH * 100.0)
         laps_to_go = max(0.0, self.total_laps - lap + 1.0 - lapd / LAP_LEN)
         lim = cfg["limp_soc"] + cfg["limp_per_lap"] * scale * laps_to_go
@@ -636,18 +1232,22 @@ class Policy:
         # ---- account for what this step's cue does
         coasting = bool(out) and thr > 5.0 and brk <= 1.0
         if coasting:
-            self.saved_kwh += max(0.0, p_ref - 0.15) * DT / 3600.0
+            if cfg["save_acc"] < 2:
+                self.saved_kwh += max(0.0, p_ref - 0.15) * DT / 3600.0
             c["coast"] += 1
+        if dnb <= 90.0 and int(out) != self.prev_out:
+            self.sw += 1
         self.prev_coast = coasting
         self.prev_out = int(out)
         self.prev_v = v
         self.prev_totd = totd
         self.prev_brk = brk
+        self.prev_pref = p_ref
         # Extra keys are for the driver display (test.py only reads lift_cue).
         return {
             "lift_cue": int(out),
             "cue_reason": ("limp" if (self.limp and cfg["limp"]) else "derate" if self.guard_on
-                           else "hold" if holding else ("lift" if out else "")),
+                           else "hold" if holding else ("row" if (out and row_ok) else "lift" if out else "")),
             "price": self.price,
             "low_soc": bool(soc < 5.0),
             "volt_margin_v": round(vbus - V_CUTOFF, 1),

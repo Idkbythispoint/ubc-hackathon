@@ -1,0 +1,27 @@
+130000 composite scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 75.91 hidden PASS 73.73 | ratio 1.53
+130001 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 74.83 hidden PASS 70.28 | ratio 2.26
+130002 composite scenarios 6 | never-cue: suite 57.52 hidden PASS 78.00 | ours: suite 78.03 hidden PASS 80.52 | ratio 1.36
+130003 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 73.50 hidden PASS 66.03 | ratio 2.22
+130004 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 75.35 hidden PASS 71.96 | ratio 2.27
+130005 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 75.93 hidden PASS 73.79 | ratio 2.29
+130006 composite scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 73.63 hidden PASS 66.45 | ratio 1.48
+130007 single    scenarios 6 | never-cue: suite 57.52 hidden PASS 78.00 | ours: suite 77.91 hidden PASS 80.15 | ratio 1.35
+130008 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 76.22 hidden PASS 74.74 | ratio 2.30
+130009 single    scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 76.22 hidden PASS 74.74 | ratio 1.53
+130010 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 72.41 hidden PASS 62.53 | ratio 2.18
+130011 single    scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 75.65 hidden PASS 72.92 | ratio 1.52
+130012 single    scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 76.01 hidden PASS 74.05 | ratio 1.53
+130013 composite scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 72.48 hidden PASS 62.76 | ratio 1.46
+130014 composite scenarios 6 | never-cue: suite 49.71 hidden PASS 53.00 | ours: suite 74.00 hidden PASS 67.63 | ratio 1.49
+130015 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 76.01 hidden PASS 74.07 | ratio 2.29
+130016 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 75.23 hidden PASS 71.56 | ratio 2.27
+130017 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 75.85 hidden PASS 73.54 | ratio 2.29
+130018 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 75.59 hidden PASS 72.70 | ratio 2.28
+130019 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 76.17 hidden PASS 74.57 | ratio 2.30
+130020 endgame   scenarios 6 | never-cue: suite 33.15 hidden FAIL 0.00 | ours: suite 76.06 hidden PASS 74.21 | ratio 2.29
+130021 composite scenarios 6 | never-cue: suite 57.52 hidden PASS 78.00 | ours: suite 78.04 hidden PASS 80.56 | ratio 1.36
+130022 single    scenarios 6 | never-cue: suite 57.52 hidden PASS 78.00 | ours: suite 78.00 hidden PASS 80.43 | ratio 1.36
+130023 single    scenarios 6 | never-cue: suite 57.52 hidden PASS 78.00 | ours: suite 77.98 hidden PASS 80.36 | ratio 1.36
+ALL n 24: never-cue suite mean 43.06, ours 75.71, ratio of means 1.76, stints with ratio >= 2: 12
+  never-cue FAILS the hidden gates (n 12): never-cue suite 33.15, ours 75.26, ratio 2.27 (min 2.18 max 2.30); ours on hidden 71.67, never-cue on hidden 0.00; ours hidden fails 0
+  never-cue passes the hidden gates (n 12): never-cue suite 52.96, ours 76.16, ratio 1.44 (min 1.35 max 1.53); ours on hidden 74.53, never-cue on hidden 63.42; ours hidden fails 0
