@@ -369,3 +369,12 @@ Nothing found in three categories: no way to crash `step` (it fuzzed every telem
 - Public with the new defaults (`derate_bridge` on, freshness fix), local fast simulator: 57.59 / 78.68 / 78.85 / 78.67 / 55.77 → 70.30.
 - Re-check of the stitched files and scaled stints with the current file: all six stitches pass (scores 31.7 / 50.8 / 56.2 / 40.9 / 54.3 / 54.1), scaled ds1 and ds5 all pass (final SoC 2.3–4.6 %).
 - **Round 2 started on the box at 20:07 UTC** (`round2.sh`, `team_submission.py` md5 ce208ef3…): grid → small ramp test → 6,000-stint labels → GPU sweep → closed-loop selection → evolution strategy → final comparison.
+
+**4.38 User: "make a private github repo for this and give access to these two users" (samueljyu07-eng, LY-dev1111)**
+
+- `git init -b main` in this folder. `.gitignore`: `.venv/` (270 MB), `__pycache__/`, `*.pyc`. `.gitattributes`: `*.sh text eol=lf`, so `round2.sh` / `run_ab2.sh` keep LF line endings on checkout from Windows (CRLF would break them on the Linux box).
+- Scanned the files (outside `.venv`) for API keys / tokens / passwords / private keys: none found. Largest file `solution/labels_train.pkl`, 27 MB (under GitHub's 100 MB limit).
+- First commit `7e89b99`, 80 files.
+- `gh` CLI is not installed, so the repo was made in the in-app browser after the user signed in to GitHub there: private repo `Idkbythispoint/BC-Hacks-CSCU-Partnership`, no README/.gitignore/license from GitHub.
+- `git push -u origin main` with the stored Windows credentials: ok.
+- Settings → Collaborators: invited `samueljyu07-eng` (Samuel Yu) and `LY-dev1111` (Le Yee), default write access. Both show "Pending invite" until they accept.
