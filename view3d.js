@@ -84,13 +84,20 @@ function rebuildCoast(car, lap) {
 const placeholder = () => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(2.9, .8, 1.4), new THREE.MeshStandardMaterial({ color: tokenColor('m-placeholder') })); m.position.y = .4; g.add(m); return g; };
 const activeCar = new THREE.Group(), ghostCar = new THREE.Group(); scene.add(activeCar, ghostCar);
 activeCar.add(placeholder()); ghostCar.add(placeholder());
+// ghost tint: each car's colour from RACE.cars (falls back to the grey ghost token when a car has none)
+const ghostMats = []; let ghostTintId = null;
+function tintGhost(id) {
+  if (id === ghostTintId && ghostMats.length) return; ghostTintId = id;
+  const hex = carMeta[id] && carMeta[id].color, c = hex ? new THREE.Color(hex) : tokenColor('ghost'), r = hex ? new THREE.Color(hex).multiplyScalar(.6) : tokenColor('ghost-rim');
+  ghostMats.forEach(g => { g.mat.color.copy(c); g.rim.value.copy(r); });
+}
 function mountModel(group, model, ghost) {
   group.clear(); const inner = model; inner.scale.setScalar(CAR_SCALE); inner.rotation.y = Math.PI / 2; inner.position.y = CAR_LIFT;
   inner.traverse(o => { if (!o.isMesh) return;
     if (ghost) { o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: tokenNum('ghost-alpha'), depthWrite: false });
       o.material.color = tokenColor('ghost'); o.material.emissive = new THREE.Color(0); o.material.userData.grade = 'none';
       // faint fresnel rim: brighter where the surface turns away from the camera
-      const rim = { value: tokenColor('ghost-rim') };
+      const rim = { value: tokenColor('ghost-rim') }; ghostMats.push({ mat: o.material, rim });
       o.material.onBeforeCompile = sh => { sh.uniforms.uRim = rim;
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
           .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRim * pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5) * 0.9;'); };
@@ -100,7 +107,7 @@ function mountModel(group, model, ghost) {
 }
 const loadEl = $('v3dLoading');
 new GLTFLoader().load('assets/ev1.glb', g => {
-  mountModel(activeCar, g.scene.clone(true), false); mountModel(ghostCar, g.scene.clone(true), true);
+  mountModel(activeCar, g.scene.clone(true), false); mountModel(ghostCar, g.scene.clone(true), true); ghostTintId = null;
   loadEl.style.display = 'none';
 }, ev => { if (ev.total) loadEl.textContent = `Loading EV1 model… ${Math.round(ev.loaded / ev.total * 100)}%`; },
    err => { loadEl.textContent = 'EV1 model failed to load (showing placeholder). Serve the folder with python -m http.server.'; console.error(err); });
@@ -110,11 +117,11 @@ const lblTex = new THREE.CanvasTexture(lblCanvas); lblTex.colorSpace = THREE.SRG
 const ghostLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: lblTex, depthTest: false, transparent: true }));
 ghostLabel.scale.set(3.4, 0.85, 1); ghostLabel.renderOrder = 5; scene.add(ghostLabel);
 let lastLbl = '';
-function setLabel(text, alert) {
-  const key = text + (alert ? '!' : ''); if (key === lastLbl) return; lastLbl = key; const x = lblCanvas.getContext('2d'); x.clearRect(0, 0, 512, 128);
+function setLabel(text, alert, color) {
+  const key = text + (alert ? '!' : '') + (color || ''); if (key === lastLbl) return; lastLbl = key; const x = lblCanvas.getContext('2d'); x.clearRect(0, 0, 512, 128);
   x.font = `38px ${token('font-display')}`; const w = Math.min(496, x.measureText(text).width + 56);
   x.fillStyle = token('glass-strong'); x.beginPath(); x.roundRect(256 - w / 2, 30, w, 68, 10); x.fill();
-  x.strokeStyle = alert ? token('accent') : token('hairline'); x.lineWidth = 2; x.stroke();
+  x.strokeStyle = alert ? token('accent') : (color || token('hairline')); x.lineWidth = color ? 4 : 2; x.stroke();
   x.fillStyle = alert ? token('accent') : token('ink'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66); lblTex.needsUpdate = true;
 }
 document.fonts.load(`38px ${token('font-display')}`).then(() => { lastLbl = ''; });   // redraw once the pixel font is in
@@ -142,6 +149,8 @@ function fillPickers() {
   const a = $('pickActive'), g = $('pickGhost'); a.innerHTML = g.innerHTML = '';
   R.cars.forEach(c => { a.add(new Option(c.name, c.id)); g.add(new Option(c.name, c.id)); }); g.add(new Option('— none —', ''));
   a.value = R.cars[R.cars.length - 1].id; g.value = R.cars.length > 1 ? R.cars[0].id : '';
+  // a car picked before the 3D view loaded (presentation "cars" cards) is kept in data-want
+  if (a.dataset.want && carMeta[a.dataset.want]) { a.value = a.dataset.want; if (g.value === a.value) g.value = R.cars[R.cars.length - 1].id; }
 }
 fillPickers();
 
@@ -159,7 +168,7 @@ function hud(active, aPose, ghost, gPose) {
       const dt = ga <= aa ? ghost.t[Math.min(i, S.n - 1)] - raceT : -(active.t[Math.min(gPose.st.i, S.n - 1)] - raceT);
       gap = `${dt >= 0 ? '+' : '−'}${Math.abs(dt).toFixed(1)} s`; losing = dt < -DELTA_ALERT_S; }
   }
-  $('hudCar').innerHTML = `<span class="dot"></span>${m.name}`;
+  $('hudCar').innerHTML = `<span class="dot"${m.color ? ` style="background:${m.color};box-shadow:0 0 8px ${m.color}"` : ''}></span>${m.name}`;
   $('hudLap').textContent = `${S.lap[i]}/${S.laps}`;
   $('hudSpd').textContent = active.spd[i].toFixed(0);
   $('hudSoc').textContent = `${active.soc[i].toFixed(1)}%`;
@@ -188,8 +197,9 @@ function loop() {
   const ghost = S.cars.find(c => c.id === $('pickGhost').value && c.id !== active.id) || null;
   const aPose = poseOf(active, raceT); placeCar(activeCar, aPose);
   let gPose = null; ghostCar.visible = !!ghost; ghostLabel.visible = !!ghost;
-  if (ghost) { gPose = poseOf(ghost, raceT); placeCar(ghostCar, gPose); ghostLabel.position.copy(gPose.pos).add(new THREE.Vector3(0, 2.6, 0));
-    setLabel(gPose.st.dnf ? 'BASELINE · BMS CUTOFF' : carMeta[ghost.id].name.toUpperCase(), gPose.st.dnf); }
+  if (ghost) { gPose = poseOf(ghost, raceT); placeCar(ghostCar, gPose); ghostLabel.position.copy(gPose.pos).add(new THREE.Vector3(0, 2.6, 0)); tintGhost(ghost.id);
+    const gm = carMeta[ghost.id], gName = (ghost.id === 'nocue' ? 'Baseline' : gm.name.split(':')[0]).toUpperCase();
+    setLabel(gPose.st.dnf ? gName + ' · BMS CUTOFF' : (ghost.id === 'nocue' ? gm.name : gName).toUpperCase(), gPose.st.dnf, gm.color); }
   rebuildCoast(active, S.lap[aPose.st.i]);
   // camera
   const up = new THREE.Vector3(0, 1, 0), f = aPose.fwd;

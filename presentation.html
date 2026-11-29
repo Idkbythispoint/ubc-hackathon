@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Scrolling presentation of the team's lift-and-coast models, forked from the FSAE EV virtual race viewer.">
 <link rel="stylesheet" href="style/tokens.css">
-<link rel="stylesheet" href="presentation/presentation.css">
+<link rel="stylesheet" href="presentation/presentation.css?v=9cars2">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/":"./vendor/jsm/","three/addons/":"./vendor/jsm/","postprocessing":"./vendor/postprocessing.js","n8ao":"./vendor/n8ao.js"}}</script>
 </head><body>
 <!--
@@ -14,7 +14,7 @@
   A null in the data file renders as a "pending" chip. Do not type result numbers into this file.
 -->
 <nav id="idx" aria-label="Sections"></nav>
-<div id="hud2"><span class="n" id="secNo">01 / 20</span><span id="secName"></span><span id="dataState"></span></div>
+<div id="hud2"><span class="n" id="secNo">01 / 21</span><span id="secName"></span><span id="dataState"></span></div>
 
 <!-- TITLE -->
 <section class="slide" id="s-title" data-title="Title">
@@ -89,7 +89,7 @@
  <div class="flow">
   <div class="step"><b>Telemetry</b><span>speed, throttle, brake, current, voltage, lap distance; track map with braking zones</span></div><div class="arrow">→</div>
   <div class="step"><b>Row value</b><span>energy a lift would save per row, and seconds it would cost</span></div><div class="arrow">→</div>
-  <div class="step"><b>Learned price</b><span>one number, seconds per % of charge, re-fitted each lap by replaying the last lap</span></div><div class="arrow">→</div>
+  <div class="step"><b>Learned price</b><span>one number, the exchange rate between charge and lap time, re-fitted each lap by replaying the last lap</span></div><div class="arrow">→</div>
   <div class="step"><b>Lap memory</b><span>remembered lap patterns predict where this driver will brake and lift</span></div><div class="arrow">→</div>
   <div class="step shield"><b>Shield</b><span>voltage and charge guard overrides everything near the gates</span></div><div class="arrow">→</div>
   <div class="step"><b>Cue</b><span>lift when the energy saved, at that price, is worth more than the seconds lost</span></div>
@@ -99,9 +99,17 @@
   <div class="src">results.models.*.official (official test.py); never-cue: DIARY 1</div></div>
 </section>
 
+<!-- THE CARS -->
+<section class="slide" id="s-cars" data-title="The cars">
+ <div class="kicker"><span class="n">06</span><span>The cars</span><span class="mut">nine cars in the live demo, one colour each</span></div>
+ <h2>Nine cars, one track</h2>
+ <div class="carcards" id="carCards"></div>
+ <p class="small mut">Official: weighted score on the five public stints in test.py, perfect driver. Typical driver: our simulated driver on the same stints, not the official score. Click a card to drive that car in the demo.</p>
+</section>
+
 <!-- LIVE DEMO -->
 <section class="slide" id="s-demo" data-title="Live demo">
- <div class="kicker"><span class="n">06</span><span>Live demo</span><span class="mut">every position and number comes from the judges' simulate_trace</span></div>
+ <div class="kicker"><span class="n">07</span><span>Live demo</span><span class="mut">every position and number comes from the judges' simulate_trace</span></div>
  <div id="demoWrap">
   <div id="view3d">
    <div id="v3dLoading">3D view loads when you reach this section…</div>
@@ -135,7 +143,7 @@
 
 <!-- FLICKER -->
 <section class="slide" id="s-flicker" data-title="Flicker">
- <div class="kicker"><span class="n">07</span><span>The problem</span></div>
+ <div class="kicker"><span class="n">08</span><span>The problem</span></div>
  <h2>Optimal for the scorer, impossible for a human</h2>
  <p class="ink2" style="max-width:none">On a low-charge stint Model 1 switches the light between brake dabs. The perfect driver follows every switch; a person cannot.</p>
  <div class="card"><h3 id="tlFlickerTitle"></h3><div class="tl" id="tlFlicker"></div></div>
@@ -150,7 +158,7 @@
 
 <!-- HUMAN DRIVER MODEL -->
 <section class="slide" id="s-human" data-title="Human driver">
- <div class="kicker"><span class="n">08</span><span>A human in the loop</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <div class="kicker"><span class="n">09</span><span>A human in the loop</span><span class="badge ours">our simulated driver, not the official score</span></div>
  <h2>A simulated driver between light and car</h2>
  <div class="flow">
   <div class="step"><b>Cue light</b><span>the model's output, scored for chatter and lift-window F1</span></div><div class="arrow">→</div>
@@ -169,7 +177,7 @@
 
 <!-- DRIVER TIMELINE DEMO -->
 <section class="slide" id="s-driver" data-title="What the driver does">
- <div class="kicker"><span class="n">09</span><span>The human, made visible</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <div class="kicker"><span class="n">10</span><span>The human, made visible</span><span class="badge ours">our simulated driver, not the official score</span></div>
  <h2>The pedal does not always follow the light</h2>
  <div class="card"><h3 id="tlDriverTitle"></h3><div class="tl compact" id="tlDriver"></div>
   <div class="legend" id="lgDriver"></div></div>
@@ -184,7 +192,7 @@
 
 <!-- MODEL 2 -->
 <section class="slide" id="s-m2" data-title="Model 2">
- <div class="kicker"><span class="n">10</span><span>Model 2</span><span class="badge">imperfect driver, adapts afterwards</span><span class="mut">not held to the anti-flicker block budget</span></div>
+ <div class="kicker"><span class="n">11</span><span>Model 2</span><span class="badge">imperfect driver, adapts afterwards</span><span class="mut">not held to the anti-flicker block budget</span></div>
  <h2>Watch what the driver did, then re-plan</h2>
  <div class="grid g13" style="flex:0 0 auto">
   <div class="illus">
@@ -204,7 +212,7 @@
 
 <!-- MODEL 3 -->
 <section class="slide" id="s-m3" data-title="Model 3">
- <div class="kicker"><span class="n">11</span><span>Model 3</span><span class="badge">punished for rapid switching</span></div>
+ <div class="kicker"><span class="n">12</span><span>Model 3</span><span class="badge">punished for rapid switching</span></div>
  <h2>Few cues, each long enough to follow</h2>
  <div class="grid g2" style="flex:0 0 auto">
   <div class="stack">
@@ -224,7 +232,7 @@
 
 <!-- MODEL 4 -->
 <section class="slide" id="s-m4" data-title="Model 4">
- <div class="kicker"><span class="n">12</span><span>Model 4</span><span class="badge">imperfect driver + anti-flicker</span></div>
+ <div class="kicker"><span class="n">13</span><span>Model 4</span><span class="badge">imperfect driver + anti-flicker</span></div>
  <h2>Followable, and forgiving of mistakes</h2>
  <div class="card"><h3>What changes against Model 3</h3><ul class="clean ink2 small">
    <li>It learns this driver's lift and release delays online and starts and ends the planned blocks that much earlier. The foot then moves at the planned points.</li>
@@ -236,7 +244,7 @@
 
 <!-- RESULTS: OFFICIAL -->
 <section class="slide" id="s-res-off" data-title="Results: official">
- <div class="kicker"><span class="n">13</span><span>Results</span><span>official test.py, perfect driver, no pedal input</span></div>
+ <div class="kicker"><span class="n">14</span><span>Results</span><span>official test.py, perfect driver, no pedal input</span></div>
  <h2>What the official scorer says</h2>
  <div class="grid g21">
   <div class="card"><h3>Points per stint (of <span data-v="P.scoring.autoMax" data-d="0"></span>) and weighted</h3><div class="tbl-wrap"><table id="offTable"></table></div>
@@ -248,7 +256,7 @@
 
 <!-- RESULTS: HUMAN -->
 <section class="slide" id="s-res-hum" data-title="Results: human">
- <div class="kicker"><span class="n">14</span><span>Results</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <div class="kicker"><span class="n">15</span><span>Results</span><span class="badge ours">our simulated driver, not the official score</span></div>
  <h2>With a real driver's mistakes</h2>
  <div class="grid g2">
   <div class="card"><h3>Weighted score by driver level, 5 public stints</h3><div class="tbl-wrap"><table id="humTable"></table></div>
@@ -264,7 +272,7 @@
 
 <!-- RESULTS: GENERATED STINTS + GATES -->
 <section class="slide" id="s-res-gen" data-title="Results: generated stints">
- <div class="kicker"><span class="n">15</span><span>Results</span><span>generated stints and hard gates</span><span class="badge ours">human levels use our simulated driver</span></div>
+ <div class="kicker"><span class="n">16</span><span>Results</span><span>generated stints and hard gates</span><span class="badge ours">human levels use our simulated driver</span></div>
  <h2>Gate failures with a late driver</h2>
  <div class="card"><h3>Generated stints: mean total ± standard error, gate failures, lowest voltage</h3><div class="tbl-wrap"><table id="genTable"></table></div>
   <div class="src" id="genSrc"></div></div>
@@ -277,7 +285,7 @@
 
 <!-- RESULTS: LAP BY LAP -->
 <section class="slide" id="s-res-laps" data-title="Results: lap by lap">
- <div class="kicker"><span class="n">16</span><span>Results</span><span>one stint, lap by lap</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <div class="kicker"><span class="n">17</span><span>Results</span><span>one stint, lap by lap</span><span class="badge ours">our simulated driver, not the official score</span></div>
  <h2>Where the charge and the seconds go</h2>
  <div class="row"><span class="small mut"><span data-v="L.tl.stintLabel" data-t="1"></span>, human seed <span data-v="L.tl.seed" data-d="0"></span>. Driver level:</span><span id="lapLevelBtns" class="row"></span></div>
  <div class="grid g2">
@@ -289,7 +297,7 @@
 
 <!-- NEURAL VS TEACHER -->
 <section class="slide" id="s-neural" data-title="Neural vs teacher">
- <div class="kicker"><span class="n">17</span><span>Neural versions</span><span class="mut">what each network learned against the model it was trained from</span></div>
+ <div class="kicker"><span class="n">18</span><span>Neural versions</span><span class="mut">what each network learned against the model it was trained from</span></div>
  <h2>What the networks learned</h2>
  <div class="card"><h3>Neural version minus its teacher, positive when the network scores higher</h3><div class="tbl-wrap"><table id="nnTable"></table></div>
   <p class="small mut" style="margin-top:6px">Official is test.py. Typical driver and generated stints come from our simulated driver. The page computes the differences from the results file.</p></div>
@@ -302,7 +310,7 @@
 
 <!-- HMI -->
 <section class="slide" id="s-hmi" data-title="Driver display">
- <div class="kicker"><span class="n">18</span><span>Driver display</span><span class="mut">15 points: clarity, stability, real time</span></div>
+ <div class="kicker"><span class="n">19</span><span>Driver display</span><span class="mut">15 points: clarity, stability, real time</span></div>
  <h2>The light on the wheel</h2>
  <div class="grid g2">
   <div class="stack">
@@ -326,7 +334,7 @@
 
 <!-- LESSONS -->
 <section class="slide" id="s-learn" data-title="Lessons">
- <div class="kicker"><span class="n">19</span><span>What we learned</span></div>
+ <div class="kicker"><span class="n">20</span><span>What we learned</span></div>
  <h2>What we learned, and what we can't claim</h2>
  <div class="grid g2">
   <div class="card"><h3>Learned</h3><ul class="clean ink2">
@@ -347,7 +355,7 @@
 <!-- CLOSE -->
 <section class="slide" id="s-end" data-title="Thanks">
  <div class="title-wrap">
-  <div class="kicker"><span class="n">20</span><span>Thank you</span></div>
+  <div class="kicker"><span class="n">21</span><span>Thank you</span></div>
   <h1>Lift early.<br>Finish strong.</h1>
   <div class="tbl-wrap" style="max-width:1100px"><table id="endTable"></table></div>
   <p class="small mut">Race viewer and this page: <code>web/index.html</code>, <code>web/presentation.html</code>. Data for this page: <code>web/presentation/presentation_data.js</code> (updated <span data-v="P.updated" data-t="1"></span>) and <code>timeline_data.js</code> (updated <span data-v="L.tl.updated" data-t="1"></span>).</p>
@@ -362,7 +370,8 @@
   const extra = new URLSearchParams(location.search).get('data');
   if (extra && /^[\w-]+\.js$/.test(extra)) list.push('presentation/' + extra);
   list.push('presentation/charts.js', 'presentation/demo.js', 'presentation/deck.js');
-  for (const src of list) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }
+  const V = '?v=9cars2';   // cache tag: bump when race_data.js or a script changes, so returning visitors get the new files
+  for (const src of list) { const s = document.createElement('script'); s.src = src + V; s.async = false; document.body.appendChild(s); }
 })();
 </script>
 </body></html>

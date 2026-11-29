@@ -218,3 +218,17 @@ button:disabled { opacity: .4; cursor: default }
 .mcard .badge { white-space: normal; text-align: left; line-height: 1.35 }
 .g23 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) } .g13 { grid-template-columns: minmax(0, .75fr) minmax(0, 2fr) }
 @media (max-width: 1000px) { .g23, .g13 { grid-template-columns: 1fr } }
+
+/* ---- the cars (one card per demo car; --cc is the car's colour from race_data.js) ---- */
+.carcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); flex: 1; align-content: start }
+.carcard { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: clamp(10px, 1.2vw, 16px);
+  background: var(--glass-card); border: 1px solid var(--hairline-2); border-left: 5px solid var(--cc); border-radius: var(--radius); min-width: 0 }
+.carcard:hover, .carcard:focus-visible { border-color: var(--cc); outline: none }
+.carcard .cname { font: 500 var(--fs-body)/1.2 var(--font-ui); color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.carcard .cnums { display: flex; gap: 22px; flex-wrap: wrap }
+.carcard .kv { display: flex; flex-direction: column; gap: 3px }
+.carcard .kv small { font: 500 .72em/1 var(--font-ui); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--mut) }
+.carcard .kv b { font: 400 calc(var(--fs-body) * 1.6)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink) }
+.carcard .cstrat { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.4 }
+.cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cc, var(--grey-2)); margin-right: 6px; vertical-align: 0 }
+.carcard .cdot { margin-right: 0 }
