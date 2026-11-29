@@ -145,6 +145,31 @@
       `<tr><td><b style="color:${col('m' + f.group)}">${esc(f.tag)}</b><br><span class="fname">${esc(f.name)}</span><br><span class="small mut">${esc(f.short)}</span></td>` +
       ['structured', 'neural'].map(k => `<td>${models.filter(m => m.group === f.group && m.kind === k).map(chip).join('')}</td>`).join('') + '</tr>').join('') + '</tbody>'; }
 
+  // ---- the cars in the live demo (one card per RACE car, colour from race_data.js) ----
+  { const ru = P.rules, STRAT = {
+      ml: 'Prices every row: energy saved against seconds lost, at a price of energy re-fitted each lap. Plans for a perfect driver.',
+      m1n: 'A network copied from Model 1, then tuned by evolution strategies on the perfect-driver score. Model 1\'s safety rules stay as code.',
+      m2s: 'Plans for a late driver who misses cues. Learns the driver\'s delay from the energy counter and starts each lift that much earlier.',
+      m2n: 'A network trained by behaviour cloning and DAgger to copy Model 2\'s cue. Model 2\'s block rules and voltage shield stay as code.',
+      m3s: `Anti-flicker: at most ${ru.maxBlocksPerLap} lift blocks a lap, each at least ${ru.minBlockS.toFixed(2)} s, so a person can follow the light.`,
+      m3n: 'Model 3\'s network, tuned by evolution strategies. Model 3\'s block limit and voltage shield stay as code.',
+      m4s: 'Model 3\'s block limit plus Model 2\'s learned driver delay and late-driver margin.',
+      m4n: 'A network copied from Model 4 by behaviour cloning and DAgger. Model 4\'s block rules stay as code.',
+      nocue: 'Never cues. The baseline that pace and energy points are measured against.' };
+    const first = ['ml', 'm1n', 'm2s', 'm2n', 'm3s', 'm3n', 'm4s', 'm4n'];   // Model 1 first, the baseline and any other car last
+    const cars = [...first.map(id => R.cars.find(c => c.id === id)).filter(Boolean), ...R.cars.filter(c => !first.includes(c.id))];
+    const card = c => { const m = models.find(x => x.id === c.id || x.raceCarId === c.id), pid = m ? m.id : null;
+      const off = c.id === 'nocue' ? P.baseline.official.weighted : pid ? res(pid, 'official.weighted') : null;
+      const typ = c.id === 'nocue' ? NA('not run with the simulated driver') : pid ? res(pid, 'human_pub.typical.weighted') : null;
+      const tag = c.id === 'ml' ? '<span class="badge final">submitted</span>' : m ? `<span class="badge">${esc(m.kind === 'neural' ? 'neural' : 'structured')}</span>` : '<span class="badge">baseline</span>';
+      return `<button class="carcard" data-car="${esc(c.id)}" style="--cc:${esc(c.color || col('grey-2'))}">
+        <span class="cname"><i class="cdot"></i>${esc(c.name)} ${tag}</span>
+        <span class="cnums"><span class="kv"><small>official</small><b>${vh(off)}</b></span><span class="kv"><small>typical driver (ours)</small><b>${vh(typ)}</b></span></span>
+        <span class="cstrat">${esc(STRAT[c.id] || '')}</span></button>`; };
+    const box = $('carCards');
+    if (box) { box.innerHTML = cars.map(card).join('');
+      box.querySelectorAll('.carcard').forEach(b => b.onclick = () => { if (window.Demo && window.Demo.pick) window.Demo.pick(b.dataset.car); $('s-demo').scrollIntoView({ behavior: 'smooth' }); }); } }
+
   // ---- score tables (model sections) ----
   const humCell = (id, lv) => { const v = res(id, `human_pub.${lv}.weighted`); if (!isNum(v)) return vh(v);
     const f = res(id, `human_pub.${lv}.fails`); return v.toFixed(2) + (isNum(f) && f > 0 ? ` <span class="fail" title="runs with a gate failure">✕${f}</span>` : ''); };

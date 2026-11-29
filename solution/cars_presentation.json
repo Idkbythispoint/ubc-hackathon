@@ -1,0 +1,14 @@
+{
+  "_help": "Cars for web/race_data.js used by the presentation demo and race viewer (BCHacks2027/build_race.py --cars this file). First car = default ghost, last car = default active car. Model 1 keeps id 'ml' because the presentation reads Model 1's cue and lamp from that id.",
+  "cars": [
+    {"id": "nocue", "name": "Never cue (baseline)", "strategy": null, "color": "#9a9993"},
+    {"id": "m1n", "name": "Model 1 neural", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/nn_perfect.py", "color": "#7fd6c2"},
+    {"id": "m2s", "name": "Model 2: adapts to the driver", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/model2_human.py", "color": "#4699d8"},
+    {"id": "m2n", "name": "Model 2 neural", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/nn_m2.py", "color": "#9085e9"},
+    {"id": "m3s", "name": "Model 3: anti-flicker", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/driver_mode_v2.py", "color": "#d9b422"},
+    {"id": "m3n", "name": "Model 3 neural", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/nn_m3.py", "color": "#e8823a"},
+    {"id": "m4s", "name": "Model 4: both", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/model4_human.py", "color": "#e06aa8"},
+    {"id": "m4n", "name": "Model 4 neural", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/nn_m4.py", "color": "#6cc24a"},
+    {"id": "ml", "name": "Model 1: the submission", "strategy": "D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/solution/team_submission.py", "color": "#f0efec", "hmi": "filtered"}
+  ]
+}

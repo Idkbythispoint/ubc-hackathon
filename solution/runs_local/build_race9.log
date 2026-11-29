@@ -1,0 +1,46 @@
+ds1_unmanaged      Never cue (baseline)               1.5s  end SoC  -1.87%  min V 386.9  DNF @ lap 17 (SoC 2.0% < 2%)
+ds1_unmanaged      Model 1 neural                     2.6s  end SoC  23.60%  min V 432.7  finished
+ds1_unmanaged      Model 2: adapts to the driver      3.5s  end SoC  24.00%  min V 433.5  finished
+ds1_unmanaged      Model 2 neural                     4.3s  end SoC  23.92%  min V 433.5  finished
+ds1_unmanaged      Model 3: anti-flicker              3.9s  end SoC  23.14%  min V 432.7  finished
+ds1_unmanaged      Model 3 neural                     4.4s  end SoC  23.29%  min V 432.9  finished
+ds1_unmanaged      Model 4: both                      4.7s  end SoC  23.48%  min V 432.9  finished
+ds1_unmanaged      Model 4 neural                     5.4s  end SoC  23.27%  min V 432.7  finished
+ds1_unmanaged      Model 1: the submission            2.3s  end SoC  23.60%  min V 432.7  finished
+ds2_lift_coast     Never cue (baseline)               1.5s  end SoC  29.81%  min V 438.5  finished
+ds2_lift_coast     Model 1 neural                     2.5s  end SoC  38.12%  min V 446.9  finished
+ds2_lift_coast     Model 2: adapts to the driver      3.9s  end SoC  38.04%  min V 446.8  finished
+ds2_lift_coast     Model 2 neural                     4.7s  end SoC  38.40%  min V 447.1  finished
+ds2_lift_coast     Model 3: anti-flicker              3.1s  end SoC  38.00%  min V 446.8  finished
+ds2_lift_coast     Model 3 neural                     3.6s  end SoC  38.21%  min V 446.9  finished
+ds2_lift_coast     Model 4: both                      4.0s  end SoC  38.04%  min V 446.8  finished
+ds2_lift_coast     Model 4 neural                     4.7s  end SoC  38.33%  min V 447.1  finished
+ds2_lift_coast     Model 1: the submission            2.2s  end SoC  37.56%  min V 446.4  finished
+ds3_hard_push      Never cue (baseline)               1.5s  end SoC  27.99%  min V 446.2  finished
+ds3_hard_push      Model 1 neural                     2.9s  end SoC  47.42%  min V 465.4  finished
+ds3_hard_push      Model 2: adapts to the driver      3.6s  end SoC  45.80%  min V 463.9  finished
+ds3_hard_push      Model 2 neural                     4.3s  end SoC  45.80%  min V 463.8  finished
+ds3_hard_push      Model 3: anti-flicker              3.6s  end SoC  42.76%  min V 460.7  finished
+ds3_hard_push      Model 3 neural                     4.0s  end SoC  43.23%  min V 461.2  finished
+ds3_hard_push      Model 4: both                      4.9s  end SoC  42.60%  min V 460.7  finished
+ds3_hard_push      Model 4 neural                     5.1s  end SoC  42.62%  min V 460.7  finished
+ds3_hard_push      Model 1: the submission            2.2s  end SoC  47.20%  min V 465.2  finished
+ds4_noisy_ir       Never cue (baseline)               1.5s  end SoC  29.78%  min V 423.2  finished
+ds4_noisy_ir       Model 1 neural                     2.7s  end SoC  37.69%  min V 431.6  finished
+ds4_noisy_ir       Model 2: adapts to the driver      4.0s  end SoC  38.22%  min V 432.1  finished
+ds4_noisy_ir       Model 2 neural                     4.7s  end SoC  38.27%  min V 432.4  finished
+ds4_noisy_ir       Model 3: anti-flicker              3.1s  end SoC  37.24%  min V 431.1  finished
+ds4_noisy_ir       Model 3 neural                     3.7s  end SoC  37.36%  min V 431.2  finished
+ds4_noisy_ir       Model 4: both                      4.0s  end SoC  38.22%  min V 432.1  finished
+ds4_noisy_ir       Model 4 neural                     4.7s  end SoC  38.45%  min V 432.6  finished
+ds4_noisy_ir       Model 1: the submission            2.2s  end SoC  37.44%  min V 431.4  finished
+ds5_time_optimal   Never cue (baseline)               1.7s  end SoC  -2.41%  min V 315.2  DNF @ lap 21 (voltage 390 V < 392 V)
+ds5_time_optimal   Model 1 neural                     2.6s  end SoC  23.39%  min V 427.7  finished
+ds5_time_optimal   Model 2: adapts to the driver      3.6s  end SoC  20.25%  min V 424.2  finished
+ds5_time_optimal   Model 2 neural                     4.4s  end SoC  20.78%  min V 424.8  finished
+ds5_time_optimal   Model 3: anti-flicker              3.8s  end SoC  19.66%  min V 423.6  finished
+ds5_time_optimal   Model 3 neural                     4.4s  end SoC  20.54%  min V 424.5  finished
+ds5_time_optimal   Model 4: both                      4.7s  end SoC  19.42%  min V 423.4  finished
+ds5_time_optimal   Model 4 neural                     5.5s  end SoC  19.71%  min V 423.7  finished
+ds5_time_optimal   Model 1: the submission            2.2s  end SoC  23.41%  min V 427.8  finished
+wrote D:/GPTcode/hackathon/BC Hacks - CSCU Partnership/web/race_data.js (20.3 MB)

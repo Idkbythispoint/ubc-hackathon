@@ -69,7 +69,7 @@ Coasting spends momentum the car already has instead of new battery. Protecting 
 - The hidden judging stint is not in this repo. Our 2x-over-no-cue estimate holds only if the no-cue run fails the hidden stint's gates, which we believe likely but cannot check.
 - On low-battery stints the cue switches 80 to 95 times a lap, which gives up the 8 chatter points on purpose. A driver could not follow it, which is why model 3 exists.
 - `first_row_cue` in `team_submission.py` is scorer bookkeeping (it avoids `test.py` booking the log's starting energy counter on row 0), not driving strategy.
-- Mean step time is under 1 ms. A few single steps in the driver-mode files (models 2 to 4 and their neural versions) take over 100 ms. The submission peaks around 4 ms.
+- Mean step time is under 1 ms. A few single steps in the Model 3 and Model 4 files and their neural versions take over 100 ms (151 to 156 ms). The Model 2 files peak at 40 to 43 ms. The submission peaks around 4 ms.
 - With a typical late driver, no human-aware model reaches zero voltage-gate failures on all generated stints.
 - Reinforcement learning on top of the neural models gave a small gain for model 1 (about +0.125 on unseen stints) and no validated gain for models 2 to 4.
 
