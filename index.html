@@ -118,7 +118,28 @@ footer{padding:0 18px 16px;color:var(--mut);font-size:12px}
 .photos figcaption{font-size:11px;color:var(--mut);margin-top:4px}
 @media (max-width:900px){.igrid{grid-template-columns:1fr}}
 @media (max-width:1100px){main{grid-template-columns:1fr}}
+/* ---- headline stat (top of page) ---- */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-5) 40px;align-items:center;padding:28px 18px 24px;border-bottom:1px solid var(--hairline)}
+.hero .big{font:400 clamp(56px,9vw,112px)/.9 var(--font-display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.hero .big small{font-size:.32em;letter-spacing:.02em;color:var(--ink-2);margin-left:.3em}
+.hero .lede{font:500 var(--label-size)/1.4 var(--font-ui);letter-spacing:var(--label-track);text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.hero p{margin:12px 0 0;max-width:640px;color:var(--ink-2);font-size:13px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:12px}
+.bar span{font-size:12px;color:var(--ink-2)}.bar b{font:400 18px/1 var(--font-display);text-align:right;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--grey-3)}
+.bar.win i{background:var(--ink)}.bar.win span{color:var(--ink)}
+.bar.base b{color:var(--ink-2)}
+@media (max-width:800px){.hero{grid-template-columns:1fr}.bar{grid-template-columns:110px minmax(0,1fr) 56px}}
 </style></head><body>
+<section class="hero" id="headline">
+ <div><div class="lede">Lift-and-coast cues vs. no cues</div>
+  <div class="big">+28.7<small>points</small></div></div>
+ <div><div class="bars">
+   <div class="bar win"><span>Model 1 (submitted)</span><i style="width:calc(76.92% / 0.8)"></i><b>76.92</b></div>
+   <div class="bar base"><span>No indicators</span><i style="width:calc(48.22% / 0.8)"></i><b>48.22</b></div></div>
+  <p>Official score from the judges' <code>test.py</code> on the five public stints. Our submitted Model 1 scores 76.92; the same car with no lift cues scores 48.22.</p></div>
+</section>
 <header>
  <h1>FSAE EV · <b>Virtual Endurance Race</b></h1>
  <label class="ctl">Scenario <select id="scenario"></select></label>
