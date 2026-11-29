@@ -100,10 +100,10 @@
     $('scorebar').innerHTML = parts.map(([k, lbl]) => `<div class="${k === 'hmi' ? 'hmi' : ''}" style="flex:${s[k] / tot}"><b>${s[k]}</b><span>${lbl}</span></div>`).join('');
     $('scoreRules').innerHTML = [
       `<b>Pace ${s.pace}</b>: full marks up to +${s.paceFreeS} s against the never-cue run, zero at +${s.paceZeroS} s.`,
-      `<b>Energy ${s.energy}</b>: full when the stint ends ${s.energyFullGainPct} charge points above never-cue (or never-cue already ends above ${s.energyFullGainPct} %).`,
+      `<b>Energy ${s.energy}</b>: full when the stint ends ${s.energyFullGainPct} charge points above never-cue, or when never-cue already ends above ${s.energyFullGainPct} %.`,
       `<b>Chatter ${s.chatter}</b>: cue switches on corner approaches; the budget is ${s.chatterPerLap} a lap.`,
-      `<b>Lift window ${s.f1}</b>: F1 of cue rows against ${s.liftWindowM[0]}–${s.liftWindowM[1]} m before a braking zone, brake off.`,
-      `<b>Driver display ${s.hmi}</b>: judged by people (clarity, stability, real time).`].map(x => `<li>${x}</li>`).join(''); }
+      `<b>Lift window ${s.f1}</b>: F1 of cue rows against ${s.liftWindowM[0]}–${s.liftWindowM[1]} m before a braking zone, with the brake off.`,
+      `<b>Driver display ${s.hmi}</b>: judged by people on clarity, stability and real time.`].map(x => `<li>${x}</li>`).join(''); }
 
   // ---- data ----
   { const rows = stints.map(s => { const o = L.stint[s.id];
@@ -120,7 +120,7 @@
       fmtY: (v, tip) => tip ? v.toFixed(1) + ' %' : v + ' %', series,
       refs: [{ y: P.scoring.energyFullGainPct, label: '25 % line', color: col('grey-2'), dash: '3 4' }, { y: R.gates.soc, label: `${R.gates.soc} % gate`, color: col('accent') }],
       legendEl: null });
-    $('lgSocNocue').innerHTML = `<span><i class="swatch" style="border-color:${col('ink')}"></i>low-charge stint (never-cue ends under 25 %)</span><span><i class="swatch dash" style="border-color:${col('grey-2')}"></i>finishes above 25 % on its own</span><span><i class="swatch dash" style="border-color:${col('accent')}"></i>${R.gates.soc} % reserve gate</span>`; }
+    $('lgSocNocue').innerHTML = `<span><i class="swatch" style="border-color:${col('ink')}"></i>low-charge stint where never-cue ends under 25 %</span><span><i class="swatch dash" style="border-color:${col('grey-2')}"></i>finishes above 25 % on its own</span><span><i class="swatch dash" style="border-color:${col('accent')}"></i>${R.gates.soc} % reserve gate</span>`; }
 
   // ---- model cards and the model map ----
   function statusChips(m) {
@@ -215,7 +215,7 @@
   // ---- flicker: Model 1 cue vs lamp on one lap (race_data.js) ----
   let flick = null;
   { const F = P.flicker || {}, sc = sceneOf(F.stint), rr = sc && F.lap != null ? lapRows(sc, F.lap) : null, ml = raceCar(sc, 'ml');
-    $('tlFlickerTitle').textContent = `Model 1 on ${(stintById(F.stint) || {}).label || F.stint}, lap ${F.lap}: what test.py scores vs what the driver would see`;
+    $('tlFlickerTitle').textContent = `Model 1 on ${(stintById(F.stint) || {}).label || F.stint}, lap ${F.lap}: what test.py scores and what the driver would see`;
     if (!rr || !ml) $('tlFlicker').innerHTML = `<div class="small mut">${PEND} lap or car not found in race_data.js</div>`;
     else { const [a, b] = rr, n = b - a + 1, t = ml.t.slice(a, b + 2);
       const rows = [{ label: `<i class="swatch" style="border-color:${col('accent')}"></i>Driver braking (log)`, arr: sc.brake.slice(a, b + 1).map(v => v > 0 ? 1 : 0), color: col('accent') }];
@@ -253,12 +253,12 @@
 
   // ---- the driver, made visible (timeline_data.js) ----
   { const box = $('tlDriver'), zbox = $('tlZoom'), want = ['m1s', 'm3s', 'm4s'];
-    if (!T) { box.innerHTML = `<div class="small mut">${PEND} timeline_data.js not found: run solution/pres_timeline.py</div>`; zbox.innerHTML = ''; $('driverStats').innerHTML = ''; $('tlDriverTitle').textContent = 'Light vs foot';
+    if (!T) { box.innerHTML = `<div class="small mut">${PEND} timeline_data.js not found. Run solution/pres_timeline.py.</div>`; zbox.innerHTML = ''; $('driverStats').innerHTML = ''; $('tlDriverTitle').textContent = 'Light and foot';
       ['zPrev', 'zNext', 'zPlay'].forEach(id => $(id).disabled = true); }
     else {
       const lv = T.levelParams.typical ? 'typical' : Object.keys(T.levelParams).find(k => k !== 'perfect') || 'perfect', lvl = LV(lv) || { label: lv };
       const n = T.rows, t = T.lapTime.concat([T.lapTime[n - 1] + T.rowS]), brake = bits(T.brake);
-      $('tlDriverTitle').textContent = `${L.tl.stintLabel}, lap ${T.lap}: the light each model shows vs what a simulated ${lvl.label.toLowerCase()} driver does (seed ${T.seed})`;
+      $('tlDriverTitle').textContent = `${L.tl.stintLabel}, lap ${T.lap}: the light each model shows and what a simulated ${lvl.label.toLowerCase()} driver does (seed ${T.seed})`;
       const extraSel = $('tlExtra'), extras = Object.keys(T.models).filter(id => !want.includes(id) && M(id));
       extraSel.innerHTML = '<option value="">none</option>' + extras.map(id => `<option value="${id}">${esc(short(id))}</option>`).join('');
       const pick = () => [...want, extraSel.value].filter(Boolean);
@@ -296,7 +296,7 @@
         const zout = drawTracks(zbox, rowsFor(ids, a, b, true), zn, { label: 'time to braking', ticks: ticks5(zn, k => (T.lapTime[a + k] - T.lapTime[onsets[zi]]).toFixed(1) + ' s') });
         zoomState = { out: zout, n: zn, t: zt };
         $('tlZoomTitle').textContent = `Braking approach ${zi + 1} of ${wins.length}, close up (${Math.round(T.lapDistance[a])}–${Math.round(T.lapDistance[b])} m)`;
-        $('lgDriver').innerHTML = `<span><i class="swatch" style="border-color:${col('grey-1')}"></i>driver's foot off the throttle (applied)</span><span><i class="swatch dash" style="border-color:${col('accent')}"></i>cue block the driver missed</span><span class="mut">highlight = the approach shown close up</span>`;
+        $('lgDriver').innerHTML = `<span><i class="swatch" style="border-color:${col('grey-1')}"></i>driver's foot off the throttle (applied)</span><span><i class="swatch dash" style="border-color:${col('accent')}"></i>cue block the driver missed</span><span class="mut">the highlight marks the approach shown close up</span>`;
         const stat = id => { const x = TL(id, lv); if (!x) return `<tr><td>${mName(id)}</td><td colspan="6">${PEND}</td></tr>`;
           const s = x.stint, sc = x.score;
           return `<tr><td>${mName(id)}</td><td>${s.blocks}</td><td>${s.missed ? `<span class="fail">${s.missed}</span>` : 0}</td><td>${vh(sc.total)}</td><td>${vh(sc.dt, 2, ' s')}</td><td>${vh(sc.minV, 1, ' V')}</td><td>${sc.fails && sc.fails.length ? `<span class="fail">${esc(sc.fails.join(', '))}</span>` : 'pass'}</td></tr>`; };
@@ -315,7 +315,7 @@
     if (!series.length) series.push({ label: 'timeline_data.js', color: col('grey-2'), values: null });
     const mx = Math.max(15, ...series.flatMap(s => (s.values || []).map(p => p[1] || 0)));
     C.line($('chBlocks'), { xDomain: [1, laps], yDomain: [0, Math.ceil(mx / 10) * 10], xLabel: 'Lap', yLabel: 'Cue blocks in the lap', xName: 'Lap', series,
-      refs: [{ y: P.rules.maxBlocksPerLap, label: `cap: ${P.rules.maxBlocksPerLap} a lap`, color: col('m3'), dash: '4 4' }], legendEl: $('lgBlocks') }); }
+      refs: [{ y: P.rules.maxBlocksPerLap, label: `cap of ${P.rules.maxBlocksPerLap} a lap`, color: col('m3'), dash: '4 4' }], legendEl: $('lgBlocks') }); }
 
   // ---- official results ----
   { const ids = ['nocue', ...models.map(m => m.id)];
@@ -340,12 +340,12 @@
     const nSeeds = id => { const ns = levels.map(l => res(id, `human_pub.${l.id}.n_seeds`)).filter(isNum); return ns.length ? Math.max(...ns) : res(id, 'human_pub.typical.n_seeds'); };
     $('humTable').innerHTML = `<thead><tr><th>Model</th>${levels.map(l => `<th>${esc(l.label)}</th>`).join('')}<th>Human seeds</th></tr></thead><tbody>` +
       ids.map(id => `<tr${notBuilt(id) ? ' class="nbuilt"' : ''}><td>${mName(id)}</td>${levels.map(l => `<td>${humCell(id, l.id)}</td>`).join('')}<td>${vh(nSeeds(id), 0)}</td></tr>`).join('') + '</tbody>';
-    $('humNote').innerHTML = `Our harness (<code>${esc(P.human.harness)}</code>), not the official score. ✕N = runs with a gate failure. Pedal variants get the added <code>driver_lift</code> key here. Same stints and the same driver random draws for every model.${P.results.meta ? ' ' + metaLine(P.results.meta, 'hum') : ''}`;
+    $('humNote').innerHTML = `Our simulated driver (<code>${esc(P.human.harness)}</code>), not the official score. ✕N counts runs with a gate failure. Pedal variants get the added <code>driver_lift</code> key here. Every model gets the same stints and the same driver random draws.${P.results.meta ? ' ' + metaLine(P.results.meta, 'hum') : ''}`;
     const series = ids.filter(id => !notBuilt(id)).map(id => { const pts = levels.map((l, k) => [k, res(id, `human_pub.${l.id}.weighted`)]);
       return { label: short(id), color: colorOf(id), dash: dashOf(id), values: pts.some(p => isNum(p[1])) ? pts : null }; });
     const hv = series.flatMap(s => (s.values || []).map(p => p[1]).filter(isNum)), y0 = hv.length ? Math.max(0, Math.floor((Math.min(...hv) - 5) / 10) * 10) : 0;
     C.line($('chHum'), { xDomain: [-.2, levels.length - .8], xCats: levels.map(l => l.label), xTicks: levels.map((_, k) => k), yDomain: [y0, P.scoring.autoMax], yTicks: [0, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v >= y0),
-      xLabel: 'Simulated driver level (our harness)', yLabel: 'Weighted points', xName: 'Driver', series, legendEl: $('lgHum') });
+      xLabel: 'Simulated driver level (ours)', yLabel: 'Weighted points', xName: 'Driver', series, legendEl: $('lgHum') });
     const sel = $('humPick'); sel.innerHTML = ids.filter(id => !notBuilt(id)).map(id => `<option value="${id}">${esc(short(id))} · ${esc(fname(M(id).file))}</option>`).join('');
     const drawStint = () => { const id = sel.value;
       $('humStint').innerHTML = `<thead><tr><th>Driver</th>${pub.map(s => `<th>${s.id}</th>`).join('')}<th>Weighted</th><th>Gate-fail runs</th><th>Seeds</th></tr></thead><tbody>` +
@@ -369,9 +369,9 @@
     const pedalPerf = models.filter(m => m.pedal && isNum(f(m.id, 'perfect')) && f(m.id, 'perfect') > 0);
     const partner = id => models.find(m => !m.pedal && m.group === M(id).group && m.kind === M(id).kind && !m.variant === !M(id).variant) || null;
     $('safetyText').innerHTML = `<p>${esc(P.safetyFinding.mechanism)}</p>
-      <p>Typical driver on generated stints: Model 1 had <b>${vh(f('m1s', 'typical'), 0)}</b> of ${vh(runs('m1s', 'typical'), 0)} runs with a gate failure (lowest ${vh(v('m1s', 'typical'), 1, ' V')}; perfect driver ${vh(f('m1s', 'perfect'), 0)} of ${vh(runs('m1s', 'perfect'), 0)}, lowest ${vh(v('m1s', 'perfect'), 1, ' V')}); Model 3 had <b>${vh(f('m3s', 'typical'), 0)}</b> (lowest ${vh(v('m3s', 'typical'), 1, ' V')}). The voltage gate is ${R.gates.volt} V.</p>
-      <p>With the late-driver margin, failed runs at good / typical / tired (of ${vh(runs('m2s', 'typical'), 0)} each): Model 2 <b>${gtt('m2s')}</b>, Model 4 <b>${gtt('m4s')}</b>; Model 3 without it ${gtt('m3s')}.</p>
-      ${pedalPerf.length ? `<p>With the pedal key present, ${pedalPerf.map(m => esc(short(m.id))).join(', ')} also failed ${pedalPerf.map(m => vh(f(m.id, 'perfect'), 0)).join(' / ')} of ${vh(runs(pedalPerf[0].id, 'perfect'), 0)} runs with the <i>perfect</i> driver (lowest ${pedalPerf.map(m => vh(v(m.id, 'perfect'), 1, ' V')).join(' / ')}); their no-pedal partners ${pedalPerf.map(m => { const p = partner(m.id); return p ? esc(short(p.id)) + ' ' + vh(f(p.id, 'perfect'), 0) : ''; }).join(', ')}.</p>` : ''}
+      <p>Typical driver on generated stints: Model 1 had <b>${vh(f('m1s', 'typical'), 0)}</b> of ${vh(runs('m1s', 'typical'), 0)} runs with a gate failure, lowest ${vh(v('m1s', 'typical'), 1, ' V')}, against ${vh(f('m1s', 'perfect'), 0)} of ${vh(runs('m1s', 'perfect'), 0)} with the perfect driver, lowest ${vh(v('m1s', 'perfect'), 1, ' V')}. Model 3 had <b>${vh(f('m3s', 'typical'), 0)}</b>, lowest ${vh(v('m3s', 'typical'), 1, ' V')}. The voltage gate is ${R.gates.volt} V.</p>
+      <p>With the late-driver margin, failed runs out of ${vh(runs('m2s', 'typical'), 0)} each at good / typical / tired: Model 2 <b>${gtt('m2s')}</b>, Model 4 <b>${gtt('m4s')}</b>. Model 3, without it, had ${gtt('m3s')}.</p>
+      ${pedalPerf.length ? `<p>With the pedal key present, ${pedalPerf.map(m => esc(short(m.id))).join(', ')} also failed ${pedalPerf.map(m => vh(f(m.id, 'perfect'), 0)).join(' / ')} of ${vh(runs(pedalPerf[0].id, 'perfect'), 0)} runs with the <i>perfect</i> driver, lowest ${pedalPerf.map(m => vh(v(m.id, 'perfect'), 1, ' V')).join(' / ')}. Their no-pedal partners: ${pedalPerf.map(m => { const p = partner(m.id); return p ? esc(short(p.id)) + ' ' + vh(f(p.id, 'perfect'), 0) : ''; }).join(', ')}.</p>` : ''}
       <p>${esc(P.safetyFinding.bar)}</p>`;
     $('extraGates').innerHTML = `<thead><tr><th>Model</th><th style="text-align:left">Sample</th><th>Stints</th><th>Gate failures</th><th>Lowest V</th></tr></thead><tbody>` +
       Object.entries(P.extraGates).flatMap(([id, list]) => list.map(g => `<tr><td>${mName(id)}</td><td style="text-align:left;font-family:var(--font-ui)" title="${esc(g.source)}">${esc(g.sample)}</td><td>${vh(g.n, 0)}</td><td>${g.fails > 0 ? `<span class="fail">${g.fails}</span>` : vh(g.fails, 0)}</td><td>${vh(g.minV, 1, ' V')}</td></tr>`)).join('') + '</tbody>'; }
@@ -390,7 +390,7 @@
       const lost = mk('timeLostEndOfLap'); if (!lost.length) lost.push({ label: 'timeline_data.js', color: col('grey-2'), values: null });
       const all = lost.flatMap(s => (s.values || []).map(p => p[1] || 0)), lmax = Math.max(4, ...all);
       C.line($('chLost'), { xDomain: [1, laps], yDomain: [Math.min(0, ...all), Math.ceil(lmax)], xLabel: 'Lap', yLabel: 'Seconds behind never-cue', xName: 'Lap',
-        fmtY: (v, tip) => tip ? v.toFixed(2) + ' s' : v + ' s', series: lost, refs: [{ y: P.scoring.paceFreeS, label: `+${P.scoring.paceFreeS} s: pace points start to drop`, color: col('grey-2') }], legendEl: $('lgLost') }); };
+        fmtY: (v, tip) => tip ? v.toFixed(2) + ' s' : v + ' s', series: lost, refs: [{ y: P.scoring.paceFreeS, label: `pace points start to drop at +${P.scoring.paceFreeS} s`, color: col('grey-2') }], legendEl: $('lgLost') }); };
     draw(); }
 
   // ---- neural vs teacher ----
@@ -425,8 +425,8 @@
       const rng = list => { const xs = list.map(id => st[fileOf(id)].max_ms); return xs.length ? `${Math.min(...xs).toFixed(0)}–${Math.max(...xs).toFixed(0)} ms` : ''; };
       const omax = Math.max(...models.map(m => om[m.id]).filter(isNum));
       el.innerHTML = over.length
-        ? `Run time: the slowest single step (a lap-start planning step, measured one file at a time on the public stints) is over the 100 ms rule for ${over.map(id => esc(short(id))).join(', ')} (${rng(over)}); the others peak at ${rng(under)}. test.py records only the mean step time, at most ${omax.toFixed(2)} ms.`
-        : `Run time: every model's slowest single step is under 100 ms (${rng(under)}); test.py mean at most ${omax.toFixed(2)} ms.`;
+        ? `The slowest single step is a lap-start planning step. Measured one file at a time on the public stints, it is over the 100 ms rule for ${over.map(id => esc(short(id))).join(', ')} (${rng(over)}). The others peak at ${rng(under)}. test.py records only the mean step time, at most ${omax.toFixed(2)} ms.`
+        : `Every model's slowest single step is under 100 ms (${rng(under)}). The test.py mean is at most ${omax.toFixed(2)} ms.`;
     } else if (el) el.innerHTML = `Run time: ${PEND}`; }
 
   // ---- closing summary ----
