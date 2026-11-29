@@ -2,7 +2,7 @@
 
 ## Elevator pitch
 
-A dashboard light that tells an FSAE EV driver when to lift off the throttle, so a 22-lap endurance stint finishes with battery and voltage to spare for almost no lap time. Built for the official scorer and for real human drivers.
+Trained neural networks that tell an FSAE EV driver when to lift off the throttle, so a 22-lap endurance stint finishes with battery and voltage to spare for almost no lap time. Four networks, each planning for a different kind of driver, from a perfect one to a late, tired human.
 
 ## About the project
 
@@ -15,58 +15,63 @@ In FSAE endurance the battery has to last 22 laps. Coasting before a braking zon
 
 Our code answers one question ten times a second: should the driver lift now? The function is `step(telemetry, track)` and returns `{"lift_cue": 0 | 1}`. When the cue is on, the car coasts.
 
-The submission (Model 1) scores **76.92 out of 85** on the five public stints in the official `test.py`, and every safety gate passes. Never cueing scores 48.22, and on two of the stints it fails the 2 % charge and 392 V gates.
+We trained four neural networks to make that call, each for a different driver. Model 1 neural scores **76.97 out of 85** on the five public stints in the official `test.py`, and every safety gate passes. Never cueing scores 48.22, and on two of the stints it fails the 2 % charge and 392 V gates.
 
-| Stint | Score |
+| Stint | Model 1 neural |
 |---|---|
-| ds1 unmanaged | 73.65 |
-| ds2 lift and coast | 80.44 |
-| ds3 hard push | 75.49 |
-| ds4 noisy, high resistance | 80.43 |
-| ds5 time optimal | 74.40 |
+| ds1 unmanaged | 73.73 |
+| ds2 lift and coast | 80.51 |
+| ds3 hard push | 75.52 |
+| ds4 noisy, high resistance | 80.46 |
+| ds5 time optimal | 74.46 |
+
+The file we submitted, `team_submission.py`, is the hand-built Model 1 that the network learned from. It scores 76.92 on the same stints.
 
 ## How we built it
 
-Every row, the model prices a lift:
+Each network starts from a hand-built teacher that prices every row:
 
 $$ \text{value} = \text{energy saved} + \text{lift-window credit} - p \times \text{seconds lost} $$
 
-- **Price \\( p \\).** It is the exchange rate between battery and lap time. The model re-fits it every lap by replaying the last lap with a set of candidate prices and keeping the one that paid best.
-- **One forecast.** If the stint would end above 25 % charge anyway, the energy points are already full, so the cue stays quiet: one clean lift per braking approach. If it would end below 25 %, every saved percent scores, so each row is decided on its own value.
-- **Brake memory.** Brake points from earlier laps tell the model how far the next braking zone is.
-- **Safety shield.** A forced lift when pack voltage is predicted to come close to the 392 V cutoff, a guard for the 2 % charge gate, and a last-resort limp-home cue.
+The price \\( p \\) is the exchange rate between battery and lap time, re-fitted every lap by replaying the last lap with a set of candidate prices. The teacher also keeps a safety shield: a forced lift when pack voltage is predicted to come close to the 392 V cutoff, a guard for the 2 % charge gate, and a last-resort limp-home cue.
 
-Then we asked what happens with a real driver. The official scorer assumes a driver who follows every switch of the light instantly. We built our own simulated driver with reaction delays of 0.3 to 0.6 s, missed cues of 1 to 7 % and a shortest possible lift, using numbers from published reaction-time studies. That gave three more models:
+Then we trained the networks in PyTorch:
 
-| Model | Plans for | Official score | Our simulated typical driver |
+- **Behaviour cloning.** The network learns the teacher's per-row cue from 42 to 50 features the teacher computes, such as the learned price, the energy budget, lap memory and, for Models 2 and 4, the learned driver delays. The teacher's own decision is not an input.
+- **DAgger (Models 2 to 4).** The network drives, and the teacher labels the states the network actually reaches, so it learns to recover from its own mistakes.
+- **Evolution strategies.** For Models 1 and 3 we then tuned all the weights on the score with the perfect driver, with antithetic weight perturbations and Adam, on fresh generated stints, and kept the best checkpoint on held-out stints.
+- **Run time.** Weights are fixed during a stint and run in NumPy. The safety shield stays as code on top of the network.
+
+The official scorer assumes a driver who follows every switch of the light instantly. We built our own simulated driver with reaction delays of 0.3 to 0.6 s, missed cues of 1 to 7 % and a shortest possible lift, using numbers from published reaction-time studies. Each network plans for a different driver:
+
+| Network | Plans for | Official score | Our simulated typical driver |
 |---|---|---|---|
-| 1, the submission | a perfect driver | 76.92 | 45.8 |
-| 2 | a late driver who misses cues; it adapts afterwards | 75.60 | 64.1 |
-| 3 | a light a human can follow: at most 12 lift blocks a lap | 75.34 | 56.3 |
-| 4 | both | 75.13 | 63.0 |
+| Model 1 neural | a perfect driver | 76.97 | 51.46 |
+| Model 2 neural | a late driver who misses cues; it learns the delay and lifts earlier | 75.81 | 73.43 |
+| Model 3 neural | a light a human can follow: at most 12 lift blocks a lap | 75.61 | 63.87 |
+| Model 4 neural | both | 75.36 | 72.70 |
 
-The simulated-driver column is our own test on generated stints, not an official score.
-
-Models 2 and 4 read the car's energy counter to see whether the driver really lifted, learn the driver's delay and start each lift that much earlier. Each model also has a neural version: a small network trained in PyTorch by behaviour cloning and DAgger, with evolution strategies tried on top, and run in NumPy at race time.
+The simulated-driver column is our own test on the five public stints, not an official score.
 
 We also built a driver display. The lamp goes dark the moment the brake is touched, bridges short gaps so it does not strobe, and keeps battery and voltage warnings on separate steady lamps. It drives an ESP32 steering-wheel unit over Web Serial, and a 3D race viewer replays every stint from the judges' own simulator.
 
 ## Challenges we ran into
 
-- **The best cue for the scorer flickers.** On low-charge stints Model 1 switches the light between brake taps, more than 1,600 times a stint. The scorer's driver follows that, and a person cannot. A cue a human can follow costs 1.3 to 1.8 official points.
+- **The best cue for the scorer flickers.** On low-charge stints Model 1 switches the light between brake taps, more than 1,600 times a stint. The scorer's driver follows that, and a person cannot. Limiting the light to blocks a human can follow costs 1.4 to 1.6 official points (Model 3 and 4 neural against Model 1 neural).
+- **Training on the score is slow and noisy.** Evolution strategies gained on Models 1 and 3 but found no validated gain on Models 2 and 4, so those ship as their behaviour-cloned networks.
 - **Telling stints apart early.** The hard-push stint looks like a low-charge stint for the first 7 laps. Waiting to be sure cost more on the other stints than it gained.
-- **Late drivers and the voltage gate.** With our simulated drivers, every model broke the voltage gate on a few generated stints where the perfect driver stays clear. The late-driver margin in Models 2 and 4 cuts the failures but does not remove them, so we do not call any model human-robust.
+- **Late drivers and the voltage gate.** With our simulated drivers, every model broke the voltage gate on a few generated stints where the perfect driver stays clear, so we do not call any model human-robust.
 - **Staying honest about the hidden stint.** It counts 2.5 times and nobody has seen it, so we avoided tuning to the five public files.
 
 ## Accomplishments that we're proud of
 
-- 76.92 / 85 on the official scorer, against 48.22 for never cueing, with every gate passed.
-- Four models, each in a hand-built and a neural version, all evaluated on the official scorer and on our simulated driver.
-- A live 3D demo: on ds5 the no-cue car hits the 392 V cutoff on lap 21, and ours finishes.
+- 76.97 / 85 on the official scorer from a trained network, against 48.22 for never cueing, with every gate passed.
+- Four trained networks, each planning for a different driver, all evaluated on the official scorer and on our simulated driver.
+- A live 3D demo: on ds5 the no-cue car hits the 392 V cutoff on lap 21, and the networks finish.
 
 ## What we learned
 
-- The whole strategy rests on one forecast (will this stint end above 25 %?) and one learned number (the price of energy).
+- A small network copied from a good teacher, then tuned on the real score, can match or beat the teacher.
 - A scorer that assumes a perfect driver rewards cues no human can follow. Planning for the human costs official points and wins them back once a person drives.
 
 ## What's next for this project
@@ -83,9 +88,13 @@ python, numpy, pandas, matplotlib, pytorch, numba, javascript, three.js, html, c
 ## "Try it out" links
 
 - https://github.com/Idkbythispoint/ubc-hackathon
-- https://idkbythispoint.github.io/ubc-hackathon/presentation.html (presentation; live once GitHub Pages is turned on)
+- https://idkbythispoint.github.io/ubc-hackathon/presentation.html (presentation)
 - https://idkbythispoint.github.io/ubc-hackathon/ (3D race viewer)
 
 ## Video demo link
 
 `solution/demo/race_demo_ds1.mp4` is in the repo. Devpost needs a YouTube, Vimeo or similar link, so upload it there first.
+
+## Thumbnail
+
+`devpost_media/thumbnail.png` (1500 x 1000, 3:2).
