@@ -78,11 +78,13 @@ We also built a driver display. The lamp goes dark the moment the brake is touch
 
 ## Built with
 
-python, numpy, pandas, matplotlib, pytorch, javascript, three.js, html, css, esp32, web-serial
+python, numpy, pandas, matplotlib, pytorch, numba, javascript, three.js, html, css, esp32, web-serial
 
 ## "Try it out" links
 
 - https://github.com/Idkbythispoint/ubc-hackathon
+- https://idkbythispoint.github.io/ubc-hackathon/presentation.html (presentation; live once GitHub Pages is turned on)
+- https://idkbythispoint.github.io/ubc-hackathon/ (3D race viewer)
 
 ## Video demo link
 
