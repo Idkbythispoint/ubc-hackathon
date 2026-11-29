@@ -103,7 +103,11 @@ window.PCharts = (() => {
             const h = Math.max(0, y0 - Y(v)), r = Math.min(4, bw / 2);
             el('path', { d: `M${x} ${y0} V${y0 - h + r} Q${x} ${y0 - h} ${x + r} ${y0 - h} H${x + bw - r} Q${x + bw} ${y0 - h} ${x + bw} ${y0 - h + r} V${y0} Z`,
               fill: gr.dash ? 'none' : gr.color, stroke: gr.color, 'stroke-width': gr.dash ? 2 : 0, 'stroke-dasharray': gr.dash ? '5 3' : '' }, g);
-            if (opt.valueLabels !== false) txt(g, x + bw / 2, y0 - h - 6, fmt(v), { 'text-anchor': 'middle', 'font-size': Math.min(fs * .8, bw * .42 + 6), style: `fill:${TK('ink')}`, 'font-family': TK('font-display') });
+            if (opt.valueLabels !== false) {
+              if (bw < fs * 2.6)   // narrow bars: vertical label above the bar so neighbours never overlap
+                txt(g, 0, 0, fmt(v), { 'text-anchor': 'start', 'font-size': fs * .72, style: `fill:${TK('ink')}`, 'font-family': TK('font-display'), transform: `translate(${x + bw / 2 + fs * .25},${y0 - h - 5}) rotate(-90)` });
+              else txt(g, x + bw / 2, y0 - h - 6, fmt(v), { 'text-anchor': 'middle', 'font-size': Math.min(fs * .8, bw * .42 + 6), style: `fill:${TK('ink')}`, 'font-family': TK('font-display') });
+            }
             tipHtml = `${gr.label} · ${c.label}: <b>${fmt(v)}</b>`;
           } else if (v && v.fail) {
             txt(g, x + bw / 2, y0 - 8, '✕', { 'text-anchor': 'middle', 'font-size': fs, style: `fill:${TK('accent')}` });

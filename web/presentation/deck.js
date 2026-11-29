@@ -107,10 +107,11 @@
 
   // ---- data ----
   { const rows = stints.map(s => { const o = L.stint[s.id];
-      const end = o ? o.nocueEnd : NA('hidden file not released'), minV = o ? o.nocue.summary.minV : NA('hidden file not released');
+      // end SoC and lowest voltage as test.py reports them for the unaltered run (normalised SoC); race_data.js only as fallback
+      const end = o ? (s.tpSoc != null ? s.tpSoc : o.nocueEnd) : NA('hidden file not released'), minV = o ? (s.tpMinV != null ? s.tpMinV : o.nocue.summary.minV) : NA('hidden file not released');
       const gate = o ? (o.nocue.dnf != null ? `<span class="fail" title="${esc(o.nocue.dnfReason)}">FAIL</span>` : 'pass') : vh(NA('not released'));
       const type = o ? (o.lowCharge ? '<b>low-charge</b>' : 'finishes above 25 %') : vh(NA('unknown until judged'));
-      return `<tr${o && o.lowCharge ? ' class="hl"' : ''}><td title="${esc(s.label)}">${esc(s.id)}</td><td>${s.weight.toFixed(1)}</td><td>×${s.irScale.toFixed(2)}</td><td>${vh(end, 1, ' %')}</td><td>${vh(minV, 0, ' V')}</td><td>${gate}</td><td>${type}</td></tr>`; });
+      return `<tr${o && o.lowCharge ? ' class="hl"' : ''}><td title="${esc(s.label)}">${esc(s.id)}</td><td>${s.weight.toFixed(1)}</td><td>×${s.irScale.toFixed(2)}</td><td>${vh(end, 2, ' %')}</td><td>${vh(minV, 2, ' V')}</td><td>${gate}</td><td>${type}</td></tr>`; });
     $('stintTable').innerHTML = `<thead><tr><th>Stint</th><th>Weight</th><th>Pack R</th><th>End SoC</th><th>Lowest V</th><th>Gates</th><th>Type</th></tr></thead><tbody>${rows.join('')}</tbody>`;
     const series = pub.map(s => { const o = L.stint[s.id]; if (!o) return null;
       return { label: s.id, endLabel: s.id, color: o.lowCharge ? col('ink') : col('grey-2'), dash: o.lowCharge ? '' : '6 4', width: o.lowCharge ? 2.8 : 2,

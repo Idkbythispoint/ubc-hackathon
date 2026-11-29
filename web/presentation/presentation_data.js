@@ -21,11 +21,11 @@ window.PRESENTATION = {
 
   // ---- stints: five public files + the hidden judging stint (weights and pack-resistance scale from test.py) ----
   stints: [
-    { id: 'ds1', race: 'ds1_unmanaged',    label: 'ds1 unmanaged',   weight: 1.0, irScale: 1.0,  public: true },
-    { id: 'ds2', race: 'ds2_lift_coast',   label: 'ds2 lift & coast', weight: 1.0, irScale: 1.0,  public: true },
-    { id: 'ds3', race: 'ds3_hard_push',    label: 'ds3 hard push',   weight: 1.2, irScale: 1.0,  public: true },
-    { id: 'ds4', race: 'ds4_noisy_ir',     label: 'ds4 noisy IR',    weight: 1.2, irScale: 1.25, public: true },
-    { id: 'ds5', race: 'ds5_time_optimal', label: 'ds5 time optimal', weight: 1.1, irScale: 1.0,  public: true },
+    { id: 'ds1', race: 'ds1_unmanaged',    label: 'ds1 unmanaged',   weight: 1.0, irScale: 1.0,  public: true, tpSoc: -1.84, tpMinV: 386.92 },
+    { id: 'ds2', race: 'ds2_lift_coast',   label: 'ds2 lift & coast', weight: 1.0, irScale: 1.0,  public: true, tpSoc: 29.81, tpMinV: 438.49 },
+    { id: 'ds3', race: 'ds3_hard_push',    label: 'ds3 hard push',   weight: 1.2, irScale: 1.0,  public: true, tpSoc: 28.02, tpMinV: 446.17 },
+    { id: 'ds4', race: 'ds4_noisy_ir',     label: 'ds4 noisy IR',    weight: 1.2, irScale: 1.25, public: true, tpSoc: 29.78, tpMinV: 423.22 },
+    { id: 'ds5', race: 'ds5_time_optimal', label: 'ds5 time optimal', weight: 1.1, irScale: 1.0,  public: true, tpSoc: -2.39, tpMinV: 315.15 },
     { id: 'hidden', race: null,            label: 'hidden stress',   weight: 2.5, irScale: 1.25, public: false },
   ],
 

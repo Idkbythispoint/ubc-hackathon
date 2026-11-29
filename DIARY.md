@@ -1231,3 +1231,14 @@ Nothing found in three categories: no way to crash `step` (it fuzzed every telem
 - **Box 63147255 destroyed at about 07:24** after checking no process was running and the results were local (left on it: 851 MB of nnx training data, not needed). 63106557 (heat-robotics) not touched.
 - **Repo:** copied `BCHacks2027/web` (26 MB, including `presentation.html` and `web/presentation/`) to `web/` in this repo. Replaced the Windows username in traceback paths of 6 log files with `<user>` (5 of them were already in the previous commit's history). Scan of everything to commit: no email, keys or tokens.
 - Submission md5 still 8f2f99a65d5b2b0f4af1375e23caea8c.
+
+### 4.78 Page polish and the "push further" question (08:53-09:20)
+
+- User asked for the polish (not the talk script) and whether the score or driver ergonomics can go higher.
+- **Headroom check, official scorer:** pace 45 and energy 25 are already full on all five public stints for the submission; the only points left are ergonomics (15 a stint: chatter 8, lift-window F1 x 7). Submission ergonomics: ds1 3.65 (1647 events, F1 0.522), ds2 10.44 (0 events, F1 0.349), ds3 5.49 (1758, 0.784), ds4 10.43 (0, 0.347), ds5 4.40 (2203, 0.628). Chatter budget is 8 a lap (176 for 22 laps), counted only on 90 m corner approaches, more than 2 switches each.
+- Already measured earlier (4.60, 4.65-4.69, 4.73): keeping the chatter points on the low-charge stints means one block per straight, which costs about 16 energy points on ds1/ds5 (63.21 vs 73.65); ds3 could gain about +4.7 only by waiting until lap 8 for row mode, which loses 5+ on ds1, ds5 and the low-charge hidden stint; the lift-window trades were +0.1 public and slightly negative on generated stints. So no further official gain was found that holds outside the public files, and the submission stays frozen.
+- **Polish done** (in this repo's `web/` and synced back to `BCHacks2027/web`):
+  - Data table: end SoC and lowest voltage now come from test.py's unaltered run (`tpSoc`, `tpMinV` in the stint entries of `presentation_data.js`), shown as -1.84 % / 386.92 V etc., instead of race_data.js's raw rounded values (-1.9 %, 439 V).
+  - Hidden stint text: "pack resistance x1.25 in its noisy and low-charge phases".
+  - Official bar chart: value labels turn vertical when the bars are narrow, so the 15 labels no longer overlap.
+  - Checked in the built-in browser (local server, port 8770): table values match test.py, no console errors.

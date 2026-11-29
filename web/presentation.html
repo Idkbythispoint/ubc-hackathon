@@ -50,7 +50,7 @@
     <div><small class="mut small">Pack voltage, every row</small><b>≥ <span data-v="L.gates.volt" data-d="0"></span> V</b></div>
     <div><small class="mut small">DC power, every row</small><b>≤ <span data-v="L.gates.power" data-d="0"></span> kW</b></div>
    </div>
-   <p class="small ink2">The final score is the weighted mean over five public stints and one hidden judging stint (weight <span class="num" data-v="P.stints.5.weight" data-d="1"></span>, pack resistance ×<span class="num" data-v="P.stints.5.irScale" data-d="2"></span>), which no team has seen.</p>
+   <p class="small ink2">The final score is the weighted mean over five public stints and one hidden judging stint (weight <span class="num" data-v="P.stints.5.weight" data-d="1"></span>, pack resistance ×<span class="num" data-v="P.stints.5.irScale" data-d="2"></span> in its noisy and low-charge phases), which no team has seen.</p>
    <div class="src">test.py (PUBLIC_DATASETS, HIDDEN_DATASET, evaluate_scenario)</div>
   </div>
  </div>
@@ -65,7 +65,7 @@
    <p class="ink2">Each file is the same driver brake trace on the same track, with different throttle habits. What matters most is one forecast: <b>will this stint finish above 25 % charge without help?</b></p>
    <p class="small ink2"><b>Low-charge stint</b> = the never-cue run finishes under 25 %. There every lift has to earn energy points. On the others the energy points are already full and the best cue is a quiet one.</p>
    <h3>Never-cue run through test.py</h3><div class="tbl-wrap"><table id="stintTable"></table></div>
-   <div class="src">race_data.js (never-cue car through test.py simulate_trace), test.py weights</div>
+   <div class="src">End SoC and lowest V: test.py's unaltered run (orig_final_soc_pct, orig_min_voltage_v); SoC curve: race_data.js (never-cue car through test.py simulate_trace); test.py weights</div>
   </div>
   <div class="card"><h3>Never-cue state of charge at the end of each lap</h3><div class="chart" id="chSocNocue"></div><div class="legend" id="lgSocNocue"></div></div>
  </div>
