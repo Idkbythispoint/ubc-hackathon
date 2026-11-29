@@ -1,0 +1,104 @@
+{
+ "name": "ds1_unmanaged",
+ "cfg": {
+  "p": 3.0,
+  "c": 0.02,
+  "slack": 20.0,
+  "match": 6,
+  "drop": 0.06
+ },
+ "dm_total": 72.47,
+ "dm_events": 348,
+ "sim_calls": [
+  [
+   13750,
+   13750
+  ],
+  [
+   13750,
+   13750
+  ]
+ ],
+ "rerun_same_process_identical": true,
+ "rerun_total": 72.47,
+ "copy_identical_cue": true,
+ "copy_total": 72.47,
+ "copy_S_cues_len": 13750,
+ "events_scorer": 348,
+ "events_own": 348,
+ "plans_assumed_sum": 241,
+ "events_in_seam_approaches": 93,
+ "events_other_approaches": 255,
+ "seam_switches_median": 6.0,
+ "blocks": 248,
+ "blocks_straddling_lap_change": 0,
+ "longest_block_rows": 56,
+ "longest_block_from": [
+  2,
+  400.85
+ ],
+ "longest_block_to": [
+  2,
+  499.74
+ ],
+ "blocks_over_100_rows": 0,
+ "lap_changes_with_block_carried_over": 0,
+ "med_block_s_trace": 1.5768278710417576,
+ "med_block_s_0.1035": 1.656,
+ "acting_rows": 8871,
+ "played_coast_rows": 2562,
+ "played_coast_but_policy_cue_off": 423,
+ "ref_now_abs_err_mean_acting": 0.14988368267411828,
+ "p_ref_energy_ratio_acting": 0.9178030966789161,
+ "kpow_median": 0.8688251458911017,
+ "kpow_last": 0.7860291525374459,
+ "sum_save_on_coast": 23.083981356150804,
+ "sum_loss_on_coast": -1.4165016991580803,
+ "actual_soc_gain": 25.13,
+ "actual_time_delta": 3.0499999999999545,
+ "save_min": 0.0005317625807756767,
+ "loss_min": -0.016940401858098048,
+ "own_cue_p_ref_energy_ratio_acting": 0.991660851168089,
+ "own_cue_kpow_median": 0.9623114912910886,
+ "record_forced_plays_forced": true,
+ "record_forced_calls": 13750,
+ "record_forced_save_vs_driver_save_maxdiff": 0.0,
+ "inform_total": 71.67,
+ "inform_parts": [
+  45.0,
+  24.12,
+  2.55,
+  71.67
+ ],
+ "inform_events": 366,
+ "inform_p_ref_energy_ratio_acting": 0.9918599707394377,
+ "inform_kpow_median": 0.969081701674703,
+ "dm_parts": [
+  44.92,
+  25.0,
+  2.55
+ ],
+ "perturb": [
+  {
+   "N": 4966,
+   "lap": 8,
+   "dist": 993.84,
+   "prefix_identical": true,
+   "rows_changed_after": 4445
+  },
+  {
+   "N": 4967,
+   "lap": 9,
+   "dist": 1.57,
+   "prefix_identical": true,
+   "rows_changed_after": 4413
+  },
+  {
+   "N": 5117,
+   "lap": 9,
+   "dist": 274.19,
+   "prefix_identical": true,
+   "rows_changed_after": 4274
+  }
+ ]
+}

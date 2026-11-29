@@ -1,3 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
+
+# bulk run data (regenerable, too large for GitHub)
+*.npz
+*.pkl
+solution/runs_local/nn_perfect/*.npz

@@ -1,0 +1,5 @@
+done 100 / 150
+final2   n 150 mean 70.951 (low-charge n 65 mean 67.940) | fail stints 0 {} | minV 399.86 minSoC 13.10 | events 230.2 | pace 43.505 en 22.267 ch 2.118 f1 3.061
+final2     dt q10/50/90/max [ 1.86  2.78  6.78 14.05] | dt>3 60 dt>10 5 | minV<396 0 <400 1 | SoC<3 0 | max power 75.00
+final2     rules: max blocks/lap 16 (mean 8.38) | shortest block 0.545 s gap 0.107 s | stints with block<0.5 0 gap<0.5 20 | laps>12 16 | end-cut blocks 8 | min row dt 0.0909
+final2     protective rule breaks (policy count): {'short_gap': 28, 'maxb': 30} on 23 stints | cue rows by source {'rows': 2061558, 'cue': 816150, 'lap1': 2854, 'plan': 808984, 'ext': 1448, 'derate': 2725, 'end_skip': 8, 'shield': 117, 'keep': 22} | lam_e 0 stints 85

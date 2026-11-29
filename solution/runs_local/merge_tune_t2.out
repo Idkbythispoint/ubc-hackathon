@@ -1,0 +1,27 @@
+done 100 / 300
+done 200 / 300
+done 300 / 300
+k3p10r2  n 100 mean 68.958 (low-charge n 59 mean 68.562) | fail stints 0 {} | minV 401.15 minSoC 16.13 | events 373.1 | pace 43.344 en 22.371 ch 0.000 f1 3.243
+k3p10r2    dt q10/50/90/max [-2.54  2.73  6.3  14.37] | dt>3 42 dt>10 7 | minV<396 0 <400 0 | SoC<3 0 | max power 69.09
+k3p10r2    rules: max blocks/lap 16 (mean 11.54) | shortest block 0.545 s gap 0.205 s | stints with block<0.5 0 gap<0.5 13 | laps>12 12 | end-cut blocks 1 | min row dt 0.0909
+k3p10r2    protective rule breaks (policy count): {'short_gap': 20, 'maxb': 22} on 17 stints | cue rows by source {'rows': 1374406, 'cue': 631998, 'lap1': 7915, 'ext': 1622, 'plan': 620165, 'shield': 118, 'derate': 2144, 'keep': 34} | lam_e 0 stints 48
+k6p10r2  n 100 mean 68.960 (low-charge n 59 mean 68.563) | fail stints 0 {} | minV 401.15 minSoC 16.13 | events 373.1 | pace 43.340 en 22.377 ch 0.000 f1 3.243
+k6p10r2    dt q10/50/90/max [-2.54  2.79  6.31 14.37] | dt>3 42 dt>10 7 | minV<396 0 <400 0 | SoC<3 0 | max power 69.09
+k6p10r2    rules: max blocks/lap 16 (mean 11.54) | shortest block 0.545 s gap 0.205 s | stints with block<0.5 0 gap<0.5 12 | laps>12 12 | end-cut blocks 1 | min row dt 0.0909
+k6p10r2    protective rule breaks (policy count): {'short_gap': 19, 'maxb': 22} on 16 stints | cue rows by source {'rows': 1374406, 'cue': 632009, 'lap1': 7915, 'ext': 1622, 'plan': 620139, 'shield': 120, 'derate': 2162, 'keep': 51} | lam_e 0 stints 48
+k6p10r1  n 100 mean 68.984 (low-charge n 59 mean 68.606) | fail stints 0 {} | minV 401.07 minSoC 16.13 | events 374.5 | pace 43.370 en 22.370 ch 0.000 f1 3.244
+k6p10r1    dt q10/50/90/max [-2.54  2.69  6.33 14.01] | dt>3 41 dt>10 7 | minV<396 0 <400 0 | SoC<3 0 | max power 69.09
+k6p10r1    rules: max blocks/lap 16 (mean 11.57) | shortest block 0.545 s gap 0.107 s | stints with block<0.5 0 gap<0.5 16 | laps>12 12 | end-cut blocks 1 | min row dt 0.0909
+k6p10r1    protective rule breaks (policy count): {'short_gap': 21, 'maxb': 24} on 17 stints | cue rows by source {'rows': 1374406, 'cue': 632628, 'lap1': 7915, 'ext': 1618, 'plan': 620724, 'shield': 124, 'derate': 2211, 'keep': 36} | lam_e 0 stints 48
+k6p10r2  [ALL        n  100]: +0.0012 +- 0.0034 (worst -0.16 best +0.24) | pace -0.004 energy +0.005 chatter +0.000 f1 +0.000 dt +0.006 events +0.000
+k6p10r2  [low-charge n   59]: +0.0010 +- 0.0056 (worst -0.16 best +0.24) | pace -0.007 energy +0.008 chatter +0.000 f1 +0.000 dt +0.010 events +0.000
+k6p10r2  [base>=0    n   41]: +0.0014 +- 0.0014 (worst +0.00 best +0.06) | pace +0.000 energy +0.001 chatter +0.000 f1 +0.000 dt +0.000 events +0.000
+k6p10r2  by kind: composite n 29 +0.002 | endgame n 53 +0.005 | single n 18 -0.010
+k6p10r2  worst stints: 5320035 single base -3.6: 70.82 vs 70.97 (dt 3.65, soc 20.01, en 23.60, fails []); 5320044 endgame base -2.9: 68.40 vs 68.49 (dt 6.45, soc 25.24, en 25.00, fails []); 5320066 single base -3.0: 71.13 vs 71.16 (dt 3.27, soc 20.29, en 23.32, fails []); 5320021 endgame base -6.6: 69.84 vs 69.86 (dt 4.66, soc 17.57, en 24.14, fails []); 5320000 endgame base -6.5: 69.87 vs 69.87 (dt 3.53, soc 16.13, en 22.59, fails []); 5320001 single base 43.1: 73.97 vs 73.97 (dt -1.05, soc 52.77, en 25.00, fails [])
+k6p10r2  fails where ref passes: []
+k6p10r1  [ALL        n  100]: +0.0258 +- 0.0133 (worst -0.35 best +0.92) | pace +0.026 energy -0.002 chatter +0.000 f1 +0.002 dt -0.022 events +1.420
+k6p10r1  [low-charge n   59]: +0.0438 +- 0.0223 (worst -0.35 best +0.92) | pace +0.044 energy -0.003 chatter +0.000 f1 +0.003 dt -0.036 events +2.373
+k6p10r1  [base>=0    n   41]: -0.0001 +- 0.0001 (worst -0.00 best +0.00) | pace +0.000 energy -0.000 chatter +0.000 f1 +0.000 dt -0.001 events +0.049
+k6p10r1  by kind: composite n 29 -0.000 | endgame n 53 +0.049 | single n 18 +0.000
+k6p10r1  worst stints: 5320044 endgame base -2.9: 68.14 vs 68.49 (dt 6.63, soc 25.37, en 25.00, fails []); 5320059 endgame base -2.6: 69.11 vs 69.45 (dt 5.97, soc 25.25, en 25.00, fails []); 5320011 endgame base -2.4: 68.34 vs 68.53 (dt 6.29, soc 23.96, en 25.00, fails []); 5320058 endgame base -2.2: 70.81 vs 70.88 (dt 3.68, soc 21.40, en 23.58, fails []); 5320034 endgame base -2.1: 65.69 vs 65.76 (dt 8.14, soc 27.15, en 25.00, fails []); 5320008 endgame base -2.8: 71.23 vs 71.28 (dt 3.22, soc 20.58, en 23.35, fails [])
+k6p10r1  fails where ref passes: []

@@ -1,0 +1,5 @@
+ds4_noisy_ir: 67 approaches, 162540 candidate blocks
+submission: total 80.431 f1 2.431 chatter 8.00 dt +2.88 TP 1848 FP 790
+K 1 cost 0.045: best total 80.825 (+0.394) at lam 15.16 | pace 45.00 ch 8.00 f1 2.825 events 0 dt +2.57 (est 2.57) blocks 65 TP 2296 FP 1076
+K 2 cost 0.045: best total 80.912 (+0.481) at lam 13.10 | pace 45.00 ch 8.00 f1 2.912 events 0 dt +2.59 (est 2.59) blocks 84 TP 2456 FP 1346
+K 3 cost 0.045: best total 80.912 (+0.481) at lam 13.10 | pace 45.00 ch 8.00 f1 2.912 events 0 dt +2.59 (est 2.59) blocks 84 TP 2456 FP 1346

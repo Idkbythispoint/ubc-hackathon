@@ -1,0 +1,16 @@
+done 100 / 300
+done 200 / 300
+done 300 / 300
+sub      n 150 mean 74.217 (low-charge n 65 mean 72.674) | fail stints 0 {} | minV 400.81 minSoC 18.18 | events 1226.4 | pace 44.322 en 23.627 ch 2.563 f1 3.705
+sub        dt q10/50/90/max [ 2.04  2.89  4.21 10.43] | dt>3 51 dt>10 1 | minV<396 0 <400 0 | SoC<3 0 | max power 75.00
+sub        rules: max blocks/lap 85 (mean 31.01) | shortest block 0.091 s gap 0.091 s | stints with block<0.5 149 gap<0.5 103 | laps>12 2009 | end-cut blocks 16 | min row dt 0.0909
+final    n 150 mean 70.951 (low-charge n 65 mean 67.940) | fail stints 0 {} | minV 399.86 minSoC 13.10 | events 230.2 | pace 43.505 en 22.267 ch 2.118 f1 3.061
+final      dt q10/50/90/max [ 1.86  2.78  6.78 14.05] | dt>3 60 dt>10 5 | minV<396 0 <400 1 | SoC<3 0 | max power 75.00
+final      rules: max blocks/lap 16 (mean 8.38) | shortest block 0.545 s gap 0.107 s | stints with block<0.5 0 gap<0.5 20 | laps>12 16 | end-cut blocks 10 | min row dt 0.0909
+final      protective rule breaks (policy count): {'short_gap': 28, 'maxb': 30} on 23 stints | cue rows by source {'rows': 2061558, 'cue': 816158, 'lap1': 2854, 'plan': 808992, 'ext': 1448, 'derate': 2725, 'shield': 117, 'keep': 22} | lam_e 0 stints 85
+final    [ALL        n  150]: -3.2660 +- 0.2298 (worst -9.10 best +4.62) | pace -0.817 energy -1.360 chatter -0.445 f1 -0.644 dt +0.416 events -996.167
+final    [low-charge n   65]: -4.7348 +- 0.1985 (worst -9.10 best -1.86) | pace -1.547 energy -2.088 chatter +0.000 f1 -1.100 dt +1.314 events -1524.846
+final    [base>=0    n   85]: -2.1428 +- 0.3281 (worst -9.05 best +4.62) | pace -0.260 energy -0.803 chatter -0.785 f1 -0.295 dt -0.271 events -591.882
+final    by kind: composite n 57 -2.056 | endgame n 55 -4.955 | single n 38 -2.636
+final    worst stints: 5310107 endgame base -2.9: 65.67 vs 74.77 (dt 8.17, soc 25.12, en 25.00, fails []); 5310132 composite base 14.8: 64.95 vs 74.01 (dt 0.57, soc 31.39, en 16.54, fails []); 5310049 endgame base -3.9: 60.41 vs 69.34 (dt 11.75, soc 31.20, en 25.00, fails []); 5310109 composite base 24.7: 61.71 vs 70.61 (dt 0.20, soc 38.06, en 13.33, fails []); 5310020 composite base 21.3: 62.88 vs 71.39 (dt 0.09, soc 35.80, en 14.52, fails []); 5310131 composite base 13.6: 64.21 vs 72.69 (dt 1.17, soc 29.56, en 15.96, fails [])
+final    fails where ref passes: []

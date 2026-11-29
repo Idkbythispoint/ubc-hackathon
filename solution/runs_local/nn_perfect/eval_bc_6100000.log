@@ -1,0 +1,10 @@
+net runs_local/nn_perfect/bc_net.json  (57s)
+  ds1_unmanaged       73.65 (teacher  73.65) pass dt +1.31 soc  -1.8-> 23.6 minV  433 ev 1643 f1 3.65 shield rows 0 limp rows 0
+  ds2_lift_coast      80.42 (teacher  80.44) pass dt +2.58 soc  29.8-> 37.5 minV  446 ev    0 f1 2.42 shield rows 0 limp rows 0
+  ds3_hard_push       75.48 (teacher  75.49) pass dt +2.57 soc  28.0-> 47.0 minV  465 ev 1758 f1 5.48 shield rows 0 limp rows 0
+  ds4_noisy_ir        80.52 (teacher  80.43) pass dt +2.83 soc  29.8-> 37.6 minV  432 ev    0 f1 2.52 shield rows 0 limp rows 0
+  ds5_time_optimal    74.39 (teacher  74.40) pass dt +2.01 soc  -2.4-> 23.4 minV  428 ev 2193 f1 4.39 shield rows 0 limp rows 0
+  public weighted 76.928 (teacher 76.915)
+  generated n 200: mean 73.705 (teacher 73.711)  paired diff -0.006 +- 0.011 | pace +0.005 energy -0.008 chatter -0.003 f1 -0.000 dt -0.016
+  low-charge (base_soc < 0) n 120: mean 72.639 (teacher 72.629) diff +0.011 +- 0.015
+  fails 0  lowest V 400.1  lowest SoC 18.44  dt>3 84  shield rows 5684 limp rows 0 of 2747675

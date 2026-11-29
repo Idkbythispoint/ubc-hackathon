@@ -866,3 +866,295 @@ Nothing found in three categories: no way to crash `step` (it fuzzed every telem
 - The rebuild after these fixes was interrupted by the user and not repeated. `web/race_data.js` in the clone is the 22:03 build, still valid: the fixes cannot change the lamp on this data (no NaN rows, strategy present). HID-lap check after the fix: RULES OK.
 - Where the HID laps come from, measured: fitting R = (OCV(SoC) − V) / I on loaded rows gives 0.500 Ω on test 1 (lap 1), 0.629 Ω on test 2 (lap 21), 0.611 Ω on test 3 (lap 10, noisy). The scorer's hidden stint uses 0.50 Ω × 1.25 = 0.625 Ω in its high-resistance and endgame phases, 0.50 Ω otherwise. So the HID laps follow the scorer's own voltage model with the hidden stint's resistance factor, and in lap 21 the logged no-cue car reads 388.06 V at 97.8 A, under the 392 V gate. If the hidden file is that stint, never-cue fails the gate there and scores 0 on it (the 2.27× case). This is an indication, not proof: the hidden file is not available.
 - Ratio arithmetic for the goal: never-cue scores 48.22 on the public files and the scored maximum is 85, so the public ratio cannot exceed 85 / 48.22 = 1.76× whatever the strategy does. Current 76.92 → 1.60×. Measured headroom (about 1 point) would give 1.62×.
+
+### 4.65 Score search resumed on the PC; row-mode entry timing measured and closed
+
+- User (reply to my question about renting a CPU box for more search): "sure, or do it locally, you can use the local now". Both are allowed now. Memory note `no-local-sims-use-vast-box.md` rewritten to say so (local batch runs allowed again since 2026-11-28, with headroom; renting also approved).
+- PC before starting: 20 logical cores, 42 % load, 5.1 GB free RAM, other sessions' Python jobs running. Kept to 5 processes.
+- User asked mid-turn: "where is the demo posted?" Answer: nowhere public. It is the file `solution/demo/race_demo_ds1.mp4` in the repo `Idkbythispoint/ubc-hackathon` (commit `17a7b6c`; GitHub's public API answers 404 for that repo, so it is not publicly visible). Sent the file to the user. The 3D race view with our car runs only locally (`BCHacks2027`, not pushed).
+- **Question:** ds3 (weight 1.2) scores 75.49 = 45 + 25 + 0 chatter + 5.49 lift window; never-cue gets 78.00 there and pulse mode would get about 80.2. Can row-by-row mode be entered later, or told apart, so ds3 keeps its chatter points?
+- `solution/ds3_trace.py [strategy.py] [names]` (new): per lap, the logged driver's energy use, `row_mode`, the no-cue finish projection, final result. Through `test.py`'s own `simulate_trace`.
+  - ds1: driver 5.7–6.2 % per lap for 15 laps, then the log is empty; row mode from lap 1; projection −36…−42; finish 23.63 %, chatter 1647, F1 0.522.
+  - ds3: driver 5.9 / 6.1 / 6.1 / 5.9 / 6.1 / 5.5 / 5.9 % on laps 1–7, then 1.1–1.2 % per lap on laps 8–22; **row mode from lap 1** (first-lap projection −40 %); projection −40…−45 until lap 8, −4 at lap 9, 28 from lap 10; finish 47.23 %, chatter 1758, F1 0.784.
+  - ds5: driver 3.7–4.2 % per lap; row mode from lap 1; projection −1…−5; finish 23.44 %, chatter 2203, F1 0.628.
+  - ds2: 2.4–2.7 % per lap, never in row mode, chatter 0.
+- `solution/cand_v10.py` = the submission plus one knob, `row_wait_lap` (row mode not entered before that many laps are driven; 0 = shipped behaviour, checked: 76.92 identical). `solution/pub_grid.py <strategy> <knob> <values> [workers]` (new): official `evaluate_scenario` on the five public files for each value.
+
+| `row_wait_lap` | ds1 | ds2 | ds3 | ds4 | ds5 | weighted |
+|---|---|---|---|---|---|---|
+| 0 (shipped) | 73.65 | 80.44 | 75.49 | 80.43 | 74.40 | **76.92** |
+| 2 | 73.54 | 80.44 | 75.37 | 80.43 | 74.22 | 76.83 |
+| 4 | 73.27 | 80.44 | 75.23 | 80.43 | 73.92 | 76.69 |
+| 6 | 71.59 | 80.44 | 75.08 | 80.43 | 71.55 | 75.88 |
+| 8 | 68.61 | 80.44 | 80.21 | 80.43 | 68.95 | 75.94 |
+| 10 | 65.78 | 80.44 | 80.21 | 80.43 | 66.62 | 74.96 |
+| 12 | 62.66 | 80.44 | 80.21 | 80.43 | 65.02 | 74.07 |
+
+  - ds3 only gains (+4.72) once the wait covers the lap in which its driver changes pace (lap 8). By then ds1 has lost 5.04 (energy 25 → 20.72) and ds5 5.45. Shorter waits lose on all three. The hidden stint (weight 2.5) is the low-charge type, so it would lose like ds5.
+  - No signal in laps 1–7 separates ds3 from ds1 (same energy per lap; 4.60 already found the throttle traces differ but a rule on them would be fitted to two files).
+- **Spending fewer chatter events instead of entering later** (advisor's suggestion), settled from the scorer's counter (`test.py` 237–245) without a build:
+  - Switches are counted only while `dist_to_next_brake_m ≤ 90` and the excess over 2 is booked when a row with more than 90 m comes. Only 45 of the lap's 994 m are beyond 90 m (133–144, 560–586, 926–931 m), so there is almost no track where switching is free, and a lap has three counted stretches.
+  - Budget 176 events, 0.045 points each; row mode uses about 25 per stretch. A cap of two cue intervals per stretch during the uncertain early laps only (say 9 laps) would cost 9 x 3 x 2 = 54 events = 2.5 points, so ds3 would still gain about +2.2 (weight 1.2). Against that stand ds1 (1.0), ds5 (1.1) and the hidden stint (2.5): the cap would have to bring their cost of waiting down from about 5 points (table above, wait 8) to under about 0.6 each. Two intervals per stretch against row mode's roughly 13 cannot do that: even one interval per stretch placed with hindsight reaches 70.85 on ds1 where row mode has 73.65 with its chatter points already gone (4.60). Not built.
+- **Result: nothing adopted. `solution/team_submission.py` is unchanged** (md5 `8f2f99a65d5b2b0f4af1375e23caea8c`, official 76.92). The mode decision is closed for the third time (4.4x, 4.61, here), now with the delay priced lap by lap.
+- Hidden-stint evidence, restated without leaning: the judging lap's description (ends at 2.02 %, sag to 392.8 V) sits just above both gates in the *logged* data; the 388 V row is from `hid_test_2`, which is not the same stint as the judging lap (it ends lap 21 at 4.6 %, the judging lap starts lap 22 at 6.5 %). What speaks for never-cue failing is 4.58 (a): the scorer's own never-cue run ends 2–13 points of SoC below the log, and it fails both ds5 (logged finish 5.00 %) and ds1 (0.28 %). Both outcomes (2.27× and 1.44× on the full suite) stay open until the file is seen.
+- Untracked new files since push `6f6f94b`: `solution/ds3_trace.py`, `solution/pub_grid.py`, `solution/cand_v10.py`, this diary section. Not committed (no request).
+
+### 4.66 3D race viewer shared as a private web page
+
+- User (away from home): "i want the 3d race viewer, i am currently not at home rn, are you able to share it in some way?"
+- Chosen way: publish the viewer (`BCHacks2027/web`, with our third car) as a private Artifact page. Link: https://claude.ai/artifact/XhNJJuR2hxid7BSt4rUfv1 (private to the user's Claude account until they share it from the page's Share menu). Nothing was pushed to the `BCHacks2027` GitHub repo.
+- Before publishing, every file was checked, because most of it is the team's and third-party material, not mine:
+  - `index.html`, `view3d.js` and the 14 modules in `web/style/` read in full. No outside requests, no personal data; `race_data.js` holds only track, gate values, car names and per-step arrays (searched for paths, e-mail addresses and URLs: none).
+  - `vendor/`: three.js r187 (core, module, 10 files under `jsm/` including the Draco decoder), postprocessing 6.39.6 and n8ao 2.1.0 are byte-identical (after CRLF → LF) to the published npm releases, licences included.
+  - Binary assets looked at: `ev1.glb` (one mesh, three embedded 1024 px textures), ten Kenney Racing Kit models (CC0; one carries Kenney's fictional "TANKCO." banner), nine Poly Haven 1k textures, the Poly Haven sky HDRI, two OFL fonts (woff2 headers checked; glyphs not rendered).
+- Changes made for the shared copy only (`solution/race_view_hookup/share_page.html`, the team's files are untouched):
+  - html/head/body wrapper removed (the host adds its own); `color-scheme: dark`.
+  - The host does not serve `.glb` or `.hdr` files (first publish refused). They are published as base64 text (`<name>.b64.txt`, made in the scratchpad) and a small `fetch` wrapper in the page hands them to the three.js loaders; object URLs the loaders create are answered from memory.
+  - Phone layout: one column without sideways scrolling, smaller HUD and map, shorter 3D view; phones start on the Low quality setting unless the viewer already chose one.
+  - "Connect ESP32" now writes its hint on the page (the host shows no alert boxes; Web Serial does not work there anyway).
+- Checks: a local copy of exactly the published files (wrapper as the host adds it, no `.glb`/`.hdr`) served on port 8002: desktop width, all 12 base64 assets fetched with 200, car model, sky reflections and venue models present (126 meshes), three cars in the pickers, playback runs. At 375 px: page width 375 = scroll width 375 (was 474 before the fix), quality "low", 3D view renders, race clock advances.
+- **Not verified:** the page as served by claude.ai. The built-in browser is not signed in there ("Sign in to view this page") and I do not enter passwords. Open risks on the host: the import map, and the Draco decoder (WebAssembly in a worker) that the venue models need; the car model does not use Draco.
+- Housekeeping: both local preview servers stopped (8001 race view, 8002 test copy); the temporary `race-share-check` entry removed from `D:\GPTcode\hackathon\.claude\launch.json`. The publish gave a note that the page has no gallery thumbnail (too large for the automatic screenshot).
+
+### 4.67 Unused free pace time in row mode: lift-window weight (in progress)
+
+- Stop-hook feedback again: the 2× goal is not met and the last turns adopted nothing. Resumed the score search on the PC (other sessions' Python jobs hold about 15 of 20 threads, so my runs use 3–5 processes at idle priority; the project's Python is `.venv/Scripts/python.exe`, the global one has no pandas).
+- **Measurement** (`solution/pub_detail.py`, official scorer): seconds lost against never-cue are ds1 1.29, ds2 2.96, ds3 2.72, ds4 2.88, ds5 2.02. The first 3.0 s are free, so the two low-charge row-mode stints leave 1.7 s and 1.0 s unused. Lift-window F1 there is 0.522 and 0.628 (of 7 points).
+- **Why** (`solution/row_lap_trace.py`): the lift-window weight `row_w` is raised ×1.5 per lap only when `proj_dt = dtn + laps_left · max(0, dt_last) < 2.3`. On ds1 the per-lap loss alternates between about +0.4 s and −0.1 s, so the projection jumps between 1 and 15 s and the weight sits at 1.0–1.5 until lap 10 and reaches 30 only at lap 20. The real loss peaks at 1.95 s mid-stint and ends at 1.30 s, because the price rises as the 25.5 % target comes close and later laps win time back.
+- **Research knobs in `solution/cand_v10.py`** (all defaults reproduce the submission; `{}` re-checked on the public files after each edit: 73.65 / 75.49 / 74.40): `row_w_fix`, `row_w_min`, `row_w_init`, `row_w_avg`, `row_w_lo`, `row_w_hi`, `row_w_step`, `row_w_stop`, `row_w_proj`, and the solver below. New scripts: `pub_grid2.py` (any list of configs on the public files), `paired_gen.py` (paired test on generated stints, worker count as argument, idle priority, per-kind and per-component differences).
+- **Public files, row-mode stints ds1 / ds3 / ds5** (submission 73.65 / 75.49 / 74.40, sum 246.08 with weights 1.0 / 1.2 / 1.1):
+
+| variant | ds1 | ds3 | ds5 | sum-3 | note |
+|---|---|---|---|---|---|
+| weight fixed 8 | | | | | weighted public 77.00 |
+| weight fixed 16 | 74.06 | 75.58 | 74.72 | | 77.07 |
+| weight fixed 24 | 74.17 | | 73.94 | | 76.94, ds5 over 3 s |
+| weight fixed 30 | | | 73.40 | | 76.73, ds1 pace 44.33 |
+| floor 8 + feedback | 73.89 | 75.54 | 74.56 | | |
+| floor 12 + feedback | 73.99 | 75.59 | 74.65 | | |
+| floor 16 + feedback | 74.07 | 75.59 | 74.72 | 246.97 | |
+| floor 20 + feedback | | | ≈73.3 | | ds5 pace 44.55 |
+| projection bounded by laps to target (`row_w_proj` 1) | time lost 0.97 s, F1 0.520 on ds1 | | | | worse: the spikes, not the horizon, hold the weight down |
+
+  - Averaging the loss over 3–4 laps and stopping the weight at 2.85 s lost were both slightly worse than the submission.
+- **Floor rejected on generated stints.** Smoke test, 6 fresh stints (seeds 5200000+): floor 16 −1.61 ± 0.55 (pace −1.95, lift window +0.35), starting weight 16 −0.22 ± 0.12. Generated row-mode stints already lose more than 3 s (4 of 6; earlier measured mean 3.86 s) because the energy rows need the time; there a second costs 1.5 points and the lift window returns about 0.3. A floor only suits stints with spare time, like the public ones. The advisor read the same numbers the same way and asked for a rule that is identical to the submission where no time is to spare.
+- **Weight solver** (`row_w_solve`): the strategy now tabulates, for eight candidate weights (2 … 30), what each price would have saved and cost on the lap. At each lap start it plays the rest of the stint forward with that table (the price follows the energy still needed over the planning horizon, so it rises and the loss stops near the target) and takes the largest weight whose plan ends at or under `row_w_tgt` seconds lost and still reaches the energy target (within 0.1 %). It only ever raises the weight above what the old lap feedback gives; with the SoC gate active it is skipped. The coming lap is priced with the chosen weight's table.
+  - Public files: target 2.0 s → 74.09 / 75.59 / 74.56 (246.81); 2.3 → 74.13 / 75.58 / 74.59 (246.88); 2.6 → 74.14 / 75.59 / 74.61 (246.92); 2.9 → 73.95 / 75.57 / 74.47 (ds1 pace 44.72, ds5 energy 24.85, before the energy condition was added). With the stint-average table (`row_ws_mix` 1.0): 2.3 → 74.15 / 75.59 / 74.59 (246.91); 2.6 → 74.15 / 75.59 / 74.66 (246.98); 2.9 → 73.98 / 75.59 / 74.61 (246.76).
+  - ds1 at target 2.6: time lost 2.66 s (was 1.30), F1 0.591 (was 0.522), final SoC 23.51 (was 23.63); ds5: 2.93 s, F1 0.659, final 22.85 (was 23.44; energy score still full).
+  - Size of the prize: about +0.3 on the three row files, +0.17 on the weighted public score (76.92 → about 77.1). It does not change the 2× arithmetic (public ceiling 1.76×).
+- Paired test on 300 fresh generated stints started (seeds 5210000+, mix; variants: submission, `cand_v10 {}` as identity check, solver at 2.0 / 2.3 / 2.6 s with the stint-average table, 2.3 s with the half blend), 5 processes, log `solution/runs_local/pg_solve_a.log`.
+- **Result of that test (batch a, 300 stints, 240 of them row mode; `solution/pg_strata.py` splits by how much time the submission left unused):**
+  - Identity: `cand_v10 {}` differs from the submission on 0 of 300 stints.
+  - No gate failures in any variant; lowest voltage 401.2 V (submission 401.3); lowest final SoC 18.50–18.80 % (18.82), 17.34 for the half-blend variant.
+
+| variant | all 300 | row, sub. dt < 2.5 s (61) | row, 2.5–3 s (72) | row, > 3 s (107) | stints with energy score down |
+|---|---|---|---|---|---|
+| target 2.0 s | −0.069 ± 0.021 | **+0.199 ± 0.019** | −0.152 ± 0.042 | −0.205 ± 0.044 | 30 |
+| target 2.3 s | −0.083 ± 0.023 | +0.209 ± 0.021 | −0.181 ± 0.046 | −0.231 ± 0.046 | 32 |
+| target 2.6 s | −0.163 ± 0.025 | +0.067 ± 0.034 | −0.266 ± 0.046 | −0.315 ± 0.053 | 45 |
+| target 2.3 s, half blend | −0.185 ± 0.025 | +0.166 ± 0.024 | −0.369 ± 0.048 | −0.365 ± 0.050 | 71 |
+
+  - So the solver gains where time really is to spare (+0.2, 10 SE) and loses elsewhere, and as built it is a net loss on generated stints. **Not adoptable in this form.**
+  - The losers are two kinds: (a) endgame stints with a no-cue finish around −3 … −5 % that the submission already ends 3.4–9 s down with full energy: the solver adds 0.8–1.5 s; (b) single/composite stints with a no-cue finish of 11–18 % where the submission ends at 3.0 s with energy 22.8–24.8: the time spent on the lift window early is missing later and 1.1–1.4 % of energy is lost. In both the early-lap plan is too optimistic: the later laps are not like the early ones.
+  - Only 61 of 240 generated row stints have more than 0.5 s to spare under the submission, while all three public row stints do (1.29, 2.72 and 2.02 s lost).
+- User (mid-run): "change your stuff to high priority" and "and put white knuckle on the lowest priority". Done: `paired_gen.py` now sets its processes to High priority (`PG_PRIORITY` overrides); the game process `White Knuckle` (pid 24004) set to Idle. None of my processes was running at that moment. Memory note on where and how to run updated.
+- Stricter conditions added to the solver (knobs, all off by default): `row_w_pfloor` (the planned price must stay above a floor until the target is reached), `row_w_lap0` (solver off for the first laps), `row_w_pess` (the cautious projection "every lap left costs what the coming lap costs" must also stay under a limit).
+  - Public files, target 2.0 s: price floor 3 → 74.12 / 75.58 / 74.51 (246.78); price floor 4 → 246.69; target 1.5 s → 246.69; off for the first 6 laps → 246.55; cautious limit 2.0 → 73.92 / 75.47 / 74.44 (246.37); 2.5 → 73.99 / 75.48 / 74.54 (246.56); 3.0 → 74.07 / 75.51 / 74.53 (246.67). (Submission 246.08.)
+  - Tuning batches b and c started on the same 300 stints at high priority (6 + 5 processes): price floors, lower targets, late start; cautious limits 1.5–3.0.
+- User (looking at the viewer's ds1 numbers): "for now, the time is +1.3 and battery is + 25.4% which is overshot the limit to get marks, can we try trading it for ergonomics (chatter and spatial trainig)". Measured both halves on the public low-charge stints with the official scorer (`solution/chat_grid.py`, new):
+  - **Spatial (lift-window F1): yes, this is the lever under test above.** Solver at 2.6 s on ds1: time lost 1.30 → 2.66 s, F1 0.522 → 0.593, total 73.65 → 74.15; ds5: F1 0.628 → 0.666, 74.40 → 74.66. Pace and energy stay full.
+  - **Energy overshoot:** the target is 25.5 % for a 25 % full mark. Lowering it to 25.2 % changes ds1 by −0.03 and ds5 by 0.00 alone, and by +0.04 / +0.02 on top of the solver. The 0.5 % is the safety margin against a full point per missing percent; not worth trimming.
+  - **Chatter: the surplus cannot buy it.** The chatter score is `8·(1 − events/176)`; row mode makes 1647 events on ds1, so the score is 0 until events fall below 176 (8 a lap).
+    - Holding the cue on through weaker rows (`row_off`): 0.0002 → 1627 events, 0.001 → 1571, 0.005 → 1399 (total 73.73, +0.08 from F1), 0.02 → 1134 (73.68). Holding it on without limit still leaves 692 events and costs the pace score (12.66, total 42.29), because the driver's own lifts switch the cue.
+    - Keeping the chatter score means one cue block per straight (two switches per straight are free). That mode (`row_rule` 0) scores 63.21 on ds1 (pace 45, energy 9.05, ergonomics 9.16, 2 events) and 62.37 on ds5 (energy 9.74) against 73.65 / 74.40 in row mode: it keeps 8 chatter points and gives up 16 energy points. With perfect hindsight one block per straight reaches 70.85 on ds1 (4.60), still below row mode.
+    - Two blocks per straight would already cost 132 events (chatter 2.0 of 8), three or more leave nothing, so there is no in-between that pays.
+- **Tuning batches b and c (same 300 stints, 6 + 5 processes at high priority):** every variant is still a net loss over all stints; no gate failures; lowest voltage 401.2–401.3 V (submission 401.3), lowest final SoC 18.67–18.82 % (18.82).
+
+| variant | all 300 | row, sub. dt < 2.5 s | 2.5–3 s | > 3 s |
+|---|---|---|---|---|
+| target 2.0, price floor 3 | −0.077 ± 0.022 | +0.197 | −0.174 | −0.211 |
+| target 2.0, price floor 4 | −0.099 ± 0.023 | +0.143 | −0.210 | −0.218 |
+| target 1.5 | −0.038 ± 0.017 | +0.177 | −0.081 | −0.152 |
+| target 1.5, price floor 3 | −0.041 ± 0.017 | +0.172 | −0.093 | −0.151 |
+| target 1.0, price floor 3 | −0.031 ± 0.015 | +0.140 | −0.100 | −0.101 |
+| target 2.0, off for 6 laps | −0.044 ± 0.017 | +0.173 | −0.106 | −0.150 |
+| target 2.0, cautious limit 1.5 | −0.019 ± 0.009 | +0.072 | −0.040 | −0.068 |
+| target 2.0, cautious limit 2.0 | −0.026 ± 0.014 | +0.130 | −0.059 | −0.108 |
+| target 2.0, cautious limit 2.5 | −0.036 ± 0.018 | +0.172 | −0.101 | −0.130 |
+| target 2.0, cautious limit 3.0 | −0.044 ± 0.017 | +0.182 | −0.134 | −0.137 |
+| target 2.0, cautious limit 2.5, price floor 3 | −0.043 ± 0.018 | +0.163 | −0.111 | −0.140 |
+
+  - Tighter limits shrink gain and harm together; none separates the stints with spare time from the others.
+- **Where the harm sits** (batch a, target 2.0, by the stint's no-cue finish): 12–30 % → −0.37 ± 0.08 (38 stints, energy lost); 5–12 % → −0.25 (7); 0–5 % → −0.09 (11); below 0 % (172 stints, the low-charge type of ds1, ds5 and the hidden stint) → −0.01 … −0.05, i.e. about zero. The stints that start with more charge cannot reach the 25 % saving at all, so every second there belongs to energy.
+  - With the solver limited to stints whose no-cue finish is below 0 % (computed from the existing runs by zeroing the difference elsewhere), the careful variants come out at zero on generated stints: target 1.5 → +0.002 ± 0.014, cautious limit 2.5 → +0.002 ± 0.015, target 1.0 with price floor 3 → +0.005 ± 0.011. Inside that class: stints with spare time +0.15 … +0.19 (59), 2.5–3 s about 0 (32), over 3 s −0.09 … −0.14 (81). The over-3-s stints are almost all "endgame" stints, which the generator builds from 2–5 driving styles changed at random laps (`gen.py`), so nothing in the early laps can tell them apart.
+  - New knob `row_w_bmax` (solver only while the projected no-cue finish is below it). Public files with `row_w_bmax` 0: target 2.0 → 74.12 / 75.58 / 74.55; 1.5 → 74.09 / 75.58 / 74.46; 1.0 → 74.08 / 75.57 / 74.45; 0.5 → 74.02 / 75.53 / 74.41; 0.0 → 73.95 / 75.53 / 74.40; −0.5 → 73.86 / 75.51 / 74.40 (ds2 and ds4 unchanged at 80.44 / 80.43). The plan's seconds are optimistic by about 2 s, so the "target" is a strictness setting, not a physical finish time. ds3 still gains because its early laps look low-charge.
+  - Per-lap reserve knob `row_w_res` on the public files (target 2.6): 0.05 s/lap → 246.90; 0.1 → 246.83; 0.15 → 246.63; 0.25 → 246.32. Batch d (reserves 0.05–0.4, same 300 stints) and batch e (fresh seeds 5220000+, 400 stints, low-charge-only solver at targets 0.0 / 0.5 / 1.0 / 1.5) running.
+- **Batch d (per-lap reserve, same 300 stints):** reserve 0.05 s/lap −0.080 ± 0.022; 0.10 −0.044 ± 0.019; 0.15 −0.028 ± 0.017; 0.25 −0.004 ± 0.007; 0.40 +0.0025 ± 0.0020 (79 stints differ, lift window +0.004: this is almost the submission). Limited to low-charge stints: 0.10 → −0.003 ± 0.016, 0.15 → +0.008 ± 0.014. No gate failures.
+- **Batch e (fresh seeds 5220000+, 400 stints, the low-charge-only solver as built with `row_w_bmax` 0):** target 0.0 → −0.021 ± 0.008; 0.5 → −0.025 ± 0.010; 1.0 → −0.019 ± 0.009; 1.5 → −0.023 ± 0.011. Stints with spare time +0.06 … +0.17 (69), 2.5–3 s −0.07 … −0.10 (90), over 3 s −0.04 … −0.09 (146). No gate failures; lowest voltage 399.4 V and lowest final SoC 17.14 % identical to the submission.
+- **Verdict on the lift-window trade: not adopted.** On the public files it is worth about +0.1 on the weighted score (ds1 +0.4, ds3 +0.1, ds5 +0.05 … +0.15); on generated stints every version is a small net loss (about −0.02 a stint on fresh seeds, 2 SE) because the gain where time is to spare is paid back where the driving changes later. `solution/team_submission.py` unchanged (md5 `8f2f99a65d5b2b0f4af1375e23caea8c`, 76.92). The knobs stay in `cand_v10.py`, all off.
+
+### 4.68 User: a model with a punishment for flashing, "so it actually gives human usable outputs"
+
+- User: "what if we wanted to train another model with a punishment for quickly flashing between lift and not lift? like so it actually gives human usable outputs".
+- What the cue looks like now on the low-charge stints (row mode): ds1 has 38 cue blocks per lap, median length 0.31 s, 509 of them shorter than half a second; ds5 48 per lap. A driver cannot follow that. On the stints that start with more charge (ds2, ds4) the cue is already one block per straight.
+- **Measurement before building anything** (`solution/hind_blocks.py`, new; official scorer, hindsight): pass 1 records for every row what a lift saves and costs; then the on/off sequence that maximises `sum(row value) − c · switches` is found for the whole stint (Viterbi) and scored exactly. `c` is the punishment per switch, in % SoC; one global time price, best of a grid. It is a lower bound on what hindsight can do (row values recorded under the flickering cue). **It is a hindsight figure, not a causal estimate** (corrected after the advisor's review: that the c = 0 line matches causal row mode, 73.47 vs 73.65, only shows per-row decisions need no foresight; placing blocks does, see the causal lines further down).
+
+| penalty c | ds1 total | blocks per lap | median block | chatter events | ds5 total | blocks per lap | median block | events |
+|---|---|---|---|---|---|---|---|---|
+| 0 (per-row rule) | 73.47 | 37.9 | 0.31 s | 1527 | 74.18 | 47.9 | 0.31 s | 1963 |
+| 0.005 | 72.70 | 14.5 | 1.66 s | 502 | 70.70 | 13.2 | 1.76 s | 446 |
+| 0.01 | 72.58 | 12.1 | 1.97 s | 398 | 70.76 | 11.5 | 1.97 s | 368 |
+| 0.02 | 71.37 | 9.0 | 2.69 s | 258 | 69.72 | 8.5 | 2.28 s | 238 |
+| 0.03 | 72.44 | 7.7 | 2.90 s | 207 | 68.18 | 6.5 | 3.21 s | 155 |
+| 0.04 | 72.47 | 6.5 | 3.21 s | 157 | 67.98 | 5.5 | 3.21 s | 119 |
+| 0.05 | 72.58 | 5.4 | 3.42 s | 116 | 67.11 | 5.0 | 3.42 s | 97 |
+| 0.06 | 71.59 | 4.5 | 4.14 s | 95 | 67.02 | 4.0 | 3.42 s | 58 |
+| 0.08 | 69.13 | 2.9 | 5.28 s | 39 | 62.86 | 2.4 | 3.42 s | 24 |
+| 0.10 | 66.96 | 2.0 | 5.69 s | 15 | 60.63 | 1.5 | 9.73 s | 2 |
+
+  - Reading (hindsight): on ds1 a cue of about 5–14 blocks a lap, each 2–3 s long, is within about 1 point of the flicker; fewer than about 5 blocks a lap falls off quickly. The ds5 column is a loose bound only: at c 0.03–0.06 its best grid point loses pace and is still 4–5 % short on energy, so the single-price plan is mis-valued there. Since the table is a lower bound, it does not prove that no block plan beats row mode.
+  - This also corrects the chatter bullet in 4.67 ("no in-between that pays"): there is an in-between, e.g. 5.4 blocks a lap with 116 events scores 72.58 on ds1 in hindsight, 1.1 below row mode rather than 10 below.
+  - How it would be built ("training with a punishment" in this strategy's terms): keep last lap's row values by track position, choose next lap's blocks with exactly this switch penalty, replay them by lap distance, and let the existing per-lap price reach the energy target. The penalty becomes one setting (cues per lap).
+- **Second pass and a causal version** (`solution/hind_blocks2.py`, advisor's points): `hind2`/`hind3` play the block cue, record the row values again at the speeds it really gives and solve again; `causal` plans lap k+1 from lap k's recorded row values placed by lap distance (lap 1: per-row rule), also in three passes. One constant time price per stint from a grid (1.6–3.6), so no per-lap price control. ds1:
+
+| penalty c | hindsight, pass 1 / 2 / 3 | blocks per lap | median block / gap | naive causal, pass 1 / 2 / 3 | blocks per lap | blocks / gaps under 0.5 s |
+|---|---|---|---|---|---|---|
+| 0 | 73.35 / 73.40 / 73.34 | 37.5 | 0.31 s / 1.0 s | 64.24 / 63.92 / 63.92 | 35–38 | 532 / 212 |
+| 0.01 | 72.58 / 72.56 / 72.62 | 12.1 | 2.0 s / 2.3 s | 65.60 / 66.52 / 66.74 | 13.0 | 47 / 19 |
+| 0.03 | 69.29 / 71.09 / 69.38 | 7.7 | 2.7–2.9 s / 3.6–3.9 s | 63.29 / 63.61 / 63.69 | 8.9 | 26 / 13 |
+| 0.05 | 69.64 / 70.17 / 69.58 | 5.0–5.5 | 2.9–3.6 s / 5.3–6.8 s | 61.03 / 60.90 / 61.06 | 5.8–6.5 | 23 / 12 |
+| 0.07 | 66.77 / 67.68 / 69.17 | 3.3 | 4.3–5.2 s / 7.1 s | 60.70 / 59.63 / 60.04 | 4.0–4.9 | 23 / 12 |
+
+  - (The 72.4–72.6 at c 0.03–0.05 in the first table came from the finer price grid; here the grid is coarser.)
+  - Hindsight: the second and third pass do not move the picture. About 12 blocks a lap of 2 s costs about 1 point; 5–8 blocks 2.5–4 points.
+  - Naive causal (replay last lap's plan at the same place on the track): 60–67. Even without any penalty the replay scores 63.9, about 9.5 below the per-row rule, because the driver is not on the throttle at the same metres every lap. With blocks of 2 s it is better (66.7) than replaying flicker, but 7 points under row mode, short on both pace (42.0) and energy (22.5), with 47 blocks still under half a second.
+  - So the price of a usable cue on a low-charge stint lies between about 1 point (perfect foresight) and about 7 (naive replay). The same gap already exists for one block per straight: 63.21 causal against 70.85 in hindsight. Closing it is the actual modelling work: predicting, during the lap, where this driver will be on the throttle.
+- **A filter is not enough** (`row_min_on` / `row_min_off` on the per-row rule, rows of 0.1 s): on ≥ 0.5 s, off ≥ 0.5 s → ds1 73.14 (996 events), ds5 70.28 (pace 41.35); on ≥ 1.0 s → ds1 63.50 / 62.45, ds5 60.57 / 63.36 (pace 31–35); on ≥ 1.5 s → 42 / 34; on ≥ 2–3 s → 29–39. Forcing the cue to stay on spends time the rule did not plan for, and the events never get near the 176 budget (300–1000).
+- Context from 4.63: the driver display already has its own lamp logic on top of the strategy's cue (switch-on only from a real instruction, immediate clearing on brake or tight corner, 6–7 flashes of 0.3–0.5 s per HID lap), built for the 15 display points (clarity, stability, real-time). So what the judges see on the screen is not the raw flicker; what the automatic scorer assumes the driver follows is.
+- ds5 with the same three-pass study (price grid 1.2–3.2; this replaces the loose ds5 column of the first table):
+
+| penalty c | hindsight, pass 2 / 3 | blocks per lap | median block / gap | naive causal, pass 3 | blocks per lap |
+|---|---|---|---|---|---|
+| 0 | 74.11 / 74.30 | 45–47 | 0.31 s / 0.8 s | 61.30 | 41.7 |
+| 0.01 | 71.97 / 72.31 | 11.7 | 1.9 s / 2.4 s | 60.88 | 12.5 |
+| 0.03 | 66.19 / 62.72 | 6.5–7.6 | 2.6–3.2 s / 4.1–5.5 s | 57.80 | 8.6 |
+| 0.05 | 64.85 / 65.33 | 5.0 | 3.4 s / 6.8 s | 56.71 | 4.6 |
+| 0.07 | 62.41 / 63.12 | 2.5 | 3.4–5.5 s / 20 s | 51.50 | 3.4 |
+
+  - ds5 is the harder stint for this: about 12 blocks a lap of 2 s costs about 2 points even in hindsight; 5–8 blocks 8–12 points (the pace score goes, 33–39 of 45, because long blocks coast through rows that cost time); naive replay 13 or more.
+- **Where this leaves the user's idea:** a cue a driver can follow (about 12 blocks a lap, about 2 s each, 2–2.5 s apart) is possible at 1–2 points per low-charge stint if the planner knew the lap in advance; the simplest causal planner is 7–13 points worse than the flicker; a filter on the existing rule is worse still. A real build would be a block planner with a learned prediction of the driver's throttle and brake points (the lap memory of 4.42 predicts brake rows as well as the truth does) and a per-lap price. It would be a second strategy file ("driver mode"); as the scored submission it would cost points on every low-charge stint, the hidden one (weight 2.5) included. Nothing built yet; decision put to the user.
+- New and changed files of this section, all untracked or uncommitted (no commit asked): `solution/cand_v10.py` (research knobs, all off by default; `{}` re-checked = 73.65 / 75.49 / 74.40 after the last edit), `solution/paired_gen.py`, `pg_strata.py`, `pub_grid2.py`, `pub_detail.py`, `row_lap_trace.py`, `chat_grid.py`, `hind_blocks.py`, `hind_blocks2.py`, `solution/runs_local/` (dumps and logs of batches a–e and the block studies).
+
+### 4.69 Can a cue with few blocks beat the flicker on score? (hindsight, the scorer's own switch cost)
+
+- Stop-hook feedback: 2× not met, keep improving. The block study of 4.68 used one flat penalty per switch, which is not what the scorer charges, so the question "is there a low-event mode that scores more than row mode?" was still open. It is the one lead that could have been worth more than a point (row-mode stints give up all 8 chatter points).
+- Scorer re-read (`test.py` 237–245): inside an approach (`dist_to_next_brake ≤ 90 m`) switches are counted; when a row beyond 90 m arrives, everything above 2 is booked and the count restarts; a switch on a row beyond 90 m is free.
+- `solution/hind_blocks3.py` (new): Viterbi with exactly that rule as cost (state = cue × switches so far in the approach; the first two are free, each further one costs `c`; `c` = 0.045 is the worth of one event in points inside the 176 budget), three passes (plan, replay and re-record the row values at real speeds, plan again), official scorer, best of a price grid.
+
+| c | ds1 total (pass 1 / 3) | events | blocks per lap | median block / gap | ds5 total (pass 1 / 3) | events | blocks per lap |
+|---|---|---|---|---|---|---|---|
+| 0.02 | 70.58 / 72.12 | 246–272 | 11 | 1.9 s / 2.4 s | 68.81 / 68.75 | 192–199 | 9.3 |
+| 0.03 | 71.48 / 71.67 | 193–199 | 9.5 | 2.1 s / 2.6 s | 70.05 / 68.19 | 124 | 7.5 |
+| 0.045 | 73.33 / 72.94 | 110–112 | 7.0 | 2.3–2.9 s / 5.4 s | 70.53 / 68.82 | 79–85 | 6.5 |
+| 0.06 | 73.60 / 72.96 | 63–73 | 5.7–6.0 | 2.9–3.1 s / 5.6–6.8 s | 69.89 / 68.43 | 38–71 | 5.3–6.1 |
+| 0.09 | 72.74 / 70.18 | 15–32 | 4.5–4.9 | 2.7–3.0 s / 7 s | 69.15 / 67.88 | 14–34 | 4.6–5.3 |
+
+  - For comparison: the per-row rule in the same hindsight setting scores 73.35–73.47 on ds1 and 74.1–74.3 on ds5; the submission (causal) 73.65 and 74.40.
+  - ds1: with full knowledge of the stint, 6–7 blocks a lap of about 3 s (63–110 events, chatter 3–5 of 8 kept, energy 21–23 of 25) **ties** the flicker (72.9–73.6 against 73.5). ds5: 4–6 points below it (pace 38–44, energy 20–23).
+  - **Verdict for the score: closed.** Even with hindsight a low-event mode does not beat row mode (tie on ds1, clearly worse on ds5, the stint most like the hidden one), and a causal planner loses a further 6–13 points (4.68). No build for the score.
+  - For the user's "human usable" idea the same table is the best case: 6–7 cues a lap, each about 3 s, 5–6 s apart, at 0–1 point on ds1 and 4–6 on ds5 if the lap were known in advance.
+- State: `solution/team_submission.py` unchanged (md5 `8f2f99a65d5b2b0f4af1375e23caea8c`, official 76.92 = 1.60× never-cue's 48.22; public ceiling 85 = 1.76×). Leads closed today: later row-mode entry (4.65), lift-window weight / spare time (4.67), flicker filter and low-event block mode (4.68, 4.69).
+
+### 4.70 First causal prototype of a few-block cue (`solution/driver_mode.py`, research only, not the submission)
+
+- Why: the stop hook asked to keep working while the user's answer on the driver mode is open; the score leads are closed, and the one number the user needs for that decision was missing: what a planner that cannot see ahead really scores (4.68 only had hindsight and a naive replay).
+- How it works: the strategy file still runs underneath only to give, for each row, what a lift saves and costs at the speed actually driven. At each lap start the last lap's rows are turned into a block plan with the scorer's own switch cost (`hind_blocks3.viterbi_exact`). During the lap the blocks are replayed by lap distance. Lap 1 shows no cue. One constant time price per stint, best of a grid (so slightly optimistic; no per-lap price control yet). Official scorer.
+- Steps and results (ds1 / ds5; flicker = submission 73.65 / 74.40; hindsight few-block plan about 73 / 68–70):
+
+| version | ds1 | ds5 | cue on ds1 |
+|---|---|---|---|
+| replay at the planned metres, c 0.03 | 61.80 | 57.79 | 9 blocks a lap, 18 under 0.5 s |
+| + a block may start up to 15 m early or late, on the first row whose own value is positive; ends when the value turns negative after its planned end | 65.55 | 61.12 | 8.5 blocks, 2.1 s median |
+| + plan taken from the remembered lap (last 6) whose throttle and brake trace matches the current lap so far | 70.25 | 65.61 | 10 blocks, 1.9 s |
+| + lower penalty (c 0.02), 20 m slack, early stop once the block has lost 0.06 % from its best point, finer price | **72.47** (p 3.0) | 66.02 | 11.3 blocks, 1.7 s, gaps 2.5 s, 12 blocks under 0.5 s in the stint |
+| best ds5 setting (c 0.02, 20 m slack, no early stop, p 2.6) | 72.16 | **68.78** | ds5: 10 blocks a lap, 2.2 s, gaps 2.5 s, 1 block under 0.5 s |
+
+  - The big step was the lap matching (+4.5 on both): the stints repeat a few lap patterns (window rows per lap 378 / 330 / 383 on ds1), so "the last lap" is often the wrong template; the same idea the pulse mode's lap memory already uses.
+  - Parts at the best settings: ds1 pace 44.92, energy 25.00, ergonomics 2.55 (348 events, F1 0.364); ds5 pace 45.00, energy 20.79, ergonomics 2.99 (296 events, F1 0.428). The flicker's advantage is energy on ds5 and lift-window F1 on both (0.52 / 0.63); the chatter score is still 0 at these event counts.
+  - **Measured causal price of a cue a driver can follow (10–11 blocks a lap, about 2 s each, 2.5 s apart): about 1.2 points on ds1 and 5.6 on ds5**, with the per-stint price picked in hindsight from a grid. With fewer blocks (c 0.03: 8.5–10 a lap) 70.9–71.3 and 65.9.
+  - Not done: per-lap price control, lap 1, generated stints, gates (voltage / SoC shield of the strategy is bypassed in this prototype because the cue is replaced), the hidden-type stints.
+- `solution/team_submission.py` unchanged.
+
+### 4.71 Parallel subagents (user: "send off subagents to speed this up!!!! not fable subagents, but other models")
+
+- Then "CONTINUE". Launched one workflow (`bchacks-parallel-tracks`, run `wf_7c5535e1-b23`) with five Opus agents (no Fable), each limited to 4 worker processes, own new files only (the submission, `cand_v10.py`, `driver_mode.py`, the measurement scripts and this diary are off limits to them), reports to `solution/runs_local/agent_*.md`:
+  1. `price`: causal per-lap price control and a lap-1 rule for the driver-mode prototype (`dm_price.py`); must match 72.47 / 68.78 without per-stint choices.
+  2. `edges`: block placement with no block or gap under 0.5 s, lap matching, edges tied to the driver's throttle/brake, lift-window rows (`dm_edges.py`).
+  3. `gen`: the prototype on 150 generated stints against the submission, gate failures in particular, because it bypasses the strategy's voltage/SoC protection (`dm_gen.py`).
+  4. `audit`: second opinion on score the submission still leaves, with the closed leads listed so they are not redone (`cand_audit.py`).
+  5. `verify`: try to break `hind_blocks2/3.py` and `driver_mode.py` (causality, the switch cost against the scorer's count, row alignment, units, reproduction of 72.47 / 68.78).
+- Memory note updated: for long multi-track work in this project, fan out to non-Fable subagents.
+
+### 4.72 Results of the five parallel agents (run `wf_7c5535e1-b23`, 55 min, all five finished)
+
+- User cleared the `/goal` (the 2× stop hook) while the agents ran. Reports: `solution/runs_local/agent_{price,edges,gen,audit,verify}.md`. Protected files checked unchanged afterwards (`team_submission.py` md5 `8f2f99a65d5b2b0f4af1375e23caea8c`).
+- **Correction of my own notes:** the public weights are ds1 1.0, ds2 1.0, ds3 1.2, **ds4 1.2**, ds5 1.1 (`test.py` line 63; the audit agent caught it). My session summary had ds4 at 1.0. 76.92 is computed with 1.2 (76.915), so the official figures are unaffected; only weighted estimates written with the wrong weight are slightly off.
+- **verify** (bug hunt): no bug that makes a reported official score wrong. Reproduced 72.47 / 68.78; `driver_mode.py` is causal (perturbing every later row leaves earlier cues identical; 13,750 step calls per stint); `viterbi_exact` agrees with the scorer's counter on 9 test cues and with brute force on 400 small cases (it over-charges the last approach, which the scorer never books). Three real defects in what the planners are fed: (A) every lap seam lies inside an approach (26–27 m before a brake), so per-lap planning assumes about 2 fewer events per seam (41 events on a ds1 plan; irrelevant above 176 events); (B) `cand_v10` calibrates its power factor on its own cue, not the played one, so the recorded savings are about 8 % low (fixing it alone at the same price: ds1 72.47 → 71.67, i.e. the grid price had absorbed it); (C) per-row time losses add up to only 53–90 % of a block's real time cost. Minor: `driver_mode.py` appends JSON, so `driver_mode_ds1_ds5.json` no longer parses. Block lengths in rows × 0.1035 s are 2–6 % longer than on the scorer's clock.
+- **audit** (fresh eyes on the submission): no adoptable lever above +0.05 weighted. Best hindsight plan on the pulse stints (up to 3 blocks per approach using the free switches on far rows): 80.91 / 80.91 against 80.44 / 80.43, +0.19 weighted, hidden stint untouched. `pl_dt` 3.0: +0.03 weighted public, +0.0015 ± 0.0085 on 60 generated stints (row stints −0.014). Clamp, energy rule, lap normalisation, end-of-stint switches, free rows in row mode: nothing (each measured).
+- **price** (`solution/dm_price.py`): causal per-lap price for driver mode (plans the last 3 remembered laps at 35 prices, fitted time model `Tp = 1.04·Tv + 0.21·Sv + bias` from 378 laps, fuel horizon, lap 1 "latch" at price 6). One setting for all stints: ds1 **72.72**, ds5 **68.94**, ds3 73.25 (re-run by me: 72.72 / 68.94, both pass). In-sample; ds5 is fragile (7 of 17 neighbouring settings below 68.78); mid-stint ds1 runs to 4.6 s lost and relies on the time coming back.
+- **edges** (`solution/dm_edges.py`): block budget planner (at most 12 blocks a lap via a cost per block found by bisection, no switch cost, 6-row minimum block and gap in the plan and online). Every lap ≤ 12 blocks, nothing under 0.5 s on the scorer's clock (shortest 0.545 s). ds1 **72.59** at p 3.10, ds5 **71.12** at p 2.40 (re-run by me: identical). But the price is per stint: crossing them gives ds1 63.57 (9.15 s lost) and ds5 62.91 (energy 14.96). Hindsight with the same rules: 72.65 / 72.53. Fewer blocks to win back chatter (6–9 a lap): 3–5 points worse. Brake-row trimming, heavier lift-window weight: worse.
+- **gen** (`solution/dm_gen.py`, fastsim port, exact against `test.py` on the public files): on 150 generated stints driver mode as built fails the **voltage gate** on 3 (p 2.8) to 10 (p 3.2) stints where the submission passes, because it overrides `cand_v10`'s derate cue and its calibration is fed the wrong cue (defect B). Fix: follow derate/limp + write the applied coast back + an own voltage shield on the planner's cue → 0 failures, lowest voltage 400.1–405.3 V (submission 401.2). Even then, with one fixed price: **−9.25 ± 0.33 per stint** against the submission (pace −2.5, energy −4.3, chatter −1.6, F1 −0.9); on stints with more charge it over-coasts (dt up to 19.5 s).
+- **Conclusion so far:** a driver-followable cue costs about 1 point on ds1 and 3–5.5 on ds5 with the best public setting, and about 9 points a stint on generated stints at a fixed price. It cannot replace the submission; it can be a separate "driver mode" file. Next: one Opus agent merges the three pieces (edges planner + price control + gate fixes) into a standalone `solution/driver_mode_v2.py` and measures it with one fixed setting on the public files (official `test.py`) and on 150 + 150 generated stints; report to `solution/runs_local/agent_merge.md`.
+
+### 4.73 Overnight plan (user going to sleep)
+
+- User: "I am going to sleep. There are a few other things that we have to do, so please work on that while I sleep. The main things are, we would like to make a version of the model which takes human error into account, both with reaction time and missing cues. So it can like adapt afterward to make up for missed cues. That makes sense. And also the other model which is punished for rapid switching, so we can show all of this when presenting. Any other questions or ideas to ask before I go to sleep?"
+- Plan (defaults stated to the user, to be changed if they answer):
+  1. The anti-flicker model: the merge agent (running) builds `solution/driver_mode_v2.py`; I verify it myself.
+  2. A human-driver test harness (Opus agent started): `solution/human_sim.py` puts a driver between the cue and the car. The light the judges see is scored for chatter and lift-window F1; what the driver actually does drives pace, energy and the gates. Reaction delay on lift and on release, missed cue blocks, a shortest human lift. Feedback `driver_lift` in the telemetry (what a pedal sensor would show). With all errors off it must reproduce `test.py` exactly. Measures the submission and driver mode at four error levels ("perfect", "good", "typical", "tired") plus sweeps, on the public stints and 100 generated stints. This is our own evaluation, labelled as such; the official scorer assumes a perfect, instant driver.
+  3. Then the adaptive model: driver mode that reads `driver_lift`, sees a missed or late cue, and makes up the energy and time later (the per-lap price control already re-plans from what was really saved).
+  4. A results page for the presentation, private until the user shares it.
+- User's answers (before sleeping): "For error levels, do research online to see like what the expected reaction times and queues missed would be. You can, for detecting a missed queue, just have the input of the pedal. The thing is, add an option to disable that input because the inputs we're getting don't have that, but like still add into the presentation with a note that that input was added, and when doing the official scoring, don't have that input. So you will probably need to train a different model with the throttle pedal in mind. For the presentation format, we are planning to do it all in the web app, like just scrolling through with like showings and demonstrations and everything. So you'll probably want to make a like forked page of that, like another page for specifically the presentation. Commit it to GitHub as well. Commit everything to GitHub. So yeah, there should be multiple machine learning models that we built, both one with the perfect driver and one trained with the imperfect driver to like account for the errors afterwards, and another one which is specifically punished for quick flashing, and also one that's trained on both the messed up driver and the punishment for flashing."
+- Resulting model list: (1) perfect driver = the submission; (2) imperfect driver, adapts after missed/late cues, in two versions: with the pedal input (added input, marked as such) and without it (official input); (3) punished for rapid switching = driver mode; (4) imperfect driver + punished for switching. Official scoring is always run without the pedal input.
+- Started: workflow `wf_21598e12-118` with two Opus agents: literature research on reaction time, release time, miss rates, minimum lift and fatigue (report `solution/runs_local/agent_research_human.md`), and a presentation page forked from the team web app (`BCHacks2027/web/presentation.html` + `web/presentation/`, all numbers from one data file, unknown numbers shown as "pending"; report `agent_page.md`). The harness agent was told to make the pedal input switchable (off = exactly the official packet) and to keep the error levels in one parameter table.
+- Git: the user asked to commit and push everything. Plan: the solution repo (`Idkbythispoint/ubc-hackathon`, branch `main`) and the web app repo (`samueljyu07-eng/BCHacks2027`, the team's public repo, which has uncommitted hook-up changes from 4.64) once the work is done; large run dumps checked for size first, everything scanned for secrets first.
+- User: push to "the repo I own. It's not the BC Hacks one, it's the other one ... It might have been UBCO Hackathon". That is `Idkbythispoint/ubc-hackathon` (this folder's `origin`, branch `main`, reachable). Plan changed: nothing is pushed to `BCHacks2027`; at commit time the web app with the presentation page is copied into this repo (about 26 MB, largest files `race_data.js` 7.8 MB and `ev1.glb` 5.8 MB, both under GitHub's 100 MB limit).
+- User asked what "fitted and tuned rather than trained as networks" meant, and whether it means fine-tuning the current model. Answer given: no; the current strategy is a structured policy that learns during the stint (lap memory, per-row value of energy vs time, a price that adjusts every lap) plus a small offline-trained network that now only sets the first lap's price (4.19 measured it worth +0.1 to +0.45). The new models reuse that structure and have their settings fitted by search on simulated drives with the human driver; the alternative would be a neural policy trained from scratch.
+- User: "Hold on, so we're not doing machine learning?" Answered plainly: the submission has an offline-trained network (supervised on about 6,000 generated stints, 36 variants swept on a GPU) that now only sets the first lap's price, plus online learning (power calibration, lap memory, per-lap price); the score comes from a model-based decision rule (physics model + optimiser), and the network is worth +0.1 to +0.45 (4.19). Offered: structured only, genuinely neural (imitation then RL), or both.
+- User: "do both. I would also like to see the current one also have another version where it's like still the perfect drive and everything, but with RL learning on top of that after BC."
+- So every model gets two versions: structured (fitted) and neural (behaviour cloning from the structured one, then RL). Started now: Opus agent for neural model 1 (perfect driver): instrumented `cand_v10` gives the observations, BC on generated stints, then RL (evolution strategies or PPO with a BC regulariser) on generated stints only, voltage shield / SoC guard / limp kept as hard rules on top, deployed as numpy-only `solution/nn_perfect.py` and `nn_perfect_bc.py` (rules: numpy/pandas at run time, under 1 ms per call target); report `solution/runs_local/agent_nn_perfect.md`. It may install PyTorch (CUDA) into the project venv for training only.
+- Hardware: local RTX 4070, 12 GB (about 6.4 GB already used by another process, left alone); torch was not installed in the venv.
+
+### 4.74 Driver mode v2 merged, deadline, GPU box, human-aware model (2026-11-29, 02:00–02:30)
+
+- **Merge agent result** (`solution/driver_mode_v2.py`, report `runs_local/agent_merge.md`): official `test.py` weighted **75.34** (ds1 72.61, ds2 80.02, ds3 73.71, ds4 80.04, ds5 70.22, all pass) against the submission's 76.92. Driver rules met on the public stints: at most 12 blocks a lap, shortest block 0.545 s, shortest gap 0.594 s. Generated stints, paired against the submission: −3.73 ± 0.21 (seeds 5300000+) and −3.27 ± 0.23 (fresh 5310000+), low-charge stints about −4.75, 0 gate failures. The protective rule is broken on about 16 % of stints (needed for a gate by construction). `end_rows 8` added.
+- **Deadline** (user): submit by **noon**, presentation at **1 p.m.** today. User: "lock the fuck in", "you have a habit of overestimating how long things take".
+- **Cloud box** approved up to $0.50/h, alongside the local PC; several subagents allowed ("Don't summon a swarm"); not Fable. User: "You should probably also look into actually using the GPUs for training."
+  - Box 1, 63145241 (2× RTX A2000, Denmark, $0.314/h): "GPU error, unable to start instance". Destroyed.
+  - Box 2, 63146402 (RTX 3080, 96 cores, Quebec, $0.215/h): stuck in "loading" for 10 min. Destroyed.
+  - Box 3, 63147255 (RTX 5070, 64-core EPYC 7702, Missouri, $0.194/h, `vastai/pytorch` auto tag): starting.
+- **GPU decision.** The networks train on the GPU (`nn_bc_train.py`, torch: BC/DAgger fits). The RL stage (evolution strategies against the real score) needs full stint rollouts. The environment is not just the physics: it includes the 1,436-line stateful teacher in `nn_core.py` that computes the 42 network inputs. Porting and validating that as a batched torch simulator would not be finished before noon, so the rollouts stay on CPU (box cores plus local) and the GPU does the network fitting.
+- **Human harness** (Opus agent; `solution/human_sim.py`, `human_eval.py`, `human_parity.py`, `human_report.py`): the main levels are now the researched ones (`agent_research_human.md` section 1):
+
+  | Level | Lift reaction (s) | Release reaction (s) | Missed cues | Shortest lift (s) |
+  |---|---|---|---|---|
+  | Good | 0.30 ± 0.06 | 0.35 ± 0.08 | 1 % | 0.25 |
+  | Typical | 0.45 ± 0.10 | 0.50 ± 0.12 | 3 % | 0.35 |
+  | Tired | 0.60 ± 0.18 | 0.70 ± 0.22 | 7 % | 0.50 |
+
+  First pass with the earlier guessed levels (`runs_local/human_pub.json`): delay is what hurts. Submission typical 61.6 weighted (perfect 76.92), v2 typical 69.0 (perfect 75.34). Misses alone cost little (sub miss 10 %: 75.8).
+- **Human-aware model** (`solution/human_aware.py`, copy of `driver_mode_v2.py` plus a layer; settings `obs`, `lead*`, `e_thr` in CONFIG):
+  1. **What the driver actually did.**
+     - `obs "energy"` (official keys only): a row that should have drawn more than 0.25 Wh but added under half of that to `cum_energy_kwh` was coasted.
+     - `obs "pedal"` (added input `driver_lift`, not in the official data): the pedal state directly.
+     - The observed action replaces the cue in `cand_v10`'s bookkeeping (`prev_coast`), so saved energy, time lost and the power calibration follow reality. A missed block is booked as not saved, and the per-lap price then makes it up on later laps.
+  2. **Reaction-time lead.** The driver's lift and release delays are measured online: from a cue edge to the first observed change, median of the last 9 blocks, prior 0 s, so a perfect driver gets no lead. Planned blocks then start and end that many rows (at current speed) early.
+  - Smoke test, ds1, human seed 0 (`ha_eval.py`, own human-in-the-loop numbers, not official):
+
+    | Driver | v2 | human_aware (energy) |
+    |---|---|---|
+    | Typical | 55.84 | **67.98** (learned delays 5 / 5 rows) |
+    | Perfect | 72.61 | 72.26 |
+
+  - `obs "cue", lead 0` reproduces v2 exactly (72.61 / 55.84).
+- New `solution/ha_eval.py`: batch human-in-the-loop evaluation of configurable strategies, using the same stints and the same human seeds for every strategy, with paired differences. Running: public stints, sub / v2 / human_aware energy / human_aware pedal, 4 levels × 5 seeds (`runs_local/ha_pub1.*`).

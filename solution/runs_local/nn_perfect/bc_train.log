@@ -1,0 +1,24 @@
+runs_local/nn_perfect/bc_gen.npz rows 5494008 unforced 5483348
+runs_local/nn_perfect/bc_public.npz rows 68750 unforced 68750
+train rows 5277530  val rows 274568  cue rate 0.290  features 42  device cuda
+epoch  1  train loss 0.37171 acc 0.93349 | val loss 0.16380 acc 0.93222  3s
+epoch  2  train loss 0.07806 acc 0.98689 | val loss 0.03856 acc 0.98682  5s
+epoch  3  train loss 0.02653 acc 0.99315 | val loss 0.02007 acc 0.99291  7s
+epoch  4  train loss 0.01547 acc 0.99596 | val loss 0.01243 acc 0.99576  10s
+epoch  5  train loss 0.01132 acc 0.99636 | val loss 0.01004 acc 0.99619  12s
+epoch  6  train loss 0.00934 acc 0.99673 | val loss 0.00877 acc 0.99658  14s
+epoch  7  train loss 0.00814 acc 0.99641 | val loss 0.00887 acc 0.99627  16s
+epoch  8  train loss 0.00737 acc 0.99722 | val loss 0.00696 acc 0.99718  19s
+epoch  9  train loss 0.00661 acc 0.99760 | val loss 0.00625 acc 0.99752  21s
+epoch 10  train loss 0.00605 acc 0.99787 | val loss 0.00577 acc 0.99781  23s
+epoch 11  train loss 0.00560 acc 0.99756 | val loss 0.00608 acc 0.99743  25s
+epoch 12  train loss 0.00516 acc 0.99830 | val loss 0.00493 acc 0.99827  28s
+epoch 13  train loss 0.00493 acc 0.99840 | val loss 0.00468 acc 0.99842  30s
+epoch 14  train loss 0.00465 acc 0.99848 | val loss 0.00458 acc 0.99849  33s
+epoch 15  train loss 0.00456 acc 0.99856 | val loss 0.00454 acc 0.99854  35s
+  row mode                     n   211248  acc 0.99884  cue rate 0.322  fp 113 fn 131
+  pulse mode                   n    53726  acc 0.99711  cue rate 0.194  fp 89 fn 66
+  other                        n     9594  acc 0.99990  cue rate 0.168  fp 1 fn 0
+  approach rows                n   263413  acc 0.99848  cue rate 0.304  fp 203 fn 197
+  label changes vs prev cue    n    34316  acc 0.99312  cue rate 0.502  fp 131 fn 105
+saved runs_local/nn_perfect/bc_net.json

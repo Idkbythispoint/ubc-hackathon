@@ -1,0 +1,140 @@
+{
+  "strategy_file": "driver_mode_v2.py",
+  "weighted_auto_score_85": 75.34,
+  "scenarios_evaluated": 5,
+  "generated_plots": [
+    "runs_local/merge_plots\\compare_ds1_unmanaged.png",
+    "runs_local/merge_plots\\compare_ds2_lift_coast.png",
+    "runs_local/merge_plots\\compare_ds3_hard_push.png",
+    "runs_local/merge_plots\\compare_ds4_noisy_ir.png",
+    "runs_local/merge_plots\\compare_ds5_time_optimal.png",
+    "runs_local/merge_plots\\benchmark_summary_comparison.png"
+  ],
+  "scenarios": [
+    {
+      "scenario": "ds1_unmanaged",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1423.06,
+      "sim_time_s": 1425.43,
+      "orig_final_soc_pct": -1.84,
+      "final_soc_pct": 23.17,
+      "orig_min_voltage_v": 386.92,
+      "min_voltage_v": 432.75,
+      "max_power_kw": 51.3,
+      "orig_energy_kwh": 5.133,
+      "total_energy_kwh": 3.872,
+      "chatter_events": 367,
+      "spatial_f1": 0.373,
+      "rebudget_rmse_kwh": 0.289,
+      "avg_step_ms": 0.2864,
+      "score_total": 72.61,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 2.61,
+        "auto_subtotal_85": 72.61
+      }
+    },
+    {
+      "scenario": "ds2_lift_coast",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1421.88,
+      "sim_time_s": 1424.12,
+      "orig_final_soc_pct": 29.81,
+      "final_soc_pct": 38.0,
+      "orig_min_voltage_v": 438.49,
+      "min_voltage_v": 446.78,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.538,
+      "total_energy_kwh": 3.125,
+      "chatter_events": 14,
+      "spatial_f1": 0.379,
+      "rebudget_rmse_kwh": 0.927,
+      "avg_step_ms": 0.1879,
+      "score_total": 80.02,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.02,
+        "auto_subtotal_85": 80.02
+      }
+    },
+    {
+      "scenario": "ds3_hard_push",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.2,
+      "sim_time_s": 1425.02,
+      "orig_final_soc_pct": 28.02,
+      "final_soc_pct": 42.78,
+      "orig_min_voltage_v": 446.17,
+      "min_voltage_v": 460.69,
+      "max_power_kw": 60.3,
+      "orig_energy_kwh": 3.628,
+      "total_energy_kwh": 2.884,
+      "chatter_events": 172,
+      "spatial_f1": 0.504,
+      "rebudget_rmse_kwh": 0.853,
+      "avg_step_ms": 0.2434,
+      "score_total": 73.71,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 3.71,
+        "auto_subtotal_85": 73.71
+      }
+    },
+    {
+      "scenario": "ds4_noisy_ir",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.01,
+      "sim_time_s": 1424.26,
+      "orig_final_soc_pct": 29.78,
+      "final_soc_pct": 37.24,
+      "orig_min_voltage_v": 423.22,
+      "min_voltage_v": 431.11,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.539,
+      "total_energy_kwh": 3.163,
+      "chatter_events": 12,
+      "spatial_f1": 0.369,
+      "rebudget_rmse_kwh": 0.927,
+      "avg_step_ms": 0.1887,
+      "score_total": 80.04,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.04,
+        "auto_subtotal_85": 80.04
+      }
+    },
+    {
+      "scenario": "ds5_time_optimal",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.19,
+      "sim_time_s": 1424.95,
+      "orig_final_soc_pct": -2.39,
+      "final_soc_pct": 19.68,
+      "orig_min_voltage_v": 315.15,
+      "min_voltage_v": 423.62,
+      "max_power_kw": 49.68,
+      "orig_energy_kwh": 5.16,
+      "total_energy_kwh": 4.048,
+      "chatter_events": 375,
+      "spatial_f1": 0.45,
+      "rebudget_rmse_kwh": 0.389,
+      "avg_step_ms": 0.2784,
+      "score_total": 70.22,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 22.07,
+        "ergonomics_15": 3.15,
+        "auto_subtotal_85": 70.22
+      }
+    }
+  ]
+}

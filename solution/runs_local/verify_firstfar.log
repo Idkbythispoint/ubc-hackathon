@@ -1,0 +1,2 @@
+approaches 10 scorer events 10 own 10 dp 10 (1 per approach expected = 10; 2 per approach would be 20)
+dp cost model on [on,off,on, off at first far]: 1

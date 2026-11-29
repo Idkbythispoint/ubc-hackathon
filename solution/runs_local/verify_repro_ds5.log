@@ -1,0 +1,6 @@
+ds5_time_optimal | settings (best price per c, slack, drop) | total | pace energy ergonomics | events | blocks/lap | median block s | median gap s | blocks<0.5s | gaps<0.5s | F1
+  c 0.020 slack   20 drop 9.90 match  6: p 2.6 |  68.78 | 45.00 20.79 2.99 |   296 |  10.0 |  2.17 |  2.48 |    1 |    3 | 0.428
+
+real	0m11.771s
+user	0m0.000s
+sys	0m0.015s

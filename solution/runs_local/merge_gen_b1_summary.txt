@@ -1,0 +1,23 @@
+sub      n 150 mean 74.150 (low-charge n 79 mean 73.215) | fail stints 0 {} | minV 401.17 minSoC 18.84 | events 1458.4 | pace 44.356 en 24.299 ch 1.591 f1 3.904
+sub        dt q10/50/90/max [2.19 2.92 4.39 9.73] | dt>3 54 dt>10 0 | minV<396 0 <400 0 | SoC<3 0 | max power 69.85
+sub        rules: max blocks/lap 85 (mean 36.30) | shortest block 0.091 s gap 0.091 s | stints with block<0.5 148 gap<0.5 121 | laps>12 2410 | end-cut blocks 21 | min row dt 0.0909
+v2base   n 150 mean 69.728 (low-charge n 79 mean 69.046) | fail stints 0 {} | minV 401.00 minSoC 13.47 | events 376.3 | pace 43.920 en 22.570 ch 0.000 f1 3.238
+v2base     dt q10/50/90/max [-3.32  2.68  5.78 10.09] | dt>3 54 dt>10 1 | minV<396 0 <400 0 | SoC<3 0 | max power 69.85
+v2base     rules: max blocks/lap 16 (mean 11.61) | shortest block 0.545 s gap 0.100 s | stints with block<0.5 0 gap<0.5 20 | laps>12 31 | end-cut blocks 1 | min row dt 0.0909
+v2base     protective rule breaks (policy count): {'short_gap': 43, 'maxb': 63} on 24 stints | cue rows by source {'rows': 2061129, 'cue': 940650, 'lap1': 11884, 'ext': 2489, 'plan': 923162, 'shield': 194, 'derate': 2921} | lam_e 0 stints 75
+final    n 150 mean 70.422 (low-charge n 79 mean 68.440) | fail stints 0 {} | minV 401.28 minSoC 13.23 | events 265.3 | pace 43.597 en 22.317 ch 1.464 f1 3.044
+final      dt q10/50/90/max [ 1.87  2.8   6.55 10.78] | dt>3 63 dt>10 3 | minV<396 0 <400 0 | SoC<3 0 | max power 69.85
+final      rules: max blocks/lap 17 (mean 9.15) | shortest block 0.545 s gap 0.100 s | stints with block<0.5 0 gap<0.5 19 | laps>12 20 | end-cut blocks 10 | min row dt 0.0909
+final      protective rule breaks (policy count): {'short_gap': 34, 'maxb': 38} on 24 stints | cue rows by source {'rows': 2061129, 'cue': 845365, 'lap1': 2877, 'ext': 1475, 'plan': 838507, 'keep': 18, 'derate': 2359, 'shield': 129} | lam_e 0 stints 75
+v2base   [ALL        n  150]: -4.4219 +- 0.1888 (worst -8.50 best +3.74) | pace -0.435 energy -1.729 chatter -1.591 f1 -0.666 dt -1.085 events -1082.107
+v2base   [low-charge n   79]: -4.1698 +- 0.1622 (worst -6.77 best +2.16) | pace -0.952 energy -2.190 chatter +0.000 f1 -1.027 dt +0.840 events -1490.241
+v2base   [base>=0    n   71]: -4.7023 +- 0.3544 (worst -8.50 best +3.74) | pace +0.140 energy -1.216 chatter -3.362 f1 -0.264 dt -3.227 events -627.986
+v2base   by kind: composite n 39 -3.772 | endgame n 75 -4.214 | single n 36 -5.559
+v2base   worst stints: 5300013 composite base 18.1: 64.09 vs 72.59 (dt 0.85, soc 33.71, en 15.64, fails []); 5300032 composite base 18.6: 65.03 vs 73.43 (dt 0.66, soc 35.18, en 16.55, fails []); 5300049 composite base 22.1: 64.42 vs 72.40 (dt 0.87, soc 37.96, en 15.89, fails []); 5300136 composite base 26.7: 73.26 vs 80.49 (dt -3.41, soc 33.68, en 25.00, fails []); 5300028 composite base 28.0: 73.26 vs 80.48 (dt -3.35, soc 34.72, en 25.00, fails []); 5300148 single base 28.4: 73.22 vs 80.44 (dt -3.32, soc 35.29, en 25.00, fails [])
+v2base   fails where ref passes: []
+final    [ALL        n  150]: -3.7282 +- 0.2079 (worst -9.18 best +2.87) | pace -0.759 energy -1.982 chatter -0.128 f1 -0.859 dt +0.370 events -1193.153
+final    [low-charge n   79]: -4.7752 +- 0.1496 (worst -8.67 best -1.36) | pace -1.281 energy -2.401 chatter +0.000 f1 -1.094 dt +1.045 events -1526.722
+final    [base>=0    n   71]: -2.5632 +- 0.3602 (worst -9.18 best +2.87) | pace -0.178 energy -1.517 chatter -0.270 f1 -0.599 dt -0.382 events -822.000
+final    by kind: composite n 39 -2.999 | endgame n 75 -4.875 | single n 36 -2.130
+final    worst stints: 5300032 composite base 18.6: 64.25 vs 73.43 (dt 0.31, soc 34.44, en 15.81, fails []); 5300013 composite base 18.1: 63.66 vs 72.59 (dt 0.78, soc 33.32, en 15.25, fails []); 5300090 endgame base -1.7: 65.07 vs 73.74 (dt 8.46, soc 25.03, en 25.00, fails []); 5300049 composite base 22.1: 63.79 vs 72.40 (dt 0.64, soc 37.37, en 15.30, fails []); 5300122 endgame base -4.3: 63.36 vs 71.74 (dt 9.59, soc 26.74, en 25.00, fails []); 5300083 single base 20.2: 65.03 vs 72.66 (dt 1.11, soc 36.44, en 16.28, fails [])
+final    fails where ref passes: []

@@ -1,0 +1,18 @@
+ds1_unmanaged rows 13750 laps 22 lap.max 22 rows/lap 625.0
+  logged time_s diff: median 0.1000 mean 0.1000 min 0.1000 max 0.1000
+  far rows 550 (25.0/lap); dnb at first row of each lap: [np.float64(26.0), np.float64(27.0)]
+  near runs (approaches) 67, 3.05/lap; lap boundaries inside an approach: 21 of 21
+  far run lengths (rows): min 3 median 9 max 13; single-row far runs 0
+  never-cue sim time per row 0.1035 s (norm_time 1423.06 / rows*22/laps)
+ds5_time_optimal rows 13750 laps 22 lap.max 22 rows/lap 625.0
+  logged time_s diff: median 0.1000 mean 0.1000 min 0.1000 max 0.1000
+  far rows 550 (25.0/lap); dnb at first row of each lap: [np.float64(26.0), np.float64(27.0)]
+  near runs (approaches) 67, 3.05/lap; lap boundaries inside an approach: 21 of 21
+  far run lengths (rows): min 3 median 9 max 13; single-row far runs 0
+  never-cue sim time per row 0.1034 s (norm_time 1422.19 / rows*22/laps)
+ds2_lift_coast rows 13750 laps 22 lap.max 22 rows/lap 625.0
+  logged time_s diff: median 0.1000 mean 0.1000 min 0.1000 max 0.1000
+  far rows 550 (25.0/lap); dnb at first row of each lap: [np.float64(26.0), np.float64(27.0)]
+  near runs (approaches) 67, 3.05/lap; lap boundaries inside an approach: 21 of 21
+  far run lengths (rows): min 3 median 9 max 13; single-row far runs 0
+  never-cue sim time per row 0.1034 s (norm_time 1421.88 / rows*22/laps)

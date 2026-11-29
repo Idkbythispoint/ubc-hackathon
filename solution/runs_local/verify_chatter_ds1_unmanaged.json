@@ -1,0 +1,188 @@
+{
+ "bruteforce": {
+  "instances": 400,
+  "dp_suboptimal": 0,
+  "worst_gap": 0.0,
+  "secs": 2.7
+ },
+ "perlap_assumed_p3.0_c0.020": 235,
+ "perlap_assumed_p2.6_c0.045": 93,
+ "rows": [
+  {
+   "array": "random_runs",
+   "scorer_events": 1507,
+   "own_events": 1507,
+   "unbooked_last": 6,
+   "dp_assumed": 1513,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 38.95454545454545,
+   "blocks_own": 38.95454545454545,
+   "med_on_hb": 0.621,
+   "med_on_own": 0.621,
+   "med_on_trace_time": 0.6029266016875567,
+   "med_gap_hb": 0.621,
+   "med_gap_own": 0.621,
+   "total": 28.88
+  },
+  {
+   "array": "switch_on_first_far",
+   "scorer_events": 0,
+   "own_events": 0,
+   "unbooked_last": 0,
+   "dp_assumed": 0,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 3.0,
+   "blocks_own": 3.0,
+   "med_on_hb": 0.3105,
+   "med_on_own": 0.3105,
+   "med_on_trace_time": 0.3000000000000682,
+   "med_gap_hb": 24.218999999999998,
+   "med_gap_own": 24.218999999999998,
+   "total": 0.0
+  },
+  {
+   "array": "switch_on_first_far_and_first_near",
+   "scorer_events": 0,
+   "own_events": 0,
+   "unbooked_last": 0,
+   "dp_assumed": 0,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 5.0,
+   "blocks_own": 5.0,
+   "med_on_hb": 0.3105,
+   "med_on_own": 0.3105,
+   "med_on_trace_time": 0.29999999999972715,
+   "med_gap_hb": 13.558499999999999,
+   "med_gap_own": 13.558499999999999,
+   "total": 0.0
+  },
+  {
+   "array": "random_runs_flicker_last_approach",
+   "scorer_events": 1507,
+   "own_events": 1507,
+   "unbooked_last": 17,
+   "dp_assumed": 1524,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 39.18181818181818,
+   "blocks_own": 39.18181818181818,
+   "med_on_hb": 0.621,
+   "med_on_own": 0.621,
+   "med_on_trace_time": 0.6002250640772786,
+   "med_gap_hb": 0.621,
+   "med_gap_own": 0.621,
+   "total": 28.88
+  },
+  {
+   "array": "vit_whole_p3.0_c0.020",
+   "scorer_events": 247,
+   "own_events": 247,
+   "unbooked_last": 1,
+   "dp_assumed": 248,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 10.818181818181818,
+   "blocks_own": 10.818181818181818,
+   "med_on_hb": 2.07,
+   "med_on_own": 2.07,
+   "med_on_trace_time": 1.9794718635456903,
+   "med_gap_hb": 2.3805,
+   "med_gap_own": 2.3805,
+   "total": 71.97
+  },
+  {
+   "array": "vit_perlap_p3.0_c0.020",
+   "scorer_events": 276,
+   "own_events": 276,
+   "unbooked_last": 1,
+   "dp_assumed": 277,
+   "perlap_assumed": 235,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 11.409090909090908,
+   "blocks_own": 11.409090909090908,
+   "med_on_hb": 1.9665,
+   "med_on_own": 1.9665,
+   "med_on_trace_time": 1.8585647047635234,
+   "med_gap_hb": 2.2769999999999997,
+   "med_gap_own": 2.2769999999999997,
+   "total": 72.28
+  },
+  {
+   "array": "vit_whole_p2.6_c0.045",
+   "scorer_events": 81,
+   "own_events": 81,
+   "unbooked_last": 1,
+   "dp_assumed": 82,
+   "perlap_assumed": null,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 6.636363636363637,
+   "blocks_own": 6.636363636363637,
+   "med_on_hb": 3.2085,
+   "med_on_own": 3.2085,
+   "med_on_trace_time": 3.2208140993772645,
+   "med_gap_hb": 3.933,
+   "med_gap_own": 3.933,
+   "total": 52.7
+  },
+  {
+   "array": "vit_perlap_p2.6_c0.045",
+   "scorer_events": 134,
+   "own_events": 134,
+   "unbooked_last": 1,
+   "dp_assumed": 135,
+   "perlap_assumed": 93,
+   "step_calls": [
+    13750,
+    13750
+   ],
+   "n": 13750,
+   "trace_equals_input": true,
+   "blocks_hb": 7.590909090909091,
+   "blocks_own": 7.590909090909091,
+   "med_on_hb": 2.3805,
+   "med_on_own": 2.3805,
+   "med_on_trace_time": 2.2268938036328336,
+   "med_gap_hb": 3.312,
+   "med_gap_own": 3.312,
+   "total": 51.43
+  }
+ ]
+}
