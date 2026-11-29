@@ -134,7 +134,7 @@ footer{padding:0 18px 16px;color:var(--mut);font-size:12px}
 </main>
 <footer id="prov"></footer>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/":"./vendor/jsm/","three/addons/":"./vendor/jsm/","postprocessing":"./vendor/postprocessing.js","n8ao":"./vendor/n8ao.js"}}</script>
-<script src="race_data.js?v=9cars2"></script>
+<script src="race_data.js?v=nn1"></script>
 <script>
 const R = window.RACE, L = R.lapLength;
 const $ = id => document.getElementById(id);
@@ -352,4 +352,4 @@ window.addEventListener('resize', () => { drawStatic(); frame(); });
 setInterval(() => { if (!playing && S) drawHID(S.cars.map(c => carState(c, raceT))); }, 100); // keep ESP32 fed while paused
 loadScenario();
 </script>
-<script type="module" src="view3d.js?v=9cars2"></script></body></html>
+<script type="module" src="view3d.js?v=nn1"></script></body></html>

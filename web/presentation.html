@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Scrolling presentation of the team's lift-and-coast models, forked from the FSAE EV virtual race viewer.">
 <link rel="stylesheet" href="style/tokens.css">
-<link rel="stylesheet" href="presentation/presentation.css?v=9cars2">
+<link rel="stylesheet" href="presentation/presentation.css?v=nn1">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/":"./vendor/jsm/","three/addons/":"./vendor/jsm/","postprocessing":"./vendor/postprocessing.js","n8ao":"./vendor/n8ao.js"}}</script>
 </head><body>
 <!--
@@ -101,8 +101,8 @@
 
 <!-- THE CARS -->
 <section class="slide" id="s-cars" data-title="The cars">
- <div class="kicker"><span class="n">06</span><span>The cars</span><span class="mut">nine cars in the live demo, one colour each</span></div>
- <h2>Nine cars, one track</h2>
+ <div class="kicker"><span class="n">06</span><span>The cars</span><span class="mut">the trained models in the live demo, one colour each</span></div>
+ <h2>Four trained networks, one track</h2>
  <div class="carcards" id="carCards"></div>
  <p class="small mut">Official: weighted score on the five public stints in test.py, perfect driver. Typical driver: our simulated driver on the same stints, not the official score. Click a card to drive that car in the demo.</p>
 </section>
@@ -370,7 +370,7 @@
   const extra = new URLSearchParams(location.search).get('data');
   if (extra && /^[\w-]+\.js$/.test(extra)) list.push('presentation/' + extra);
   list.push('presentation/charts.js', 'presentation/demo.js', 'presentation/deck.js');
-  const V = '?v=9cars2';   // cache tag: bump when race_data.js or a script changes, so returning visitors get the new files
+  const V = '?v=nn1';   // cache tag: bump when race_data.js or a script changes, so returning visitors get the new files
   for (const src of list) { const s = document.createElement('script'); s.src = src + V; s.async = false; document.body.appendChild(s); }
 })();
 </script>
