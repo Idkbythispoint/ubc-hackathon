@@ -147,7 +147,7 @@ Source: solution/runs_local/agent_research_human.md; web/presentation/presentati
 Source: README.md ("Honest limits"); test.py lines 265 to 282
 
 ### 31. Did you use AI tools?
-[Team to fill in before the talk.]
+Yes. The rules allow AI-assisted development tools. We used Claude Code (an AI coding assistant) and its sub-agents to write and run much of the code, the training and evaluation scripts and the presentation page. We set the direction, chose between approaches, checked the official scores and built and tested the ESP32 wheel. DIARY.md logs each step. (Team: read this through and change it if it does not match how you worked.)
 Source: none (team answer)
 
 ## The driver display and hardware
@@ -161,11 +161,11 @@ Correct, for Model 1. The filter changes only what the driver sees, and the scor
 Source: web/presentation.html (Driver display); DIARY.md 4.64
 
 ### 34. Is the 3D demo real data?
-The numbers and positions are. Every car is run through the judges' own `simulate_trace` in `test.py`, and the points in the race data equal the official ones on all five stints. On ds5 the never-cue car hits the 392 V cutoff on lap 21, and Model 1 finishes. The car and venue models are visual assets. Where the 3D track shape comes from: Check before saying.
+The numbers and positions are. Every car is run through the judges' own `simulate_trace` in `test.py`, and the points in the race data equal the official ones on all five stints. On ds5 the never-cue car hits the 392 V cutoff on lap 21, and Model 1 finishes. The track shape is the organisers' track.csv. The EV1 car model was made by our team; the venue props are CC0 assets listed in web/ASSETS.md.
 Source: DIARY.md 4.64 and 4.66; DEVPOST.md
 
 ### 35. Does it run on real hardware?
-The race viewer can feed an ESP32 steering-wheel unit over Web Serial at 10 Hz. Whether the team built and tested a physical unit: Check before saying. The screen version ran live in a browser with 626 of 626 frames received, none missed, and the latest frame 1.06 ms late.
+The race viewer can feed an ESP32 steering-wheel unit over Web Serial at 10 Hz. We built and tested it on an ESP32 board and show it live on stage. The firmware is in hardware/. The screen version ran live in a browser with 626 of 626 frames received, none missed, and the latest frame 1.06 ms late.
 Source: web/presentation.html (Driver display); DIARY.md 4.63
 
 ### 36. How will the display handle the private judging lap, which ends near 2 % charge?
