@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter notes (glance sheet)</title>
+<style>
+:root { --bg:#101216; --card:#191c22; --ink:#e9ecf1; --muted:#9aa3af; --line:#2a2f38; --acc:#7cc4ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+header { position:sticky; top:0; z-index:5; background:#0b0d10; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap; }
+#clock { font:700 44px/1 ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; min-width:5.2ch; letter-spacing:1px; }
+#clock.warn { color:#ffc857; } #clock.last { color:#ff8a5b; } #clock.over { color:#ff5d6c; }
+#bar { flex:1 1 160px; height:10px; background:var(--line); border-radius:5px; overflow:hidden; }
+#fill { height:100%; width:100%; background:var(--acc); transition:width .25s linear; }
+button { font:600 17px system-ui,sans-serif; padding:10px 18px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink); cursor:pointer; }
+button#go { background:var(--acc); color:#06121c; border-color:var(--acc); min-width:96px; }
+main { max-width:900px; margin:0 auto; padding:12px 14px 60px; }
+h1 { font-size:20px; color:var(--muted); font-weight:600; margin:10px 2px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 16px 12px; margin:12px 0; }
+h2 { font-size:19px; margin:4px 0 8px; color:var(--acc); }
+ul, ol { margin:4px 0; padding-left:22px; } li { margin:4px 0; }
+p { margin:6px 0; }
+b { color:#fff; }
+code { background:#0b0d10; padding:1px 5px; border-radius:4px; font-size:15px; }
+table { border-collapse:collapse; width:100%; margin:6px 0 8px; font-variant-numeric:tabular-nums; }
+th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
+th { color:var(--muted); font-weight:600; font-size:15px; }
+</style></head><body>
+<header>
+  <div id="clock">5:00</div>
+  <div id="bar"><div id="fill"></div></div>
+  <button id="go">Start</button>
+  <button id="reset">Reset</button>
+</header>
+<main>
+<h1>Presenter notes (glance sheet)</h1>
+<section><h2>Open with this (20 s)</h2>
+<ul>
+<li>Battery must last 22 laps. Coasting before a brake zone saves energy for almost no lap time.</li>
+<li>We built a light on the wheel that tells the driver <b>when to lift</b>, 10 times a second.</li>
+<li><b>Submitted file = hand-built Model 1, 76.92 / 85.</b> The network trained from it scores 76.97.</li>
+<li>Never cue = 48.22, and it <b>fails the gates</b> on ds1 and ds5.</li>
+</ul>
+</section>
+<section><h2>Key numbers (official test.py)</h2>
+<table><thead><tr><th></th><th>Score</th></tr></thead><tbody>
+<tr><td>Model 1 hand-built (<b>submitted</b>)</td><td><b>76.92</b></td></tr>
+<tr><td>Model 1 neural</td><td>76.97 (in-sample)</td></tr>
+<tr><td>Model 2 neural</td><td>75.81</td></tr>
+<tr><td>Model 3 neural</td><td>75.61</td></tr>
+<tr><td>Model 4 neural</td><td>75.36</td></tr>
+<tr><td>Never cue</td><td>48.22</td></tr>
+</tbody></table>
+<ul>
+<li>1.60x never cue on the public stints. All gates pass for every model.</li>
+<li>Hidden stint counts <b>2.5x</b>; nobody has seen it.</li>
+<li>Scoring: pace 45, energy 25, chatter 8, lift window 7, driver display 15 (judges).</li>
+</ul>
+</section>
+<section><h2>The idea in one line</h2>
+<p><b>value = energy saved + lift-window credit − price × seconds lost → lift if &gt; 0</b></p>
+<ul>
+<li>Price = exchange rate between battery and lap time, re-fitted every lap.</li>
+<li>Stint ends above 25 %? One clean lift per corner. Below 25 %? Every row decided on its own.</li>
+</ul>
+</section>
+<section><h2>The four models (who they plan for)</h2>
+<ol>
+<li><b>Perfect driver.</b> Best official score. Flickers too fast for a human.</li>
+<li><b>Late driver who misses cues.</b> Learns the driver's delay from the energy counter, lifts that much earlier.</li>
+<li><b>Followable light.</b> Max 12 blocks a lap, each ≥ 0.55 s.</li>
+<li><b>Both</b> 2 and 3.</li>
+</ol>
+</section>
+<section><h2>Neural versions</h2>
+<ul>
+<li>Network (2 x 64 tanh) makes the <b>final lift decision</b>; hand-built code computes its inputs.</li>
+<li>Trained by <b>behaviour cloning</b> (copy the teacher) → <b>DAgger</b> (net drives, teacher corrects) → <b>evolution strategies</b> on the score (Models 1 and 3).</li>
+<li>Model 1 neural's gain was found after the submission freeze, so the hand-built file stayed the entry.</li>
+</ul>
+</section>
+<section><h2>Neural vs hand-built gains</h2>
+<p><b>Say:</b> "Every network beats its hand-built version on the official scorer, by 0.05 to 0.27 points."</p>
+<p>Official test.py, five public stints:</p>
+<table><thead><tr><th>Model</th><th>Hand-built</th><th>Neural</th><th>Gain</th></tr></thead><tbody>
+<tr><td>1</td><td>76.92</td><td>76.97</td><td><b>+0.05</b></td></tr>
+<tr><td>2</td><td>75.60</td><td>75.81</td><td><b>+0.21</b></td></tr>
+<tr><td>3</td><td>75.34</td><td>75.61</td><td><b>+0.27</b></td></tr>
+<tr><td>4</td><td>75.13</td><td>75.36</td><td><b>+0.23</b></td></tr>
+</tbody></table>
+<ul>
+<li>Model 1 neural trained on public rows, so its +0.05 is in-sample.</li>
+</ul>
+<p>Held-out generated stints, network minus hand-built (our simulated driver, NOT official):</p>
+<table><thead><tr><th>Model</th><th>Perfect driver</th><th>Typical human</th></tr></thead><tbody>
+<tr><td>1</td><td>+0.105 ± 0.022</td><td>−2.38 ± 0.61</td></tr>
+<tr><td>2</td><td>—</td><td>+0.22 ± 0.18 (a match)</td></tr>
+<tr><td>3</td><td>+0.44 ± 0.05</td><td>−0.97 ± 0.10</td></tr>
+<tr><td>4</td><td>—</td><td>+0.04 ± 0.05 (a match)</td></tr>
+</tbody></table>
+<ul>
+<li><b>The point:</b> tuning on the score (Models 1 and 3) gains a little for a perfect driver and loses with a human. Models 2 and 4 match their teachers with a human.</li>
+</ul>
+</section>
+<section><h2>Safety on top of the network (cannot be overridden)</h2>
+<ul>
+<li><b>Voltage shield:</b> predicts pack voltage; below 396 V → forced lift, held so it doesn't flicker.</li>
+<li><b>Limp home:</b> charge below 2.3 % + 0.25 % per lap left → light stays on.</li>
+<li><b>Charge guard:</b> projected finish under 2.8 % → price drops, more lifts.</li>
+<li><b>Block rules</b> (Models 3, 4): min block and gap 6 rows, max 12 a lap.</li>
+<li><b>Late-driver margin</b> (Models 2, 4): shield checks earlier for a slow driver.</li>
+</ul>
+</section>
+<section><h2>Human driver (our simulated driver, NOT official)</h2>
+<ul>
+<li>Reaction 0.3–0.6 s, misses 1–7 % of cues, from published reaction-time studies.</li>
+<li>Typical driver, public stints: M1 54.22 → <b>M2 73.66</b>, M4 72.83. Networks: 51.46 / 73.43 / 63.87 / 72.70.</li>
+<li>Point: <b>a followable cue costs ~1.4–1.6 official points and wins far more with a real human.</b></li>
+</ul>
+</section>
+<section><h2>Demo (3D page)</h2>
+<ol>
+<li>Pick <b>ds5</b>, Ghost = <b>Never cue (baseline)</b>, Play.</li>
+<li>Never cue hits the <b>392 V cutoff on lap 21</b>; ours finishes.</li>
+<li>Press <b>C</b> for the driver's view. Show the <b>ESP32 wheel</b> live.</li>
+<li>Backup: local copy (<code>python -m http.server</code> in web/) or the mp4.</li>
+</ol>
+</section>
+<section><h2>Say before they ask (honest limits)</h2>
+<ul>
+<li>76.97 is in-sample (network saw public rows). Held-out gain is small.</li>
+<li>test.py is a simplified car; no real driver has used it yet.</li>
+<li>Models 3 and 4 take up to ~155 ms on one step at a lap start (mean &lt; 0.25 ms; submission peak 4 ms).</li>
+<li>With a late simulated driver, every model still fails the voltage gate on a few hard generated stints.</li>
+<li>Models 3 and 4 still go over the chatter budget on ds1 and ds5.</li>
+</ul>
+</section>
+<section><h2>Quick answers</h2>
+<ul>
+<li><b>Why submit Model 1 if a human can't follow it?</b> The scorer assumes a perfect driver; Models 2 to 4 are for the real car.</li>
+<li><b>Overfit to 5 stints?</b> We chose changes on hundreds of generated stints, not the public five.</li>
+<li><b>Why is ds3 below never cue?</b> It looks like a low-charge stint for 7 laps; the same choice wins on ds1 and ds5.</li>
+<li><b>Is the 3D demo real?</b> Every position and number comes from the judges' own simulate_trace.</li>
+<li><b>AI tools?</b> Yes, allowed by the rules: Claude Code wrote much of the code. We set direction, chose approaches, checked scores, built the wheel.</li>
+<li><b>Theme (Afterlife)?</b> Coasting spends momentum the car already has; protecting the pack keeps it alive for later; past laps' data tunes the next.</li>
+</ul>
+</section>
+<section><h2>Close (impact, 20 s)</h2>
+<ul>
+<li>Next: test with a real driver, haptic pedal that pushes back at the lift point, fall back to Model 1 while the driver keeps up.</li>
+<li>Works for any EV endurance stint where energy runs out before the race does.</li>
+</ul>
+</section>
+</main>
+<script>
+const TOTAL = 5 * 60 * 1000;
+let left = TOTAL, running = false, endAt = 0, lock = null;
+const clock = document.getElementById('clock'), fill = document.getElementById('fill'), go = document.getElementById('go');
+function fmt(ms) {
+  const over = ms < 0, s = Math.ceil(Math.abs(ms) / 1000);
+  return (over ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function draw() {
+  const ms = running ? endAt - Date.now() : left;
+  clock.textContent = fmt(ms);
+  clock.className = ms < 0 ? 'over' : ms <= 30000 ? 'last' : ms <= 60000 ? 'warn' : '';
+  fill.style.width = Math.max(0, ms / TOTAL * 100) + '%';
+  fill.style.background = ms < 0 ? '#ff5d6c' : ms <= 30000 ? '#ff8a5b' : ms <= 60000 ? '#ffc857' : '';
+}
+async function wake(on) {
+  try {
+    if (on && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen');
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+}
+go.onclick = () => {
+  if (running) { left = endAt - Date.now(); running = false; go.textContent = 'Resume'; wake(false); }
+  else { endAt = Date.now() + left; running = true; go.textContent = 'Pause'; wake(true); }
+  draw();
+};
+document.getElementById('reset').onclick = () => { running = false; left = TOTAL; go.textContent = 'Start'; wake(false); draw(); };
+document.addEventListener('visibilitychange', () => { if (running && document.visibilityState === 'visible') wake(true); });
+setInterval(draw, 250); draw();
+</script>
+</body></html>
