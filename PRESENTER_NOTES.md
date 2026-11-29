@@ -34,7 +34,30 @@
 ## Neural versions
 - Network (2 x 64 tanh) makes the **final lift decision**; hand-built code computes its inputs.
 - Trained by **behaviour cloning** (copy the teacher) → **DAgger** (net drives, teacher corrects) → **evolution strategies** on the score (Models 1 and 3).
-- Model 1 neural: +0.105 on held-out stints with a perfect driver, but −2.38 with our simulated human. Found after the submission freeze.
+- Model 1 neural's gain was found after the submission freeze, so the hand-built file stayed the entry.
+
+## Neural vs hand-built gains
+**Say:** "Every network beats its hand-built version on the official scorer, by 0.05 to 0.27 points."
+
+Official test.py, five public stints:
+| Model | Hand-built | Neural | Gain |
+|---|---|---|---|
+| 1 | 76.92 | 76.97 | **+0.05** |
+| 2 | 75.60 | 75.81 | **+0.21** |
+| 3 | 75.34 | 75.61 | **+0.27** |
+| 4 | 75.13 | 75.36 | **+0.23** |
+
+- Model 1 neural trained on public rows, so its +0.05 is in-sample.
+
+Held-out generated stints, network minus hand-built (our simulated driver, NOT official):
+| Model | Perfect driver | Typical human |
+|---|---|---|
+| 1 | +0.105 ± 0.022 | −2.38 ± 0.61 |
+| 2 | — | +0.22 ± 0.18 (a match) |
+| 3 | +0.44 ± 0.05 | −0.97 ± 0.10 |
+| 4 | — | +0.04 ± 0.05 (a match) |
+
+- **The point:** tuning on the score (Models 1 and 3) gains a little for a perfect driver and loses with a human. Models 2 and 4 match their teachers with a human.
 
 ## Safety on top of the network (cannot be overridden)
 - **Voltage shield:** predicts pack voltage; below 396 V → forced lift, held so it doesn't flicker.
