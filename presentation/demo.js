@@ -95,7 +95,7 @@ window.Demo = (() => {
   }
   function load() {
     if (loadState !== 'idle') return; loadState = 'loading'; $('v3dLoading').textContent = 'Loading 3D view…';
-    import(new URL('view3d.js?v=9cars2', document.baseURI).href).then(() => { loadState = 'ready'; renderRes(); })
+    import(new URL('view3d.js?v=nn1', document.baseURI).href).then(() => { loadState = 'ready'; renderRes(); })
       .catch(err => { loadState = 'failed'; console.error(err); $('v3dLoading').style.display = 'flex';
         $('v3dLoading').textContent = '3D view failed to load (' + err.message + '). Serve the web folder with python -m http.server.'; });
   }
