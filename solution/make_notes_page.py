@@ -147,3 +147,26 @@ setInterval(draw, 250); draw();
 """
 (ROOT / "web" / "notes.html").write_text(page, encoding="utf-8", newline="\r\n")
 print("wrote web/notes.html", len(page), "chars")
+
+# Artifact variant: no html/head/body wrapper, safe-area insets, dark-only look declared.
+art = page
+art = art.replace('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
+                  '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
+                  '<meta name="claude:viewport-fit-sides" content="cover">\n')
+art = art.replace("</style></head><body>", "</style>")
+art = art.replace("</body></html>", "")
+art = art.replace("--acc:#7cc4ff; }}".replace("}}", "}"), "--acc:#7cc4ff; color-scheme:dark; }")
+art = art.replace("header { position:sticky; top:0;", "header { position:sticky; top:env(safe-area-inset-top, 0px);")
+art = art.replace("padding:10px 16px; flex-wrap:wrap; }",
+                  "padding-block:10px; padding-left:max(16px, env(safe-area-inset-left, 0px)); "
+                  "padding-right:max(16px, env(safe-area-inset-right, 0px)); flex-wrap:wrap; }\n"
+                  "body::before { content:\"\"; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:#0b0d10; }")
+art = art.replace("main { max-width:900px; margin:0 auto; padding:12px 14px 60px; }",
+                  "main { max-width:900px; margin:0 auto; padding-block:12px 60px; "
+                  "padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }\n"
+                  "section { min-width:0; overflow-x:auto; }")
+for must in ("claude:viewport-fit-sides", "color-scheme:dark", "safe-area-inset-top, 0px);", "body::before", "max(16px"):
+    assert must in art, must
+assert "<html" not in art and "<body" not in art
+(ROOT / "solution" / "notes_artifact.html").write_text(art, encoding="utf-8", newline="\r\n")
+print("wrote solution/notes_artifact.html", len(art), "chars")
