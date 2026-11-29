@@ -1,0 +1,56 @@
+bus_current_a     n 6  max |real total - fast total| 0.004  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.54 PASS                                     soc   23.62 minV  427.3 | fast  73.539 PASS       soc 23.62288951642465 minV 427.32197967828404
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.67 PASS                                     soc   22.62 minV  424.0 | fast  66.671 PASS       soc 22.6233975270506 minV 424.03251046230037
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.54 PASS                                     soc   25.62 minV  437.1 | fast  74.536 PASS       soc 25.62497609869358 minV 437.1270594198669
+dc_power_kw       n 6  max |real total - fast total| 0.003  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.48 PASS                                     soc   23.71 minV  427.4 | fast  73.480 PASS       soc 23.714398816467053 minV 427.41880701215166
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.74 PASS                                     soc   22.84 minV  424.3 | fast  66.737 PASS       soc 22.83886881383586 minV 424.2615382897061
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.55 PASS                                     soc   25.60 minV  437.1 | fast  74.552 PASS       soc 25.59667922606276 minV 437.0979216594096
+cum_energy_kwh    n 6  max |real total - fast total| 53.000  gate disagreements 3
+     450200 endgame   never real   0.00 Voltage < 392.0V cutoff (368.2V)         soc    2.50 minV  368.2 | fast  53.000 PASS       soc nan minV 539.3675075313535
+     450200 endgame   ours  real  72.78 PASS                                     soc   26.60 minV  430.4 | fast  52.507 PASS       soc nan minV 539.5251862045719
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (1.85%); Voltage < 39 soc    1.85 minV  345.6 | fast  53.000 PASS       soc nan minV 530.6028537694068
+     450201 endgame   ours  real  65.67 PASS                                     soc   24.89 minV  426.4 | fast  55.077 PASS       soc nan minV 530.6028537694068
+     450202 composite never real   0.00 Voltage < 392.0V cutoff (379.2V)         soc    3.29 minV  379.2 | fast  53.000 PASS       soc nan minV 519.4296872604664
+     450202 composite ours  real  74.16 PASS                                     soc   27.92 minV  439.5 | fast  54.874 PASS       soc nan minV 519.4296872604664
+throttle_pct      n 6  max |real total - fast total| 0.005  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.18 PASS                                     soc   23.31 minV  427.1 | fast  73.180 PASS       soc 23.314971075746755 minV 427.0597704929641
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.43 PASS                                     soc   22.45 minV  423.9 | fast  66.426 PASS       soc 22.450756502113336 minV 423.84897855436077
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.59 PASS                                     soc   24.83 minV  436.4 | fast  74.585 PASS       soc 24.831209219966595 minV 436.34629460559603
+brake_pct         n 6  max |real total - fast total| 0.004  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.52%); Voltage < 3 soc   -1.52 minV  319.6 | fast   0.000 soc,volt   soc -1.5200164899805202 minV 319.61994399411753
+     450200 endgame   ours  real  72.53 PASS                                     soc   22.63 minV  426.3 | fast  72.526 PASS       soc 22.62807052461409 minV 426.3445717635399
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-2.09%); Voltage < 3 soc   -2.09 minV  311.1 | fast   0.000 soc,volt   soc -2.0913290394597936 minV 311.1523233035248
+     450201 endgame   ours  real  65.77 PASS                                     soc   21.15 minV  422.5 | fast  65.768 PASS       soc 21.1509084942888 minV 422.49209882921355
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.37%); Voltage < 3 soc   -0.37 minV  330.2 | fast   0.000 soc,volt   soc -0.3663477840513849 minV 330.2173635504264
+     450202 composite ours  real  74.43 PASS                                     soc   24.99 minV  436.5 | fast  74.428 PASS       soc 24.994583924853004 minV 436.5095495113794
+g_lat             n 6  max |real total - fast total| 0.003  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.48 PASS                                     soc   23.71 minV  427.4 | fast  73.480 PASS       soc 23.714398816467053 minV 427.41880701215166
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.74 PASS                                     soc   22.84 minV  424.3 | fast  66.737 PASS       soc 22.83886881383586 minV 424.2615382897061
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.55 PASS                                     soc   25.60 minV  437.1 | fast  74.552 PASS       soc 25.59667922606276 minV 437.0979216594096
+g_long            n 6  max |real total - fast total| 0.003  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.48 PASS                                     soc   23.71 minV  427.4 | fast  73.480 PASS       soc 23.714398816467053 minV 427.41880701215166
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.74 PASS                                     soc   22.84 minV  424.3 | fast  66.737 PASS       soc 22.83886881383586 minV 424.2615382897061
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.55 PASS                                     soc   25.60 minV  437.1 | fast  74.552 PASS       soc 25.59667922606276 minV 437.0979216594096
+total_distance_m  n 6  max |real total - fast total| 0.003  gate disagreements 0
+     450200 endgame   never real   0.00 SoC < 2.0% reserve (-1.42%); Voltage < 3 soc   -1.42 minV  321.0 | fast   0.000 soc,volt   soc -1.4164490706947532 minV 320.9742144010662
+     450200 endgame   ours  real  73.54 PASS                                     soc   23.61 minV  427.3 | fast  73.542 PASS       soc 23.61145102158973 minV 427.31477346402517
+     450201 endgame   never real   0.00 SoC < 2.0% reserve (-1.90%); Voltage < 3 soc   -1.90 minV  311.1 | fast   0.000 soc,volt   soc -1.9021019456598935 minV 311.1523233035248
+     450201 endgame   ours  real  66.73 PASS                                     soc   22.85 minV  424.3 | fast  66.731 PASS       soc 22.853636566630485 minV 424.27723369523824
+     450202 composite never real   0.00 SoC < 2.0% reserve (-0.26%); Voltage < 3 soc   -0.26 minV  331.6 | fast   0.000 soc,volt   soc -0.2569518887083291 minV 331.5703803647314
+     450202 composite ours  real  74.55 PASS                                     soc   25.53 minV  437.0 | fast  74.553 PASS       soc 25.526554008082712 minV 437.0256253087295

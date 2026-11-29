@@ -1,0 +1,19 @@
+ds1 on  sum: lin(kpred) -1.667 lin(ktrue) -1.090 exact(kpred) +0.111 exact(ktrue) +1.066 truth +1.166
+ds1 off sum: lin(kpred) +61.461 lin(ktrue) +58.742 exact(kpred) +71.069 exact(ktrue) +68.305 truth +67.837
+   v/ref 0.00-0.75 n    17 lin 0.0080 exact 0.0043 exact(kt) 0.0173 truth 0.0166
+   v/ref 0.75-0.90 n  3460 lin 0.0132 exact 0.0156 exact(kt) 0.0151 truth 0.0150
+   v/ref 0.90-0.97 n  2434 lin 0.0076 exact 0.0083 exact(kt) 0.0081 truth 0.0081
+   v/ref 0.97-1.00 n   737 lin 0.0029 exact 0.0029 exact(kt) 0.0029 truth 0.0029
+   v/ref 1.00-1.05 n  1334 lin -0.0004 exact -0.0004 exact(kt) -0.0004 truth -0.0004
+   v/ref 1.05-1.10 n   464 lin -0.0055 exact -0.0051 exact(kt) -0.0050 truth -0.0050
+   v/ref 1.10-9.00 n   329 lin -0.0108 exact -0.0075 exact(kt) -0.0074 truth -0.0072
+   k error (pred - true): median 2.9, mean 7.2, |e|>3: 0.52, pred>true+3 0.49 pred<true-3 0.03
+ds5 on  sum: lin(kpred) -0.572 lin(ktrue) -0.224 exact(kpred) +1.348 exact(ktrue) +1.876 truth +1.956
+ds5 off sum: lin(kpred) +51.925 lin(ktrue) +49.791 exact(kpred) +60.228 exact(ktrue) +58.026 truth +57.534
+   v/ref 0.75-0.90 n  3006 lin 0.0143 exact 0.0169 exact(kt) 0.0164 truth 0.0163
+   v/ref 0.90-0.97 n  1722 lin 0.0075 exact 0.0082 exact(kt) 0.0080 truth 0.0080
+   v/ref 0.97-1.00 n   694 lin 0.0030 exact 0.0030 exact(kt) 0.0030 truth 0.0030
+   v/ref 1.00-1.05 n  1295 lin -0.0005 exact -0.0004 exact(kt) -0.0004 truth -0.0005
+   v/ref 1.05-1.10 n   450 lin -0.0054 exact -0.0050 exact(kt) -0.0049 truth -0.0049
+   v/ref 1.10-9.00 n   340 lin -0.0106 exact -0.0075 exact(kt) -0.0074 truth -0.0072
+   k error (pred - true): median 4.3, mean 8.4, |e|>3: 0.60, pred>true+3 0.57 pred<true-3 0.03

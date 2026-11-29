@@ -1,0 +1,15 @@
+std      base       n  200 mean 73.647 | fails 0 | min final SoC 17.63 | min V 400.4 | p1 V 401.4
+std      x1_p22     n  200 mean 73.688 | fails 0 | min final SoC 17.18 | min V 399.4 | p1 V 401.3
+std      xr_p22     n  200 mean 73.685 | fails 0 | min final SoC 18.43 | min V 399.4 | p1 V 401.4
+   x1_p22 - base [std]: +0.040 +- 0.015
+   xr_p22 - base [std]: +0.038 +- 0.012
+extreme  base       n  120 mean 71.199 | fails 0 | min final SoC 13.62 | min V 399.4 | p1 V 399.9
+extreme  x1_p22     n  120 mean 71.283 | fails 0 | min final SoC 13.69 | min V 399.4 | p1 V 399.8
+extreme  xr_p22     n  120 mean 71.231 | fails 0 | min final SoC 13.68 | min V 399.4 | p1 V 400.1
+   x1_p22 - base [extreme]: +0.083 +- 0.022
+   xr_p22 - base [extreme]: +0.032 +- 0.019
+noise    base       n  120 mean 73.824 | fails 0 | min final SoC 18.24 | min V 399.4 | p1 V 401.2
+noise    x1_p22     n  120 mean 73.871 | fails 0 | min final SoC 17.86 | min V 399.4 | p1 V 401.2
+noise    xr_p22     n  120 mean 73.870 | fails 0 | min final SoC 18.74 | min V 399.5 | p1 V 401.0
+   x1_p22 - base [noise]: +0.047 +- 0.017
+   xr_p22 - base [noise]: +0.046 +- 0.014

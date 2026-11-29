@@ -1,0 +1,19 @@
+public ds1_unmanaged      base 73.65 row0 73.65 (events 1645 -> 1647, f1 3.648 -> 3.651)
+public ds2_lift_coast     base 80.43 row0 80.43 (events 0 -> 0, f1 2.435 -> 2.435)
+public ds3_hard_push      base 75.49 row0 75.49 (events 1756 -> 1758, f1 5.490 -> 5.491)
+public ds4_noisy_ir       base 80.38 row0 80.38 (events 0 -> 0, f1 2.377 -> 2.377)
+public ds5_time_optimal   base 74.39 row0 74.40 (events 2179 -> 2203, f1 4.392 -> 4.397)
+public weighted: base 76.901 row0 76.902
+normal gen n 96 (seeds 321000-321095): mean base 73.774 row0 73.780, diff +0.0063 paired SE 0.0041, gate fails 0 -> 0, lowest V 400.3 -> 400.3, lowest SoC 17.72 -> 17.74
+offset 320100 V2: base 29.22 row0 64.25 (REAL row0 64.25 PASS {'pace_45': 35.71, 'energy_25': 25.0, 'ergonomics_15': 3.54, 'auto_subtotal_85': 64.25}) | minV 398.7 -> 400.2, soc 24.75 -> 27.16
+offset 320100 V3: base 59.07 row0 72.89 (REAL row0 72.89 PASS {'pace_45': 44.6, 'energy_25': 25.0, 'ergonomics_15': 3.29, 'auto_subtotal_85': 72.89}) | minV 397.2 -> 439.8, soc 24.40 -> 41.01
+offset 320101 V2: base 31.48 row0 67.84 (REAL row0 67.84 PASS {'pace_45': 39.23, 'energy_25': 25.0, 'ergonomics_15': 3.61, 'auto_subtotal_85': 67.84}) | minV 398.9 -> 400.0, soc 24.76 -> 28.47
+offset 320101 V3: base 60.67 row0 73.03 (REAL row0 73.03 PASS {'pace_45': 44.5, 'energy_25': 25.0, 'ergonomics_15': 3.53, 'auto_subtotal_85': 73.03}) | minV 398.2 -> 438.4, soc 24.62 -> 40.89
+offset 320102 V2: base 38.92 row0 38.92 (REAL row0 38.92 PASS {'pace_45': 9.57, 'energy_25': 25.0, 'ergonomics_15': 4.36, 'auto_subtotal_85': 38.92}) | minV 399.5 -> 399.5, soc 29.08 -> 29.08
+offset 320102 V3: base 59.37 row0 59.37 (REAL row0 59.37 PASS {'pace_45': 30.53, 'energy_25': 25.0, 'ergonomics_15': 3.84, 'auto_subtotal_85': 59.37}) | minV 400.1 -> 400.1, soc 28.95 -> 28.95
+offset 320103 V2: base 36.96 row0 63.58 (REAL row0 63.58 PASS {'pace_45': 33.77, 'energy_25': 25.0, 'ergonomics_15': 4.81, 'auto_subtotal_85': 63.58}) | minV 398.1 -> 400.2, soc 25.11 -> 30.10
+offset 320103 V3: base 65.36 row0 74.92 (REAL row0 74.92 PASS {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 4.92, 'auto_subtotal_85': 74.92}) | minV 399.4 -> 423.9, soc 25.52 -> 43.42
+offset 320104 V2: base 45.55 row0 45.55 (REAL row0 45.55 PASS {'pace_45': 15.65, 'energy_25': 25.0, 'ergonomics_15': 4.89, 'auto_subtotal_85': 45.55}) | minV 397.9 -> 397.9, soc 26.01 -> 26.01
+offset 320104 V3: base 65.13 row0 65.13 (REAL row0 65.13 PASS {'pace_45': 35.51, 'energy_25': 25.0, 'ergonomics_15': 4.62, 'auto_subtotal_85': 65.13}) | minV 399.6 -> 399.6, soc 26.88 -> 26.88
+offset 320105 V2: base 70.48 row0 70.48 (REAL row0 70.48 PASS {'pace_45': 44.67, 'energy_25': 20.56, 'ergonomics_15': 5.25, 'auto_subtotal_85': 70.48}) | minV 400.3 -> 400.3, soc 28.83 -> 28.83
+offset 320105 V3: base 68.56 row0 68.56 (REAL row0 68.56 PASS {'pace_45': 38.26, 'energy_25': 25.0, 'ergonomics_15': 5.29, 'auto_subtotal_85': 68.56}) | minV 398.5 -> 398.5, soc 25.90 -> 25.90

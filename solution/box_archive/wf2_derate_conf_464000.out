@@ -1,0 +1,12 @@
+stints 500, row-mode (first variant) 446
+base       ALL 73.324 (pace 44.01 en 24.44 f1 4.03 ch 0.84 dt 3.37) | fails 0 minV 399.4 minSoC 16.37 derate/stint 32 | endgame 72.699 composite 73.949
+c_h3       ALL 73.330 (pace 44.02 en 24.43 f1 4.03 ch 0.84 dt 3.35) | fails 0 minV 399.4 minSoC 16.37 derate/stint 33 | endgame 72.708 composite 73.953
+c_obs      ALL 73.328 (pace 44.01 en 24.44 f1 4.03 ch 0.84 dt 3.37) | fails 0 minV 399.4 minSoC 16.37 derate/stint 32 | endgame 72.705 composite 73.950
+c_h3       - base [all       n  500]: +0.006 +- 0.005 | 93 differ, worst -0.68 best +0.68 | dminV mean -0.04 worst -2.2 | dSoC mean -0.07 worst -2.34 | dderate +0
+c_h3       - base [row       n  446]: +0.007 +- 0.006 | 93 differ, worst -0.68 best +0.68 | dminV mean -0.05 worst -2.2 | dSoC mean -0.08 worst -2.34 | dderate +1
+c_h3       - base [endgame   n  250]: +0.008 +- 0.009 | 89 differ, worst -0.68 best +0.68 | dminV mean -0.07 worst -2.2 | dSoC mean -0.14 worst -2.34 | dderate +1
+c_h3       - base [composite n  250]: +0.004 +- 0.003 | 4 differ, worst -0.02 best +0.57 | dminV mean -0.01 worst -1.6 | dSoC mean -0.01 worst -1.56 | dderate +0
+c_obs      - base [all       n  500]: +0.003 +- 0.004 | 48 differ, worst -0.71 best +1.04 | dminV mean -0.00 worst -2.1 | dSoC mean -0.03 worst -2.04 | dderate +0
+c_obs      - base [row       n  446]: +0.004 +- 0.005 | 48 differ, worst -0.71 best +1.04 | dminV mean -0.00 worst -2.1 | dSoC mean -0.04 worst -2.04 | dderate +0
+c_obs      - base [endgame   n  250]: +0.005 +- 0.008 | 46 differ, worst -0.71 best +1.04 | dminV mean -0.00 worst -2.1 | dSoC mean -0.06 worst -2.04 | dderate +0
+c_obs      - base [composite n  250]: +0.002 +- 0.002 | 2 differ, worst -0.01 best +0.38 | dminV mean -0.00 worst -0.3 | dSoC mean -0.00 worst -0.78 | dderate +0

@@ -1,0 +1,5 @@
+mode clean stints 65 (pub True) seeds 315000..315059
+  crashes orig 0 var 0
+  among both-ok stints (65): differing cue rows 0, mean score diff +0.0000
+  orig: gate fails 0, lowest minV 399.7, lowest final SoC 19.33 (over its non-crashing stints)
+  var: gate fails 0, lowest minV 399.7, lowest final SoC 19.33 (over its non-crashing stints)

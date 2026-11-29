@@ -1,0 +1,101 @@
+diff --git a/README.md b/README.md
+index 70afd18..aa9adbd 100644
+--- a/README.md
++++ b/README.md
+@@ -20,6 +20,19 @@ Add one entry to `cars.json`, then re-run `build_race.py`:
+ - The last car in the list is the default ESP32 source. You can change it in the page dropdown.
+ - Paths can be absolute or relative to this folder.
+ 
++## The ML car (`strategies/ml_lift_coast.py`)
++The third car in `cars.json` is the team's submission, byte for byte (`solution/team_submission.py`, md5 `8f2f99a65d5b2b0f4af1375e23caea8c`). It is the active car and the ESP32 source by default. Points on the five public stints, same as `test.py` prints: ds1 73.65, ds2 80.44, ds3 75.49, ds4 80.43, ds5 74.40 (weighted 76.92 of 85). The no-cue baseline fails the gates on ds1 and ds5.
++
++To update it, copy the new submission over that file and re-run `build_race.py`.
++
++### Lamp filter (`"hmi": "filtered"`)
++This strategy is tuned for the scorer: in low-charge stints it switches its cue row by row, and it keeps the cue on while the driver is already braking. With the page's plain rule (cue, no brake, radius ≥ 40 m) its lamp would come on 467 to 689 times per stint on ds1, ds3 and ds5, mostly for under 0.3 s. A car marked `"hmi": "filtered"` gets its lamp from `hmi_filter.py` instead, computed row by row during the build:
++- Dark on the same frame the brake is touched or the radius drops under 40 m (unchanged).
++- Lights only on a real instruction (`cue_reason` lift / row / derate / limp), not on "hold" frames, and not within 0.5 s of the last flash, mid-braking, or just before a tight corner or braking zone.
++- Stays lit through gaps in the cue of up to 0.4 s.
++
++Result: 163 to 308 flashes per stint on those three stints, 31 to 46 of them under 0.3 s, none while braking or in a tight corner. The HUD chip, wheel LEDs, coast strip on the road, **Next lift** and the ESP32 line all use this lamp. The simulated car still follows the raw cue, so every number and the points are unchanged. The filter only looks at past rows and the track map, so it could run live on the laptop feeding the ESP32. Cars without the key keep the plain rule.
++
+ ## 3D view
+ - **What's on screen:** the judges' `track.csv` layout and elevation, dressed in FS style: blue cones left, yellow right, kerbs, start gantry, grandstands. Braking zones are painted red. The **active car's lift & coast zones for the current lap** glow blue on the road.
+ - **Cars:** the **active car** (solid EV1) and the **ghost** (semi-transparent EV1) come from the Active/Ghost pickers. By default the ghost is the first car in `cars.json` and the active car is the last, so when you append the RL car it automatically becomes the active car racing the baseline ghost.
+@@ -39,6 +52,7 @@ Add one entry to `cars.json`, then re-run `build_race.py`:
+ Flash `esp32_hid_kit/esp32_hid_kit.ino` (hackathon kit: blue LED on GPIO4, warning LED on GPIO5, buzzer on GPIO6, onboard RGB). `esp32_hid/` is the LED-strip version. On the page, click **Connect ESP32** and pick the port. Web Serial needs Chrome or Edge and a localhost page, so use the http.server command above.
+ Protocol, 10 Hz: `S<cue>,<warn>,<budget_x10>`.
+ - The cue is cleared on any brake pressure or a corner tighter than 40 m.
++- For a car marked `"hmi": "filtered"` the cue sent is the filtered lamp (see **Lamp filter** above).
+ - The no-cue car never lifts, so its source shows **the recorded driver's own lifts** (off throttle and off brake) and is labelled that way.
+ 
+ ## What's real vs. presentation
+diff --git a/build_race.py b/build_race.py
+index 9d26e5d..3b37e61 100644
+--- a/build_race.py
++++ b/build_race.py
+@@ -10,6 +10,8 @@ Adds cars from cars.json. Output: web/race_data.js (open web/index.html).
+ import argparse, importlib.util, json, math, os, sys, time, warnings
+ warnings.filterwarnings("ignore")
+ HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++from hmi_filter import LampFilter
+ 
+ ap = argparse.ArgumentParser()
+ ap.add_argument("--harness", required=True, help="folder containing test.py")
+@@ -88,7 +90,17 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
+     orig = None
+     for car in cars:
+         t0 = time.time()
+-        tr, st = T.simulate_trace(df, track, fresh_step(car), ir_scale=ir)
++        step_fn = fresh_step(car)
++        lamp = None
++        if car.get("hmi") == "filtered":
++            # driver lamp from hmi_filter.py, computed row by row beside step() (see that file for the rules)
++            lamp, filt, inner = [], LampFilter(track.corner_radius_m.values), step_fn
++
++            def step_fn(tel, trk, inner=inner, filt=filt, lamp=lamp):
++                o = inner(tel, trk) or {}
++                lamp.append(filt.update(tel, trk, o))
++                return o
++        tr, st = T.simulate_trace(df, track, step_fn, ir_scale=ir)
+         tm = tr.time_s.values; soc = tr.soc_pct.values; vt = tr.bus_voltage_v.values; pw = tr.dc_power_kw.values
+         # first hard-gate breach -> a real BMS would cut power here (the harness itself keeps going and scores 0)
+         dnf = None; reason = None
+@@ -103,6 +115,7 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
+         pts = official_points(base, summ, dnf is None, int(st.get("chatter_events", 0)), float(st.get("spatial_f1", 0)))
+         sc["cars"].append({
+             "id": car["id"],
++            **({"lamp": lamp} if lamp is not None and len(lamp) == n else {}),
+             "t": [round(float(v), 2) for v in tm],
+             "soc": [round(float(v), 2) for v in soc],
+             "v": [round(float(v), 1) for v in vt],
+diff --git a/cars.json b/cars.json
+index fa0b904..dc56cc4 100644
+--- a/cars.json
++++ b/cars.json
+@@ -1,7 +1,8 @@
+ {
+-  "_help": "Each car = one strategy file exposing step(telemetry, track). strategy:null = never lifts (official baseline). The FIRST car is the 3D ghost (baseline); the LAST car is the solid active car and the default ESP32 source. To add the RL car, append it at the end and re-run build_race.py.",
++  "_help": "Each car = one strategy file exposing step(telemetry, track). strategy:null = never lifts (official baseline). The FIRST car is the 3D ghost (baseline); the LAST car is the solid active car and the default ESP32 source. To add the RL car, append it at the end and re-run build_race.py. Optional \"hmi\": \"filtered\" = the lamp, wheel LEDs and ESP32 cue for that car come from hmi_filter.py instead of the plain rule.",
+   "cars": [
+     {"id": "nocue", "name": "Baseline (no cues)", "strategy": null, "color": "#ff6b5a"},
+-    {"id": "rule", "name": "Rule-based (stand-in)", "strategy": "strategies/rule_based.py", "color": "#3dd9ff"}
++    {"id": "rule", "name": "Rule-based (stand-in)", "strategy": "strategies/rule_based.py", "color": "#3dd9ff"},
++    {"id": "ml", "name": "ML lift & coast", "strategy": "strategies/ml_lift_coast.py", "color": "#8be36b", "hmi": "filtered"}
+   ]
+ }
+diff --git a/web/index.html b/web/index.html
+index 9a0ad03..4389b1c 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -158,7 +158,8 @@ function prepCar(sc, c) {
+   let vf = c.v[0], w = 0, hold = 0; const soc0 = c.soc[0];
+   for (let i = 0; i < n; i++) {
+     const raw = isNull ? sc.driverLift[i] : c.cue[i];
+-    hmiCue[i] = raw && sc.brake[i] === 0 && sc.radius[i] >= 40 ? 1 : 0;
++    // c.lamp: precomputed by hmi_filter.py for cars marked "hmi":"filtered" in cars.json; otherwise the plain rule
++    hmiCue[i] = c.lamp ? c.lamp[i] : (raw && sc.brake[i] === 0 && sc.radius[i] >= 40 ? 1 : 0);
+     vf += 0.15 * (c.v[i] - vf);
+     const rate = (soc0 - c.soc[i]) / (i + 1), proj = c.soc[i] - rate * (n - 1 - i);
+     budget[i] = proj - R.gates.soc;

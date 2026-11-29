@@ -1,0 +1,17 @@
+base       mean 73.955 | fails 0 | minV 398.5 minSoC 15.41 | dt>3 650 | mean dt 3.25 | row stints 1187
+cand       mean 73.999 | fails 0 | minV 398.5 minSoC 15.41 | dt>3 624 | mean dt 3.22 | row stints 1187
+m2_p20     mean 73.950 | fails 0 | minV 398.5 minSoC 15.37 | dt>3 679 | mean dt 3.31 | row stints 1187
+m2_p24     mean 74.006 | fails 0 | minV 398.5 minSoC 15.41 | dt>3 590 | mean dt 3.16 | row stints 1187
+m2_p25     mean 73.993 | fails 0 | minV 398.7 minSoC 15.41 | dt>3 574 | mean dt 3.14 | row stints 1187
+cand       - base [ALL   n 1500]: +0.0437 +- 0.0046  (1307 differ, worst -1.04 best +1.14) | dminV mean +0.014 worst -2.10
+cand       - base [row   n 1187]: +0.0538 +- 0.0057  (1186 differ, worst -1.04 best +1.14) | dminV mean +0.013 worst -2.10
+cand       - base [pulse n  313]: +0.0055 +- 0.0022  (121 differ, worst -0.33 best +0.34) | dminV mean +0.019 worst -0.20
+m2_p20     - base [ALL   n 1500]: -0.0051 +- 0.0063  (1337 differ, worst -1.59 best +1.27) | dminV mean +0.156 worst -3.59
+m2_p20     - base [row   n 1187]: -0.0096 +- 0.0078  (1187 differ, worst -1.59 best +1.27) | dminV mean +0.192 worst -3.59
+m2_p20     - base [pulse n  313]: +0.0119 +- 0.0044  (150 differ, worst -0.35 best +1.00) | dminV mean +0.020 worst -0.48
+m2_p24     - base [ALL   n 1500]: +0.0511 +- 0.0058  (1209 differ, worst -1.31 best +1.36) | dminV mean -0.125 worst -2.47
+m2_p24     - base [row   n 1187]: +0.0638 +- 0.0073  (1186 differ, worst -1.31 best +1.36) | dminV mean -0.159 worst -2.47
+m2_p24     - base [pulse n  313]: +0.0031 +- 0.0016  (23 differ, worst -0.16 best +0.24) | dminV mean +0.005 worst -0.70
+m2_p25     - base [ALL   n 1500]: +0.0380 +- 0.0069  (1186 differ, worst -1.41 best +1.80) | dminV mean -0.204 worst -4.14
+m2_p25     - base [row   n 1187]: +0.0480 +- 0.0086  (1186 differ, worst -1.41 best +1.80) | dminV mean -0.258 worst -4.14
+m2_p25     - base [pulse n  313]: +0.0000 +- 0.0000  (0 differ, worst +0.00 best +0.00) | dminV mean +0.000 worst +0.00

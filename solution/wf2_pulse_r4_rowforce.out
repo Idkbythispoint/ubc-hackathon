@@ -1,0 +1,17 @@
+seeds 441000..441700, n 250
+== ALL: n 250
+  ship_rf      mean 74.771 | pace 44.804 en 24.718 chat 0.000 f1 5.249 | fails 0 | dt mean 2.949 max 6.84 n>3.0 65 | minV 401.1 minSoC 19.52 | ev mean 1782.91 max 2276 | row-used 250
+  kadmin_rf    mean 74.771 | pace 44.804 en 24.718 chat 0.000 f1 5.249 | fails 0 | dt mean 2.949 max 6.84 n>3.0 65 | minV 401.1 minSoC 19.52 | ev mean 1782.91 max 2276 | row-used 250
+  kadmin_rf    minus ship_rf: +0.0000 +- 0.0000 (paired SE, 0.0 SE), 0 differ, worst +0.00 best +0.00
+== row used (by variant 0): n 250
+  ship_rf      mean 74.771 | pace 44.804 en 24.718 chat 0.000 f1 5.249 | fails 0 | dt mean 2.949 max 6.84 n>3.0 65 | minV 401.1 minSoC 19.52 | ev mean 1782.91 max 2276 | row-used 250
+  kadmin_rf    mean 74.771 | pace 44.804 en 24.718 chat 0.000 f1 5.249 | fails 0 | dt mean 2.949 max 6.84 n>3.0 65 | minV 401.1 minSoC 19.52 | ev mean 1782.91 max 2276 | row-used 250
+  kadmin_rf    minus ship_rf: +0.0000 +- 0.0000 (paired SE, 0.0 SE), 0 differ, worst +0.00 best +0.00
+== base>27 (any mode): n 163
+  ship_rf      mean 75.454 | pace 44.969 en 25.000 chat 0.000 f1 5.484 | fails 0 | dt mean 2.893 max 3.22 n>3.0 28 | minV 432.6 minSoC 42.62 | ev mean 1699.76 max 1802 | row-used 163
+  kadmin_rf    mean 75.454 | pace 44.969 en 25.000 chat 0.000 f1 5.484 | fails 0 | dt mean 2.893 max 3.22 n>3.0 28 | minV 432.6 minSoC 42.62 | ev mean 1699.76 max 1802 | row-used 163
+  kadmin_rf    minus ship_rf: +0.0000 +- 0.0000 (paired SE, 0.0 SE), 0 differ, worst +0.00 best +0.00
+== base<23: n 51
+  ship_rf      mean 73.336 | pace 44.211 en 24.678 chat 0.000 f1 4.447 | fails 0 | dt mean 3.138 max 6.84 n>3.0 25 | minV 401.1 minSoC 19.52 | ev mean 1993.94 max 2276 | row-used 51
+  kadmin_rf    mean 73.336 | pace 44.211 en 24.678 chat 0.000 f1 4.447 | fails 0 | dt mean 3.138 max 6.84 n>3.0 25 | minV 401.1 minSoC 19.52 | ev mean 1993.94 max 2276 | row-used 51
+  kadmin_rf    minus ship_rf: +0.0000 +- 0.0000 (paired SE, 0.0 SE), 0 differ, worst +0.00 best +0.00

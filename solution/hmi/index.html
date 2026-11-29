@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift and coast - driver display</title>
+<style>
+  :root {
+    --bg: #0b0b0a; --panel: #151514; --line: #2a2a27; --ink: #f2f0ea; --dim: #8f8d85; --faint: #5d5b55;
+    --amber: #fab219; --amber-dim: #6e4f0c; --green: #35c27a; --red: #e5484d; --red-bg: #3a1215;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  body { display: grid; grid-template-rows: 5vh 1fr 7.5vh 15vh 6.5vh auto; gap: 1vh; padding: 1vh 1.2vw; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* top light bar: fills from the edges as a known lift point comes up, all bright on LIFT */
+  #leds { display: grid; grid-template-columns: repeat(18, 1fr); gap: 0.5vw; }
+  #leds i { border-radius: 0.6vh; background: #1d1d1b; }
+  #leds i.pre { background: var(--amber-dim); }
+  body.lift #leds i { background: var(--amber); box-shadow: 0 0 2.4vh rgba(250, 178, 25, .75); }
+
+  /* the one thing the driver reads */
+  #state { border-radius: 1.6vh; background: var(--panel); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; position: relative; border-left: 1.4vw solid var(--green); border-right: 1.4vw solid var(--green);
+    min-height: 0; }
+  #word { font-weight: 800; letter-spacing: .04em; line-height: .9; font-size: min(24vh, 17vw); color: #dfe9e2; }
+  #sub { margin-top: 1.6vh; font-size: min(3.6vh, 2.6vw); color: var(--dim); font-weight: 600; letter-spacing: .02em; min-height: 1.3em;
+    text-align: center; padding: 0 2vw; }
+  body.lift #state { background: var(--amber); border-color: #fff3cf; }
+  body.lift #word { color: #14110a; font-size: min(40vh, 27vw); letter-spacing: .02em; }
+  body.lift #sub { color: #3a2a05; }
+  body.idle #state { border-color: var(--line); }
+  body.idle #word { color: var(--faint); font-size: min(16vh, 11vw); }
+  body.save #state { border-color: var(--red); }
+  body.save #word { color: #ffb9bb; }
+
+  /* warnings: fixed slots, steady, never flashing */
+  #warn { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; }
+  .pill { border-radius: 1.2vh; border: .35vh solid transparent; display: flex; align-items: center; justify-content: center; gap: 1.2vw;
+    font-size: min(3.4vh, 2.3vw); font-weight: 700; letter-spacing: .03em; color: transparent; background: transparent; }
+  .pill b { font-weight: 800; }
+  .pill.on { border-color: var(--red); background: var(--red-bg); color: #ffc9cb; }
+  .pill.crit { border-color: var(--red); background: var(--red); color: #fff; }
+  .pill .mark { width: 2.6vh; height: 2.6vh; flex: none; }
+
+  #gauges { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr 1fr; gap: 1.2vw; min-height: 0; }
+  .g { background: var(--panel); border-radius: 1.2vh; padding: 1.1vh 1.2vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .g .lab { font-size: min(2vh, 1.4vw); color: var(--dim); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .g .val { font-size: min(6.6vh, 4.4vw); font-weight: 750; line-height: 1; white-space: nowrap; }
+  .g .val small { font-size: .45em; color: var(--dim); font-weight: 600; margin-left: .35em; }
+  .bar { height: 1.1vh; background: #24241f; border-radius: 1vh; position: relative; overflow: hidden; }
+  .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 1vh; width: 0; }
+  .bar > em { position: absolute; top: 0; bottom: 0; width: .25vw; background: var(--red); }
+  .g.low .val { color: #ffb9bb; } .g.low .bar > span { background: var(--red); }
+
+  /* lap map */
+  #strip { background: var(--panel); border-radius: 1.2vh; position: relative; overflow: hidden; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #car { position: absolute; top: 0; bottom: 0; width: .35vw; background: #fff; left: 0; box-shadow: 0 0 1vh #fff; }
+  #strip .tag { position: absolute; left: .8vw; top: .5vh; font-size: min(1.6vh, 1.1vw); color: var(--faint); letter-spacing: .04em; }
+
+  footer { display: grid; grid-template-columns: auto 1fr; gap: 1.5vw; align-items: center; font-size: min(1.75vh, 1.2vw); color: var(--dim); padding-bottom: .4vh; }
+  #ctl { display: flex; gap: .6vw; align-items: center; }
+  #ctl select, #ctl button { font: inherit; color: var(--ink); background: #1f1f1d; border: 1px solid var(--line); border-radius: .8vh; padding: .7vh .9vw; cursor: pointer; }
+  #ctl button:hover { background: #2a2a27; } #ctl button:focus-visible, #ctl select:focus-visible { outline: 2px solid var(--amber); }
+  #ctl button.primary { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 700; }
+  #eng { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #eng b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body class="idle">
+  <div id="leds" aria-hidden="true"></div>
+
+  <main id="state" role="status" aria-live="off">
+    <div id="word">READY</div>
+    <div id="sub">Pick a lap and press Start (Space)</div>
+  </main>
+
+  <section id="warn">
+    <div class="pill" id="w-soc"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z" fill="currentColor"/></svg><span>LOW CHARGE</span><b class="num" id="w-soc-v"></b></div>
+    <div class="pill" id="w-v"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z" fill="currentColor"/></svg><span id="w-v-t">VOLTAGE NEAR LIMIT</span><b class="num" id="w-v-v"></b></div>
+  </section>
+
+  <section id="gauges">
+    <div class="g" id="g-soc"><div class="lab">Battery charge</div><div class="val num"><span id="soc">--</span><small>% &nbsp;reserve 2 %</small></div>
+      <div class="bar"><span id="soc-bar"></span><em style="left:2%"></em></div></div>
+    <div class="g" id="g-v"><div class="lab">Lowest voltage, last 5 s</div><div class="val num"><span id="volt">--</span><small>V &nbsp;<span id="vmargin"></span></small></div>
+      <div class="bar"><span id="v-bar"></span></div></div>
+    <div class="g"><div class="lab">Lap</div><div class="val num"><span id="lap">--</span><small id="lapd"></small></div><div class="bar"><span id="lap-bar"></span></div></div>
+    <div class="g"><div class="lab">Speed</div><div class="val num"><span id="spd">--</span><small>km/h</small></div><div class="bar"><span id="spd-bar"></span></div></div>
+  </section>
+
+  <section id="strip"><canvas id="map"></canvas><div id="car"></div>
+    <div class="tag" title="grey: corner tighter than 40 m - red: braking zone - amber: where the lamp came on">LAP MAP</div></section>
+
+  <footer>
+    <div id="ctl">
+      <select id="file" aria-label="Lap to play"></select>
+      <button class="primary" id="start">Start</button>
+      <button id="stop">Stop</button>
+      <button id="test" title="Shows the LIFT state for a second and a half, with the tone">Lamp test</button>
+      <button id="snd">Sound on</button>
+      <button id="full">Full screen</button>
+    </div>
+    <div id="eng" class="num">waiting for the telemetry feed</div>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var body = document.body, leds = $("leds"), ledEls = [];
+  for (var k = 0; k < 18; k++) { var el = document.createElement("i"); leds.appendChild(el); ledEls.push(el); }
+  var REASON = { lift: "coast to the corner", row: "coast - saving charge", derate: "ease off - protect voltage", limp: "reserve only - coast", hold: "stay off the throttle" };
+  var meta = null, playing = false, marks = [], lastI = -1, got = 0, missed = 0, lagMax = 0, prevLamp = 0, sound = true, actx = null;
+
+  // ---- sound: one short tone when the lamp comes on (needs a click or key press first, browsers insist)
+  function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } } if (actx && actx.state === "suspended") actx.resume(); }
+  function beep() {
+    if (!sound || !actx) return;
+    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = "square"; o.frequency.value = 1320; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.18);
+  }
+
+  // ---- lap map
+  function drawMap() {
+    var c = $("map"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
+    var x = c.getContext("2d"), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
+    if (!meta) return;
+    var L = meta.track_len, px = function (m) { return m / L * W; };
+    x.fillStyle = "#34342f"; meta.tight.forEach(function (s) { x.fillRect(px(s[0]), H * 0.52, Math.max(1, px(s[1] + 1) - px(s[0])), H * 0.48); });
+    x.fillStyle = "#8f2c30"; meta.zones.forEach(function (s) { x.fillRect(px(s[0]), H * 0.86, Math.max(1, px(s[1] + 1) - px(s[0])), H * 0.14); });
+    marks.forEach(function (m) { x.fillStyle = m.old ? "#6e4f0c" : "#fab219"; x.fillRect(px(m.d) - dpr, H * 0.3, 3 * dpr, H * 0.7); });
+  }
+  window.addEventListener("resize", drawMap);
+
+  function setWord(cls, word, sub) {
+    if (body.className !== cls) body.className = cls;
+    if ($("word").textContent !== word) $("word").textContent = word;
+    if ($("sub").textContent !== sub) $("sub").textContent = sub;
+  }
+
+  function onFrame(f) {
+    got++; if (lastI >= 0 && f.i > lastI + 1) missed += f.i - lastI - 1; lastI = f.i;
+    var lag = Date.now() - f.ts; if (Math.abs(lag) < 5000) lagMax = Math.max(lagMax, lag);
+
+    // lamp
+    if (f.lamp) setWord("lift", "LIFT", REASON[f.reason] || "coast");
+    else if (f.cue && f.reason === "limp") setWord("save", "SAVE", f.block === "brake" ? "reserve only" : "reserve only - coast when the road opens");
+    else setWord("push", "PUSH", "");
+    if (f.lamp && !prevLamp) { beep(); marks.push({ d: f.dist, old: false }); drawMap(); }
+    prevLamp = f.lamp;
+    var pre = f.lamp ? 0 : [0, 3, 6, 8][f.ready || 0];
+    for (var k = 0; k < 18; k++) { var on = k < pre || k >= 18 - pre; if (ledEls[k].classList.contains("pre") !== on) ledEls[k].classList.toggle("pre", on); }
+
+    // warnings (state comes latched from the server; the screen only shows it)
+    $("w-soc").className = "pill" + (f.low_soc ? " on" : ""); $("w-soc-v").textContent = f.soc.toFixed(1) + " %";
+    $("w-v").className = "pill" + (f.v_level === 2 ? " crit" : f.v_level === 1 ? " on" : "");
+    $("w-v-t").textContent = f.v_level === 2 ? "VOLTAGE AT LIMIT" : "VOLTAGE NEAR LIMIT";
+    $("w-v-v").textContent = f.v_low == null ? "" : Math.round(f.v_low) + " V";
+
+    // gauges
+    $("soc").textContent = f.soc.toFixed(1); $("soc-bar").style.width = Math.max(0, Math.min(100, f.soc)) + "%";
+    $("g-soc").className = "g" + (f.low_soc ? " low" : "");
+    if (f.v_low != null) { $("volt").textContent = Math.round(f.v_low); $("vmargin").textContent = (f.v_margin >= 0 ? "+" : "") + Math.round(f.v_margin) + " V margin";
+      $("v-bar").style.width = Math.max(0, Math.min(100, f.v_margin / 120 * 100)) + "%"; }
+    $("g-v").className = "g" + (f.v_level ? " low" : "");
+    $("lap").textContent = f.lap; $("lapd").textContent = "of " + (meta ? meta.total_laps : 22) + "  ·  " + Math.round(f.dist) + " m";
+    var L = meta ? meta.track_len : 994; $("lap-bar").style.width = Math.min(100, f.dist / L * 100) + "%"; $("car").style.left = Math.min(100, f.dist / L * 100) + "%";
+    $("spd").textContent = Math.round(f.speed); $("spd-bar").style.width = Math.min(100, f.speed / 120 * 100) + "%";
+    if (f.dist < 30 && marks.length && marks[marks.length - 1].d > 200) { marks = marks.filter(function (m) { return !m.old; }).map(function (m) { return { d: m.d, old: true }; }); drawMap(); }
+
+    // engineer line: the raw strategy output next to what the lamp does with it
+    var why = f.lamp ? "ON" : f.cue ? (f.block === "brake" ? "off: brake pressed" : f.block === "corner" ? "off: radius under 40 m" : f.reason === "hold" ? "off: cue only held" : f.reason === "start" ? "off: start-up row" : "off: waiting") : "off";
+    $("eng").innerHTML = "frame <b>" + (f.i + 1) + "/" + f.n + "</b> · strategy cue <b>" + f.cue + (f.cue ? " (" + f.reason + ")" : "") + "</b> · brake <b>" + Math.round(f.brake) + " %</b> · radius <b>" + (f.radius > 999 ? "straight" : f.radius + " m") +
+      "</b> · lamp <b>" + why + "</b> · step <b>" + f.step_ms.toFixed(2) + " ms</b> · late <b>" + f.late_ms.toFixed(1) + "</b> (max " + f.late_max.toFixed(1) + ") ms · screen lag max <b>" + Math.round(lagMax) + " ms</b> · missed <b>" + missed + "</b>";
+  }
+
+  function reset() { marks = []; lastI = -1; got = 0; missed = 0; lagMax = 0; prevLamp = 0; drawMap(); }
+
+  var es = new EventSource("/events");
+  es.addEventListener("meta", function (e) { meta = JSON.parse(e.data); reset(); playing = true;
+    Array.prototype.forEach.call($("file").options, function (o) { if (o.textContent.replace(/^\d+\s+/, "") === meta.file) $("file").value = o.value; });
+    setWord("idle", "READY", meta.file + "  ·  " + meta.frames + " frames, " + meta.duration_s + " s"); });
+  es.addEventListener("frame", function (e) { onFrame(JSON.parse(e.data)); });
+  es.addEventListener("stopped", function () { playing = false; setWord("idle", "STOPPED", "Press Start (Space) to play again"); });
+  es.addEventListener("error", function (e) { if (e.data) setWord("idle", "ERROR", JSON.parse(e.data).message); });
+  es.addEventListener("done", function (e) {
+    var s = JSON.parse(e.data); playing = false;
+    setWord("idle", "DONE", s.frames_sent + " of " + s.frames + " frames on time (latest " + s.late_max_ms + " ms) · screen received " + got + ", missed " + missed +
+      " · lamp " + s.lamp_pulses + " times, " + s.lamp_while_brake_or_tight + " frames while braking or in a tight corner");
+    ledEls.forEach(function (el) { el.classList.remove("pre"); });
+    fetch("/api/ack?file=" + encodeURIComponent(s.file) + "&received=" + got + "&missed=" + missed + "&lag_max_ms=" + Math.round(lagMax)).catch(function () {});
+  });
+
+  // ---- controls
+  function loadFiles() { return fetch("/api/files").then(function (r) { return r.json(); }).then(function (j) {
+    var sel = $("file"); sel.innerHTML = ""; j.files.forEach(function (f, n) { var o = document.createElement("option"); o.value = f.id; o.textContent = (n + 1) + "  " + f.name; sel.appendChild(o); });
+    sel.value = j.selected; }); }
+  function start(id) { audio(); if (id != null) $("file").value = id; fetch("/api/start?id=" + $("file").value); }
+  function stop() { fetch("/api/stop"); }
+  $("start").onclick = function () { start(); }; $("stop").onclick = stop;
+  $("test").onclick = function () {            // pre-flight check: is the lamp visible, is the tone audible
+    audio(); if (playing) return;
+    setWord("lift", "LIFT", "lamp test"); beep();
+    setTimeout(function () { if (!playing) setWord("idle", "READY", "Pick a lap and press Start (Space)"); }, 1500);
+  };
+  $("snd").onclick = function () { audio(); sound = !sound; $("snd").textContent = sound ? "Sound on" : "Sound off"; if (sound) beep(); };
+  $("full").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "SELECT") return;
+    if (e.code === "Space") { e.preventDefault(); start(); }
+    else if (e.key === "Escape" || e.key === "x") stop();
+    else if (e.key === "s") $("snd").click();
+    else if (e.key === "f") $("full").click();
+    else if (e.key === "t") $("test").click();
+    else if (/^[1-9]$/.test(e.key) && $("file").options.length >= +e.key) start($("file").options[+e.key - 1].value);
+  });
+  loadFiles();
+  fetch("/api/track").then(function (r) { return r.json(); }).then(function (j) { if (!meta) { meta = j; drawMap(); }
+    // ?still=push|lift|warn|save draws one example frame without any telemetry (used for the pictures in the README)
+    var still = new URLSearchParams(location.search).get("still"); if (!still) return;
+    var f = { i: 257, n: 626, t: 25.7, lap: 21, dist: 214.3, speed: 84, thr: 62, brake: 0, v: 452.1, soc: 6.7, radius: 310, dnb: 22, step_ms: 0.02, late_ms: 0.2, late_max: 1.1, ts: Date.now(),
+              lamp: 0, block: "", cue: 0, reason: "", ready: 0, next_m: null, lifts: 3, low_soc: 0, v_level: 0, v_low: 441.0, v_margin: 49.0 };
+    marks = [{ d: 203, old: true }, { d: 823, old: true }];
+    if (still === "lift") { f.lamp = 1; f.cue = 1; f.reason = "lift"; marks.push({ d: 207, old: false }); }
+    if (still === "ready") { f.dist = 168; f.ready = 2; f.next_m = 35; }
+    if (still === "warn") { f.soc = 4.6; f.low_soc = 1; f.v_level = 2; f.v_low = 394.2; f.v_margin = 2.2; f.dist = 601; f.brake = 0; f.speed = 52; }
+    if (still === "save") { f.soc = 2.9; f.low_soc = 1; f.v_level = 1; f.v_low = 399.0; f.v_margin = 7.0; f.cue = 1; f.reason = "limp"; f.block = "brake"; f.brake = 41; f.lap = 22; f.dist = 455; f.speed = 47; }
+    drawMap(); onFrame(f); prevLamp = 0;
+  });
+  drawMap();
+})();
+</script>
+</body>
+</html>

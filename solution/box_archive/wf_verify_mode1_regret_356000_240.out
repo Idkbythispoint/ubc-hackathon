@@ -1,0 +1,13 @@
+base     mean 74.280 fails 0 minV 401.1 minSoC 18.45
+fast15   mean 74.270 fails 0 minV 401.1 minSoC 18.45
+fast10   mean 74.277 fails 0 minV 401.1 minSoC 18.45
+fast15   minus base: -0.010 +- 0.032 (paired SE), 10 differ, worst -7.38 best +1.41
+     single    n 62 +0.000 +- 0.000
+     composite n 63 -0.104 +- 0.118
+     endgame   n115 +0.036 +- 0.017
+     differing: [(356019, np.str_('composite'), 0.08, 35.9), (356091, np.str_('endgame'), 0.48, -4.1), (356095, np.str_('endgame'), 1.41, -4.0), (356112, np.str_('endgame'), 0.06, -6.2), (356140, np.str_('composite'), 0.1, 27.5), (356156, 'endgame', 0.76, -1.1), (356164, np.str_('composite'), -7.38, 32.2), (356165, np.str_('composite'), 0.67, 7.0), (356180, 'endgame', 0.8, -3.9), (356182, 'endgame', 0.64, -0.8)]
+fast10   minus base: -0.004 +- 0.033 (paired SE), 11 differ, worst -7.38 best +1.50
+     single    n 62 +0.000 +- 0.000
+     composite n 63 -0.104 +- 0.118
+     endgame   n115 +0.049 +- 0.021
+     differing: [(356019, np.str_('composite'), 0.08, 35.9), (356091, np.str_('endgame'), 0.48, -4.1), (356095, np.str_('endgame'), 1.41, -4.0), (356112, np.str_('endgame'), 0.06, -6.2), (356140, np.str_('composite'), 0.1, 27.5), (356145, np.str_('endgame'), 1.5, -1.5), (356156, 'endgame', 0.76, -1.1), (356164, np.str_('composite'), -7.38, 32.2), (356165, np.str_('composite'), 0.67, 7.0), (356180, 'endgame', 0.8, -3.9), (356182, 'endgame', 0.64, -0.8)]

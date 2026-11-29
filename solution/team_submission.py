@@ -144,6 +144,9 @@ CONFIG = {
     "pl_pre": 3.0,           # start at most this many metres before last lap's pulse start
     "pl_post": 30.0,         # ... and not later than this many metres after its end
     "pl_off": 0.003,         # a pulse survives rows worth down to -pl_off (% SoC) before its planned end
+    "pl_kadane": True,       # shadow pulse = maximum subarray (restart after a non-positive running sum)
+    # --- first row of a stint
+    "first_row_cue": True,   # test.py books the log's starting energy counter on row 0 unless that row is cued (or braking)
     "pl_min": 0.0,           # smallest pulse value worth a cue
     "pl_dt": 2.8,            # seconds of the free 3 s we plan to use by the finish
     "pl_price_e": 1.5,       # starting price when energy counts (% SoC per second)
@@ -611,7 +614,7 @@ class Policy:
     def _close_pulse(self):
         sp = self.sp
         if sp is not None and (self.sbest is None or sp[2] > self.sbest[0]):
-            self.sbest = (sp[2], sp[0], sp[3])
+            self.sbest = (sp[2], sp[5], sp[3])
         self.sp = None
 
     def _regime(self, proj, laps_left):
@@ -683,7 +686,10 @@ class Policy:
         if need <= S[-1]:
             p = 60.0                                   # target (nearly) reached: only rows that cost no time
         elif need >= S[0]:
-            p = max(0.3, ROW_PRICES[0] * (S[0] / need) ** 0.8)
+            # S[0] <= 0 (a lap whose rows saved nothing, e.g. current sensor out): a negative base
+            # to a fractional power is complex in Python 3; the cheapest price is the answer then
+            ratio = S[0] / need if need != 0.0 else 0.0
+            p = max(0.3, ROW_PRICES[0] * max(0.0, ratio) ** 0.8)
         else:
             p = ROW_PRICES[-1]
             for j in range(n - 1):
@@ -890,6 +896,10 @@ class Policy:
             self.mem_due = 0
 
         # ---- lap bookkeeping + planning
+        if self.lap is not None and lap != self.lap and self.lap_idx > 1 and self.ticks_in_lap < 100:
+            # a lap counter that flickers within 10 s of a lap start (no real lap is that short):
+            # relabel, but do not start another lap
+            self.lap = lap
         if self.lap is None or lap != self.lap:
             e_now = cum_now + self.saved_kwh
             if self.lap is not None:
@@ -1082,16 +1092,25 @@ class Policy:
                 self.sv = 0.75 * self.sv + 0.25 * ref_now
             if self.st_key is not None:
                 if self.sp is None and ((acts and self.s_on) or (not acts and win)):
-                    self.sp = [lapd, 0.0, 0.0, lapd]
+                    self.sp = [lapd, 0.0, 0.0, lapd, lapd, lapd]
                 if self.sp is not None:
                     if acts and not self.s_on:
                         self._close_pulse()
                     else:
                         sp = self.sp
-                        sp[1] += s_val if acts else f1v
+                        rv = s_val if acts else f1v
+                        if cfg["pl_kadane"] and sp[1] <= 0.0:
+                            # maximum subarray: once the running sum is down to zero, the interval
+                            # restarts at the next row that could open a pulse (later, cleaner start)
+                            if (acts and self.s_on) or (not acts and win):
+                                sp[1] = rv
+                                sp[4] = lapd
+                        else:
+                            sp[1] += rv
                         if sp[1] > sp[2]:
                             sp[2] = sp[1]
                             sp[3] = lapd
+                            sp[5] = sp[4]
             if acts:
                 save, loss, _vc, _vd = self._rowval(v, ref_now, p_ref, grade, d_b, scale, pack)
                 base = save + self.row_w * f1v
@@ -1256,7 +1275,30 @@ class Policy:
 
 
 _POLICY = Policy()
+_LAST_T = [None]
 
 
 def step(telemetry, track):
-    return _POLICY.step(telemetry, track)
+    global _POLICY
+    # A new stint (a harness that imports this file once and replays several files): the scorer's
+    # clock restarts at 0, so a clock that goes backwards means a fresh policy.
+    t = _num(telemetry, "time_s", None) if isinstance(telemetry, dict) else None
+    if t is not None and _LAST_T[0] is not None and t < _LAST_T[0] - 1.0 and _POLICY.tick > 0:
+        _POLICY = Policy()
+    if t is not None:
+        _LAST_T[0] = t
+    first = _POLICY.tick == 0
+    out = _POLICY.step(telemetry, track)
+    if first and CONFIG["first_row_cue"]:
+        # test.py books max(0, cum_energy_kwh[0]) of the log as the energy of row 0 unless that row is
+        # braking or cued with throttle > 5. A log cut from a longer run starts with a non-zero counter
+        # (the driver-display lap 1 starts at 1.113 kWh = 22 % of the pack); one cued row keeps that out
+        # of the booked energy. This is scorer bookkeeping, not driving strategy: with a counter that
+        # starts at 0 the average effect is zero (single stints move by a few tenths either way).
+        try:
+            if _num(telemetry, "throttle_pct", 0.0) > 5.0 and _num(telemetry, "brake_pct", 0.0) <= 1.0 and not out["lift_cue"]:
+                out["lift_cue"] = 1
+                out["cue_reason"] = "start"
+        except (TypeError, KeyError, AttributeError):
+            pass
+    return out

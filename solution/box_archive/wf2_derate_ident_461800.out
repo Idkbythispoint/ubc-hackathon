@@ -1,0 +1,7 @@
+stints 48, row-mode (first variant) 45
+base       ALL 72.715 (pace 44.04 en 23.96 f1 4.22 ch 0.50 dt 3.43) | fails 0 minV 402.1 minSoC 18.94 derate/stint 29 | endgame 72.442 composite 72.989
+v0         ALL 72.715 (pace 44.04 en 23.96 f1 4.22 ch 0.50 dt 3.43) | fails 0 minV 402.1 minSoC 18.94 derate/stint 29 | endgame 72.442 composite 72.989
+v0         - base [all       n   48]: +0.000 +- 0.000 | 0 differ, worst +0.00 best +0.00 | dminV mean +0.00 worst +0.0 | dSoC mean +0.00 worst +0.00 | dderate +0
+v0         - base [row       n   45]: +0.000 +- 0.000 | 0 differ, worst +0.00 best +0.00 | dminV mean +0.00 worst +0.0 | dSoC mean +0.00 worst +0.00 | dderate +0
+v0         - base [endgame   n   24]: +0.000 +- 0.000 | 0 differ, worst +0.00 best +0.00 | dminV mean +0.00 worst +0.0 | dSoC mean +0.00 worst +0.00 | dderate +0
+v0         - base [composite n   24]: +0.000 +- 0.000 | 0 differ, worst +0.00 best +0.00 | dminV mean +0.00 worst +0.0 | dSoC mean +0.00 worst +0.00 | dderate +0

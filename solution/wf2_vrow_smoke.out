@@ -1,0 +1,5 @@
+base       mean 74.438 | fails 0 | minV 401.3 minSoC 14.24 | dt>3 43 | mean dt 3.26 | row stints 73
+cand       mean 74.524 | fails 0 | minV 401.2 minSoC 14.61 | dt>3 42 | mean dt 3.22 | row stints 73
+cand       - base [ALL   n  100]: +0.0858 +- 0.0164  (82 differ, worst -0.33 best +0.77) | dminV mean +0.018 worst -1.64
+cand       - base [row   n   73]: +0.1010 +- 0.0206  (73 differ, worst -0.33 best +0.77) | dminV mean +0.028 worst -1.64
+cand       - base [pulse n   27]: +0.0447 +- 0.0230  (9 differ, worst -0.00 best +0.47) | dminV mean -0.008 worst -0.42

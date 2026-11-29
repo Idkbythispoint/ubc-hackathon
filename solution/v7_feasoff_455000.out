@@ -1,0 +1,8 @@
+off    n 500 | never mean 0.00 fails 500 | ours mean 65.68 fails 0 lowest V 396.5 lowest SoC 24.40 mean pace 39.03 energy 21.97 | row0 mean 70.82 fails 0 lowest V 396.8 lowest SoC 24.41 | row0-ours +5.143 +- 0.258
+   single    n 121 never 0.00 ours 68.63 row0 71.40 | ours lowest V 397.6
+   composite n 135 never 0.00 ours 66.66 row0 69.29 | ours lowest V 396.7
+   endgame   n 244 never 0.00 ours 63.67 row0 71.38 | ours lowest V 396.5
+nooff  n 500 | never mean 35.21 fails 274 | ours mean 73.84 fails 0 lowest V 398.4 lowest SoC 29.37 mean pace 44.61 energy 22.91 | row0 mean 73.81 fails 0 lowest V 397.8 lowest SoC 29.39 | row0-ours -0.032 +- 0.010
+   single    n 121 never 25.79 ours 76.13 row0 76.11 | ours lowest V 400.2
+   composite n 135 never 32.36 ours 72.89 row0 72.86 | ours lowest V 398.4
+   endgame   n 244 never 41.45 ours 73.23 row0 73.19 | ours lowest V 401.2

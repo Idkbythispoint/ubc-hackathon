@@ -1,0 +1,15 @@
+A: rows 13772 laps 22 | logged soc 77.917 -> -6.662, logged counter 1.1130 -> 5.3758 kWh, logged min V 388.1
+   never REAL Voltage < 392.0V cutoff (316.7V) | time 1383.64->1383.64 soc 20.73->20.73 minV 316.71 events 0 F1 0.000 score 0.00 {'pace_45': 0.0, 'energy_25': 0.0, 'ergonomics_15': 0.0, 'auto_subtotal_85': 0.0} | fastsim 0.00
+   ours  REAL PASS | time 1383.64->1384.14 soc 20.73->27.94 minV 409.09 events 59 F1 0.347 score 59.96 {'pace_45': 45.0, 'energy_25': 7.21, 'ergonomics_15': 7.75, 'auto_subtotal_85': 59.96} | fastsim 59.96
+B: rows 13772 laps 22 | logged soc 100.000 -> 15.421, logged counter 0.0000 -> 4.2628 kWh, logged min V 388.1
+   never REAL PASS | time 1383.64->1383.64 soc 42.81->42.81 minV 433.14 events 0 F1 0.000 score 78.00 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 8.0, 'auto_subtotal_85': 78.0} | fastsim 78.00
+   ours  REAL PASS | time 1383.64->1383.64 soc 42.81->42.81 minV 433.14 events 0 F1 0.322 score 80.25 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 10.25, 'auto_subtotal_85': 80.25} | fastsim 80.25
+C: rows 13772 laps 22 | logged soc 77.917 -> 2.020, logged counter 1.1130 -> 4.9382 kWh, logged min V 388.1
+   never REAL Voltage < 392.0V cutoff (372.1V) | time 1383.64->1383.64 soc 26.44->26.44 minV 372.14 events 0 F1 0.000 score 0.00 {'pace_45': 0.0, 'energy_25': 0.0, 'ergonomics_15': 0.0, 'auto_subtotal_85': 0.0} | fastsim 0.00
+   ours  REAL PASS | time 1383.64->1384.12 soc 26.44->31.35 minV 416.29 events 53 F1 0.361 score 78.12 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 8.12, 'auto_subtotal_85': 78.12} | fastsim 78.12
+D: rows 13772 laps 22 | logged soc 77.917 -> 2.020, logged counter 0.0000 -> 3.8252 kWh, logged min V 388.1
+   never REAL PASS | time 1383.64->1383.64 soc 48.53->48.53 minV 414.64 events 0 F1 0.000 score 78.00 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 8.0, 'auto_subtotal_85': 78.0} | fastsim 78.00
+   ours  REAL PASS | time 1383.64->1383.76 soc 48.53->49.60 minV 421.99 events 20 F1 0.329 score 79.40 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 9.4, 'auto_subtotal_85': 79.4} | fastsim 79.40
+E: rows 13772 laps 22 | logged soc 100.000 -> 2.020, logged counter 0.0000 -> 4.9382 kWh, logged min V 388.1
+   never REAL PASS | time 1383.64->1383.64 soc 33.99->33.99 minV 424.08 events 0 F1 0.000 score 78.00 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 8.0, 'auto_subtotal_85': 78.0} | fastsim 78.00
+   ours  REAL PASS | time 1383.64->1383.64 soc 33.99->33.99 minV 424.08 events 0 F1 0.322 score 80.25 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 10.25, 'auto_subtotal_85': 80.25} | fastsim 80.25

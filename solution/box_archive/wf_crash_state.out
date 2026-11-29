@@ -1,0 +1,10 @@
+ALONE ds1_unmanaged: {'total': 73.65, 'fails': [], 'dt': 1.3, 'base_soc': -1.84, 'soc': 23.58, 'min_v': 432.7, 'ev': 1645, 'f1': 0.521, 'pace': 45.0, 'en': 25.0, 'ch': 0.0, 'step_ms': 0.0676}
+   step ms mean 0.0667 p99 0.4213 max 2.398 (argmax row 11002)
+ALONE ds2_lift_coast: {'total': 80.43, 'fails': [], 'dt': 2.83, 'base_soc': 29.81, 'soc': 37.75, 'min_v': 446.6, 'ev': 0, 'f1': 0.348, 'pace': 45.0, 'en': 25.0, 'ch': 8.0, 'step_ms': 0.0628}
+   step ms mean 0.0621 p99 0.4189 max 1.640 (argmax row 4320)
+B2B ds1_unmanaged->ds2_lift_coast pos0 ds1_unmanaged: {'total': 73.65, 'fails': [], 'dt': 1.3, 'base_soc': -1.84, 'soc': 23.58, 'min_v': 432.7, 'ev': 1645, 'f1': 0.521, 'pace': 45.0, 'en': 25.0, 'ch': 0.0, 'step_ms': 0.0627}  | rows differing from alone: 0
+B2B ds1_unmanaged->ds2_lift_coast pos1 ds2_lift_coast: {'total': 74.47, 'fails': [], 'dt': -4.81, 'base_soc': 29.81, 'soc': 35.96, 'min_v': 444.8, 'ev': 1398, 'f1': 0.638, 'pace': 45.0, 'en': 25.0, 'ch': 0.0, 'step_ms': 0.0739}  | rows differing from alone: 4285
+   after: soc0=99.976 first_lap=1 total_laps=22 lap_idx=44 len(lap_hist)=43 row_mode=True
+B2B ds2_lift_coast->ds1_unmanaged pos0 ds2_lift_coast: {'total': 80.43, 'fails': [], 'dt': 2.83, 'base_soc': 29.81, 'soc': 37.75, 'min_v': 446.6, 'ev': 0, 'f1': 0.348, 'pace': 45.0, 'en': 25.0, 'ch': 8.0, 'step_ms': 0.0681}  | rows differing from alone: 0
+B2B ds2_lift_coast->ds1_unmanaged pos1 ds1_unmanaged: {'total': 66.19, 'fails': [], 'dt': -2.69, 'base_soc': -1.84, 'soc': 16.39, 'min_v': 426.1, 'ev': 1227, 'f1': 0.422, 'pace': 45.0, 'en': 18.23, 'ch': 0.0, 'step_ms': 0.0734}  | rows differing from alone: 1114
+   after: soc0=100.0 first_lap=1 total_laps=22 lap_idx=44 len(lap_hist)=43 row_mode=True

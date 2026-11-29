@@ -1,0 +1,15 @@
+=== wf2_vrow_endgame.json  n 600 seed0 414000 kind endgame
+  base    mean 72.455 | fails 0 | minV 399.4 | minSoC 18.14 | dt>3.0 345 (dt>4 168) | mean dt 3.735 | pace 43.318 energy 24.917 chatter 0.000 f1 4.220 | derate/stint 65.7 | row-used 600
+  cand    mean 72.545 | fails 0 | minV 399.5 | minSoC 18.38 | dt>3.0 326 (dt>4 168) | mean dt 3.676 | pace 43.353 energy 24.936 chatter 0.000 f1 4.256 | derate/stint 63.8 | row-used 600
+  m2_p20  mean 72.438 | fails 0 | minV 399.4 | minSoC 18.37 | dt>3.0 335 (dt>4 194) | mean dt 3.784 | pace 43.195 energy 24.989 chatter 0.000 f1 4.254 | derate/stint 62.5 | row-used 600
+  m2_p24  mean 72.563 | fails 0 | minV 399.5 | minSoC 17.28 | dt>3.0 310 (dt>4 157) | mean dt 3.615 | pace 43.439 energy 24.866 chatter 0.000 f1 4.258 | derate/stint 65.1 | row-used 600
+  cand    - base    [ALL       n  600] +0.0900 +- 0.0077 (11.7 SE) | differ  600 worst -0.54 best +0.81 | pace +0.035 energy +0.019 | dminV mean +0.008 worst -2.84 (<-1V: 16) | dSoC mean +0.01
+  cand    - base    [row       n  600] +0.0900 +- 0.0077 (11.7 SE) | differ  600 worst -0.54 best +0.81 | pace +0.035 energy +0.019 | dminV mean +0.008 worst -2.84 (<-1V: 16) | dSoC mean +0.01
+  m2_p20  - base    [ALL       n  600] -0.0165 +- 0.0109 (-1.5 SE) | differ  600 worst -1.64 best +1.04 | pace -0.122 energy +0.072 | dminV mean +0.166 worst -2.36 (<-1V: 13) | dSoC mean +0.16
+  m2_p20  - base    [row       n  600] -0.0165 +- 0.0109 (-1.5 SE) | differ  600 worst -1.64 best +1.04 | pace -0.122 energy +0.072 | dminV mean +0.166 worst -2.36 (<-1V: 13) | dSoC mean +0.16
+  m2_p24  - base    [ALL       n  600] +0.1082 +- 0.0094 (11.5 SE) | differ  600 worst -1.06 best +1.19 | pace +0.121 energy -0.051 | dminV mean -0.118 worst -2.89 (<-1V: 22) | dSoC mean -0.11
+  m2_p24  - base    [row       n  600] +0.1082 +- 0.0094 (11.5 SE) | differ  600 worst -1.06 best +1.19 | pace +0.121 energy -0.051 | dminV mean -0.118 worst -2.89 (<-1V: 22) | dSoC mean -0.11
+  cand    - m2_p20  [ALL       n  600] +0.1065 +- 0.0110 (9.7 SE) | differ  506 worst -0.91 best +1.37 | pace +0.158 energy -0.054 | dminV mean -0.158 worst -3.54 (<-1V: 39) | dSoC mean -0.14
+  cand    - m2_p20  [row       n  600] +0.1065 +- 0.0110 (9.7 SE) | differ  506 worst -0.91 best +1.37 | pace +0.158 energy -0.054 | dminV mean -0.158 worst -3.54 (<-1V: 39) | dSoC mean -0.14
+  cand    - m2_p24  [ALL       n  600] -0.0182 +- 0.0074 (-2.5 SE) | differ  451 worst -1.00 best +0.90 | pace -0.086 energy +0.070 | dminV mean +0.126 worst -2.29 (<-1V: 9) | dSoC mean +0.13
+  cand    - m2_p24  [row       n  600] -0.0182 +- 0.0074 (-2.5 SE) | differ  451 worst -1.00 best +0.90 | pace -0.086 energy +0.070 | dminV mean +0.126 worst -2.29 (<-1V: 9) | dSoC mean +0.13

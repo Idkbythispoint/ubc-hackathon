@@ -1,0 +1,7 @@
+ds2_lift_coast: 67 stretches, 158667 candidates
+policy: total 80.43 pace 45.00 f1 2.43 chatter 8.00 dt +2.83
+mu 0.00 lam 0.10: total 77.48 pace 41.21 energy 25.00 f1 3.28 chatter 8.00 dt +5.53 (est +5.53) soc 29.8->41.2 (est gain 11.4) fails [] *
+mu 0.00 lam 0.15: total 80.83 pace 45.00 energy 25.00 f1 2.83 chatter 8.00 dt +2.20 (est +2.20) soc 29.8->38.9 (est gain 9.0) fails [] *
+mu 0.00 lam 0.20: total 79.98 pace 45.00 energy 25.00 f1 1.98 chatter 8.00 dt -1.79 (est -1.78) soc 29.8->34.2 (est gain 4.4) fails []
+mu 0.00 lam 0.30: total 79.86 pace 45.00 energy 25.00 f1 1.86 chatter 8.00 dt -2.11 (est -2.11) soc 29.8->34.0 (est gain 4.2) fails []
+best (80.83428673578834, 0.0, 0.15)

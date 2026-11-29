@@ -1,0 +1,8 @@
+{} PUBLIC [73.65, 80.43, 75.49, 80.38, 74.39] weighted 76.90
+   std      n 1500 mean 73.98 | fails 0 (soc 0, volt 0) | min final SoC 14.23 min V 399.4 | base SoC min -7.7 med -1.3 | mean chatter 1482
+   extreme  n  700 mean 71.80 | fails 0 (soc 0, volt 0) | min final SoC 12.84 min V 398.4 | base SoC min -13.6 med -8.4 | mean chatter 1832
+   noise    n  700 mean 73.99 | fails 0 (soc 0, volt 0) | min final SoC 15.50 min V 396.9 | base SoC min -7.1 med -1.3 | mean chatter 1449
+{'path': 'wf_row_candidate_m2.py'} PUBLIC [73.69, 80.43, 75.49, 80.38, 74.43] weighted 76.92
+   std      n 1500 mean 74.02 | fails 0 (soc 0, volt 0) | min final SoC 14.51 min V 399.4 | base SoC min -7.7 med -1.3 | mean chatter 1492
+   extreme  n  700 mean 71.91 | fails 0 (soc 0, volt 0) | min final SoC 12.87 min V 399.4 | base SoC min -13.6 med -8.4 | mean chatter 1846
+   noise    n  700 mean 74.03 | fails 0 (soc 0, volt 0) | min final SoC 15.66 min V 397.2 | base SoC min -7.1 med -1.3 | mean chatter 1455

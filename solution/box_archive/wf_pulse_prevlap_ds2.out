@@ -1,0 +1,6 @@
+ds2_lift_coast base 29.8 policy total 80.43 f1 2.43 dt +2.83
+lam 0.120 hind 80.39 f1 3.06 dt +3.45 | prev 73.78 f1 2.58 dt +7.53 | memo 79.23 f1 2.91 dt +4.12
+lam 0.140 hind 80.44 f1 3.06 dt +3.41 | prev 73.88 f1 2.57 dt +7.46 | memo 79.27 f1 2.91 dt +4.10
+lam 0.160 hind 80.48 f1 2.48 dt +0.03 | prev 77.83 f1 2.03 dt +4.46 | memo 80.29 f1 2.29 dt +0.54
+lam 0.180 hind 80.43 f1 2.43 dt -0.17 | prev 78.14 f1 1.97 dt +4.22 | memo 80.25 f1 2.25 dt +0.32
+lam 0.200 hind 80.02 f1 2.02 dt -1.80 | prev 79.49 f1 1.49 dt +2.57 | memo 79.82 f1 1.82 dt -1.27

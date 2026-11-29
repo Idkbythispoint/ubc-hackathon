@@ -1,0 +1,7 @@
+ds4_noisy_ir: 67 stretches, 158667 candidates
+policy: total 80.38 pace 45.00 f1 2.38 chatter 8.00 dt +2.99
+mu 0.00 lam 0.10: total 76.48 pace 40.18 energy 25.00 f1 3.30 chatter 8.00 dt +6.21 (est +6.21) soc 29.8->41.7 (est gain 12.0) fails [] *
+mu 0.00 lam 0.15: total 80.61 pace 45.00 energy 25.00 f1 2.61 chatter 8.00 dt +1.04 (est +1.04) soc 29.8->37.6 (est gain 7.8) fails [] *
+mu 0.00 lam 0.20: total 80.14 pace 45.00 energy 25.00 f1 2.14 chatter 8.00 dt -1.12 (est -1.12) soc 29.8->35.3 (est gain 5.5) fails []
+mu 0.00 lam 0.30: total 79.80 pace 45.00 energy 25.00 f1 1.80 chatter 8.00 dt -2.17 (est -2.17) soc 29.8->33.7 (est gain 3.9) fails []
+best (80.61340112583984, 0.0, 0.15)

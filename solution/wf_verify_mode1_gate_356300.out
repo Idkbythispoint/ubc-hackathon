@@ -1,0 +1,11 @@
+{}
+   std      n  150 mean 74.005 | fails 0 | min final SoC 19.04 min V 400.5 | mean chatter 1445
+   extreme  n   60 mean 71.246 | fails 0 | min final SoC 15.24 min V 399.6 | mean chatter 1759
+   noise    n   60 mean 74.367 | fails 0 | min final SoC 20.15 min V 399.1 | mean chatter 1427
+{'path': 'wf_mode_variant.py', 'wf_fast_x': 15}
+   std      n  150 mean 73.899 | fails 0 | min final SoC 19.04 min V 400.5 | mean chatter 1450
+   extreme  n   60 mean 71.261 | fails 0 | min final SoC 15.24 min V 399.6 | mean chatter 1761
+   noise    n   60 mean 74.265 | fails 0 | min final SoC 20.15 min V 399.1 | mean chatter 1434
+cfg1 - cfg0 std      -0.106 +- 0.075, 9 differ, worst -7.87 best +0.63
+cfg1 - cfg0 extreme  +0.015 +- 0.012, 2 differ, worst +0.00 best +0.72
+cfg1 - cfg0 noise    -0.103 +- 0.128, 5 differ, worst -7.58 best +0.80

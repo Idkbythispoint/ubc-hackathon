@@ -1,0 +1,15 @@
+clean                      ds1_unmanaged     laps  22 score  73.65 pass base  -1.84 soc  23.58 minV 432.7 dt +1.30 ev 1645 f1 0.521 ms 0.103 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+clean                      ds3_hard_push     laps  22 score  75.49 pass base  28.02 soc  47.20 minV 465.2 dt +2.73 ev 1756 f1 0.784 ms 0.093 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+clean                      ds5_time_optimal  laps  22 score  74.39 pass base  -2.39 soc  23.42 minV 427.7 dt +1.99 ev 2179 f1 0.627 ms 0.080 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+start_midlap               ds1_unmanaged     laps  22 score  73.70 pass base  -1.81 soc  23.61 minV 429.9 dt +2.41 ev 1637 f1 0.529 ms 0.114 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+start_midlap               ds3_hard_push     laps  22 score  75.53 pass base  28.20 soc  46.56 minV 461.8 dt +2.78 ev 1718 f1 0.790 ms 0.067 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_late_flip              ds1_unmanaged     laps  22 score  73.70 pass base  -1.84 soc  23.54 minV 432.6 dt +1.97 ev 1671 f1 0.528 ms 0.078 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+start_midlap               ds5_time_optimal  laps  22 score  74.30 pass base  -2.17 soc  23.43 minV 425.8 dt +2.45 ev 2146 f1 0.614 ms 0.138 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_late_flip              ds3_hard_push     laps  22 score  75.49 pass base  28.02 soc  47.04 minV 465.0 dt +2.73 ev 1752 f1 0.785 ms 0.105 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_flicker                ds1_unmanaged     laps  22 score  73.65 pass base  -1.84 soc  23.58 minV 432.7 dt +1.30 ev 1645 f1 0.521 ms 0.073 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_late_flip              ds5_time_optimal  laps  22 score  74.41 pass base  -2.39 soc  23.42 minV 427.7 dt +2.08 ev 2239 f1 0.630 ms 0.108 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_glitch_mid             ds1_unmanaged     laps  23 score  73.49 pass base   2.58 soc  27.82 minV 434.1 dt +2.90 ev 1507 f1 0.499 ms 0.044 | {'total_laps': 23, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_flicker                ds3_hard_push     laps  22 score  75.49 pass base  28.02 soc  47.20 minV 465.2 dt +2.73 ev 1756 f1 0.784 ms 0.065 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_glitch_mid             ds5_time_optimal  laps  23 score  65.85 pass base   2.06 soc  20.34 minV 420.3 dt +3.55 ev 1111 f1 0.486 ms 0.043 | {'total_laps': 23, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_glitch_mid             ds3_hard_push     laps  23 score  75.42 pass base  31.15 soc  50.29 minV 466.1 dt +2.57 ev 1760 f1 0.775 ms 0.066 | {'total_laps': 23, 'first_lap': 1, 'row_mode': True, 'n_r
+lap_flicker                ds5_time_optimal  laps  22 score  74.39 pass base  -2.39 soc  23.42 minV 427.7 dt +1.99 ev 2179 f1 0.627 ms 0.240 | {'total_laps': 22, 'first_lap': 1, 'row_mode': True, 'n_r

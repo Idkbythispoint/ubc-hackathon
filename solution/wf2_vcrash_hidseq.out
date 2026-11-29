@@ -1,0 +1,10 @@
+== pre-flight hid_test_1_nominal_push.csv then hid_test_2_low_soc_sag.csv
+   fresh module (reference)       cue 49.7% pulses 12 shortest 11 | brake>0 131 radius<40 133 | window F1 0.504 (tp 157 fp 154 fn 155) | derate 16 limp 0 row 0 | rows differing from fresh 0
+   team_submission carried        cue 45.2% pulses 12 shortest 3 | brake>0 127 radius<40 112 | window F1 0.450 (tp 134 fp 149 fn 178) | derate 13 limp 0 row 0 | rows differing from fresh 74
+   wf_crash_variant carried       cue 45.2% pulses 12 shortest 3 | brake>0 127 radius<40 112 | window F1 0.450 (tp 134 fp 149 fn 178) | derate 13 limp 0 row 0 | rows differing from fresh 74
+   wf_crash_variant_all carried   cue 49.7% pulses 12 shortest 11 | brake>0 131 radius<40 133 | window F1 0.504 (tp 157 fp 154 fn 155) | derate 16 limp 0 row 0 | rows differing from fresh 0
+== pre-flight hid_test_1_nominal_push.csv then hid_test_3_noisy_chatter.csv
+   fresh module (reference)       cue 23.6% pulses 9 shortest 8 | brake>0 71 radius<40 64 | window F1 0.291 (tp 67 fp 81 fn 245) | derate 0 limp 0 row 0 | rows differing from fresh 0
+   team_submission carried        cue 21.4% pulses 9 shortest 3 | brake>0 78 radius<40 46 | window F1 0.206 (tp 46 fp 88 fn 266) | derate 0 limp 0 row 0 | rows differing from fresh 88
+   wf_crash_variant carried       cue 21.4% pulses 9 shortest 3 | brake>0 78 radius<40 46 | window F1 0.206 (tp 46 fp 88 fn 266) | derate 0 limp 0 row 0 | rows differing from fresh 88
+   wf_crash_variant_all carried   cue 23.6% pulses 9 shortest 8 | brake>0 71 radius<40 64 | window F1 0.291 (tp 67 fp 81 fn 245) | derate 0 limp 0 row 0 | rows differing from fresh 0

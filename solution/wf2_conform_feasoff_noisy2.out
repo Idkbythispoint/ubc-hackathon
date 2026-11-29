@@ -1,0 +1,2 @@
+clean     n 500 mean 65.69 gate fails 0 | lowest V 396.45 396.61 397.06 397.14 397.17 397.23 | stints below 395 V 0
+noise 2.0 A n 500 mean 65.57 gate fails 0 | lowest V 393.98 394.35 394.65 395.19 395.64 395.82 | stints below 395 V 3

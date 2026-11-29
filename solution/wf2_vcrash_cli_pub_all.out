@@ -1,0 +1,15 @@
+[Info] Private judging file (BC_Hacks_hidden_judging_stress_test.csv) not found in 'Data for Algorithm' — running 5 public datasets.
+
+====================================================================================================================
+BC HACKS FSAE EV JUDGING SUITE | Strategy: wf_crash_variant_all.py | Weighted Auto Score: 76.90 / 85.00 (+15 HMI)
+====================================================================================================================
+Scenario             Status    Time(Orig->Mod)   EndSoC(Orig->Mod)   MinV(Orig->Mod)  Chatter  SpatF1   Score
+--------------------------------------------------------------------------------------------------------------------
+ds1_unmanaged        PASS          1423->1424s         -1.8->23.6%         387->433V     1645   0.521   73.65
+ds2_lift_coast       PASS          1422->1425s         29.8->37.8%         438->447V        0   0.348   80.43
+ds3_hard_push        PASS          1422->1425s         28.0->47.2%         446->465V     1756   0.784   75.49
+ds4_noisy_ir         PASS          1422->1425s         29.8->37.4%         423->431V        0   0.340   80.38
+ds5_time_optimal     PASS          1422->1424s         -2.4->23.4%         315->428V     2179   0.627   74.39
+====================================================================================================================
+Generated 6 comparison plots in: /tmp/wf2_vcrash_plots_wf_crash_variant_all
+

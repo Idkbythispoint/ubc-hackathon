@@ -1,0 +1,10 @@
+fwd ds1_unmanaged      alone  73.65 in sequence  73.65 pass rows differing 0
+fwd ds2_lift_coast     alone  80.43 in sequence  74.47 pass rows differing 4285
+fwd ds3_hard_push      alone  75.49 in sequence  74.90 pass rows differing 1341
+fwd ds4_noisy_ir       alone  80.38 in sequence  74.56 pass rows differing 4421
+fwd ds5_time_optimal   alone  74.39 in sequence  60.10 pass rows differing 1668
+rev ds5_time_optimal   alone  74.39 in sequence  74.39 pass rows differing 0
+rev ds4_noisy_ir       alone  80.38 in sequence  74.45 pass rows differing 4288
+rev ds3_hard_push      alone  75.49 in sequence  74.90 pass rows differing 1341
+rev ds2_lift_coast     alone  80.43 in sequence  74.56 pass rows differing 4398
+rev ds1_unmanaged      alone  73.65 in sequence  59.14 pass rows differing 1697

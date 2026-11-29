@@ -1,0 +1,32 @@
+
+== SUMMARY gen mix seeds 430000-430399 kind=composite: scenarios 113, rows 1552970, row-mode 74, orig exceptions 0, scenarios with any cue/price difference in any variant 0
+   wf_crash_variant.py        differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant2.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant4.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant_all.py    differing cue rows 0  differing price rows 0  exceptions 0
+   wf2_vcrash_instr.py        differing cue rows 0  differing price rows 0  exceptions 0
+   instrumented branches: {'a_branch_calls': 64, 'a_guard_needed': 0, 'a_min_ratio_S0_over_need': 0.22733262827503473, 'a_min_S0': 1.4224480012688718, 'a_min_need': 1.4639844917015845, 'b_fire': 0, 'b_min_dt_s': 0.08999999999991815, 'b_time_missing': 0, 'c_lap_changes': 2373, 'c_fire': 0, 'c_min_ticks_at_change_lapidx>1': 610, 'c_min_ticks_at_first_change': 610}
+
+== SUMMARY gen mix seeds 430000-430399 kind=endgame: scenarios 194, rows 2665037, row-mode 194, orig exceptions 0, scenarios with any cue/price difference in any variant 0
+   wf_crash_variant.py        differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant2.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant4.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant_all.py    differing cue rows 0  differing price rows 0  exceptions 0
+   wf2_vcrash_instr.py        differing cue rows 0  differing price rows 0  exceptions 0
+   instrumented branches: {'a_branch_calls': 13, 'a_guard_needed': 0, 'a_min_ratio_S0_over_need': 0.6154705477498934, 'a_min_S0': 0.8467008025994268, 'a_min_need': 1.0223730942680256, 'b_fire': 0, 'b_min_dt_s': 0.08999999999991815, 'b_time_missing': 0, 'c_lap_changes': 4074, 'c_fire': 0, 'c_min_ticks_at_change_lapidx>1': 610, 'c_min_ticks_at_first_change': 610}
+
+== SUMMARY gen mix seeds 430000-430399 kind=single: scenarios 93, rows 1278678, row-mode 47, orig exceptions 0, scenarios with any cue/price difference in any variant 0
+   wf_crash_variant.py        differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant2.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant4.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant_all.py    differing cue rows 0  differing price rows 0  exceptions 0
+   wf2_vcrash_instr.py        differing cue rows 0  differing price rows 0  exceptions 0
+   instrumented branches: {'a_branch_calls': 68, 'a_guard_needed': 0, 'a_min_ratio_S0_over_need': 0.28508360795284876, 'a_min_S0': 1.2857733497823818, 'a_min_need': 1.3221307116259011, 'b_fire': 0, 'b_min_dt_s': 0.08999999999991815, 'b_time_missing': 0, 'c_lap_changes': 1953, 'c_fire': 0, 'c_min_ticks_at_change_lapidx>1': 610, 'c_min_ticks_at_first_change': 631}
+
+== SUMMARY gen mix seeds 430000-430399 ALL: scenarios 400, rows 5496685, row-mode 315, orig exceptions 0, scenarios with any cue/price difference in any variant 0
+   wf_crash_variant.py        differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant2.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant4.py       differing cue rows 0  differing price rows 0  exceptions 0
+   wf_crash_variant_all.py    differing cue rows 0  differing price rows 0  exceptions 0
+   wf2_vcrash_instr.py        differing cue rows 0  differing price rows 0  exceptions 0
+   instrumented branches: {'a_branch_calls': 145, 'a_guard_needed': 0, 'a_min_ratio_S0_over_need': 0.22733262827503473, 'a_min_S0': 0.8467008025994268, 'a_min_need': 1.0223730942680256, 'b_fire': 0, 'b_min_dt_s': 0.08999999999991815, 'b_time_missing': 0, 'c_lap_changes': 8400, 'c_fire': 0, 'c_min_ticks_at_change_lapidx>1': 610, 'c_min_ticks_at_first_change': 610}

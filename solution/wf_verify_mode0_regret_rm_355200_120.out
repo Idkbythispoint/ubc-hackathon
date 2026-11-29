@@ -1,0 +1,5 @@
+base           ALL 74.09 | single 77.87 composite 73.22 endgame 73.11 | base<23 72.62 (n93) 23-27 74.37 (n3) >27 79.73 (n24) | fails 0 minV 402.0 minSoC 19.13 mean dt 3.09
+rm2            ALL 74.01 | single 77.39 composite 73.25 endgame 73.12 | base<23 72.64 (n93) 23-27 70.99 (n3) >27 79.67 (n24) | fails 0 minV 402.0 minSoC 19.13 mean dt 3.07
+rm4            ALL 73.96 | single 76.36 composite 73.66 endgame 73.23 | base<23 72.89 (n93) 23-27 71.06 (n3) >27 78.48 (n24) | fails 0 minV 402.0 minSoC 19.13 mean dt 3.05
+rm2            minus base: -0.081 +- 0.059 (paired SE), 21 stints differ, worst -5.1 best +1.0
+rm4            minus base: -0.124 +- 0.152 (paired SE), 30 stints differ, worst -5.6 best +6.9

@@ -1,0 +1,30 @@
+VARIANT phase    path G  (n 16 stint-policy pairs)
+   max |real - fast|: {"time": 0.0, "soc": 6.81e-12, "minv": 6.25e-11, "maxp": 0.0, "events": 0.0, "f1raw": 0.0, "pace": 0.0, "energy": 9.81e-13, "chatter": 0.0, "f1": 0.0, "total": 0.00495}
+   trace: {"cue_mismatch_rows": 0.0, "max_abs_soc_trace": 1.01e-11, "max_abs_volt_trace": 1.18e-10, "max_abs_time_trace": 1.42e-14, "nan_soc_rows": 0.0}
+   gate disagreements 0 [] | total disagreements >0.005: 0 []
+VARIANT phase    path C  (n 16 stint-policy pairs)
+   max |real - fast|: {"time": 0.0, "soc": 0.0, "minv": 5.68e-14, "maxp": 0.0, "events": 0.0, "f1raw": 0.0, "pace": 0.0, "energy": 0.0, "chatter": 0.0, "f1": 0.0, "total": 0.00495}
+   trace: {"cue_mismatch_rows": 0.0, "max_abs_soc_trace": 0.0, "max_abs_volt_trace": 2.27e-13, "max_abs_time_trace": 1.42e-14, "nan_soc_rows": 0.0}
+   gate disagreements 0 [] | total disagreements >0.005: 0 []
+VARIANT nophase  path C  (n 16 stint-policy pairs)
+   max |real - fast|: {"time": 0.0, "soc": 0.0, "minv": 5.68e-14, "maxp": 0.0, "events": 0.0, "f1raw": 0.0, "pace": 0.0, "energy": 0.0, "chatter": 0.0, "f1": 0.0, "total": 0.00495}
+   trace: {"cue_mismatch_rows": 0.0, "max_abs_soc_trace": 0.0, "max_abs_volt_trace": 2.27e-13, "max_abs_time_trace": 1.42e-14, "nan_soc_rows": 0.0}
+   gate disagreements 0 [] | total disagreements >0.005: 0 []
+VARIANT offset   path C  (n 16 stint-policy pairs)
+   max |real - fast|: {"time": 0.0, "soc": 0.0, "minv": 0.0, "maxp": 0.0, "events": 0.0, "f1raw": 0.0, "pace": 0.0, "energy": 0.0, "chatter": 0.0, "f1": 0.0, "total": 0.00409}
+   trace: {"cue_mismatch_rows": 0.0, "max_abs_soc_trace": 0.0, "max_abs_volt_trace": 1.71e-13, "max_abs_time_trace": 2.84e-14, "nan_soc_rows": 0.0}
+   gate disagreements 0 [] | total disagreements >0.005: 0 []
+VARIANT nan      path C  (n 4 stint-policy pairs)
+   max |real - fast|: {"time": 1.6, "soc": Infinity, "minv": 271.0, "maxp": 0.0, "events": 2030.0, "f1raw": 0.446, "pace": 1.99, "energy": 25.0, "chatter": 8.0, "f1": 3.12, "total": 53.0}
+   trace: {"cue_mismatch_rows": 5600.0, "max_abs_soc_trace": 0.0, "max_abs_volt_trace": 274.0, "max_abs_time_trace": 2.97, "nan_soc_rows": 13700.0}
+   gate disagreements 1 [(450004, 'never', 'SoC < 2.0% reserve (-2.91%); Voltage < 392.0V cutoff (244.0V)', 'PASS')] | total disagreements >0.005: 4 [(450000, 'never', 78.0, 53.0), (450000, 'ours', 75.69, 55.573), (450004, 'never', 0.0, 53.0), (450004, 'ours', 72.99, 55.02)]
+
+per stint (real totals): seed kind | phase never/ours | nophase never/ours | offset never/ours
+  450000 single               ir125     0 | phase PASS 78.00/PASS 75.78 | nophase PASS 78.00/PASS 75.78 | offset Volt 0.00/PASS 70.04 | nan PASS 78.00/PASS 75.69
+  450001 endgame              ir125     0 | phase SoC  0.00/PASS 71.95 | nophase SoC  0.00/PASS 71.95 | offset SoC  0.00/PASS 29.17
+  450002 composite            ir125  8152 | phase SoC  0.00/PASS 74.53 | nophase SoC  0.00/PASS 74.53 | offset SoC  0.00/PASS 37.07
+  450003 composite            ir125  7494 | phase PASS 53.00/PASS 70.35 | nophase PASS 53.00/PASS 70.35 | offset SoC  0.00/PASS 69.61
+  450004 endgame              ir125  8759 | phase SoC  0.00/PASS 74.97 | nophase SoC  0.00/PASS 71.69 | offset SoC  0.00/PASS 42.62 | nan SoC  0.00/PASS 72.99
+  450005 endgame              ir125 13750 | phase SoC  0.00/PASS 74.47 | nophase SoC  0.00/PASS 74.47 | offset SoC  0.00/PASS 32.78
+  450006 endgame/extreme      ir125  5646 | phase SoC  0.00/PASS 74.38 | nophase SoC  0.00/PASS 74.37 | offset SoC  0.00/PASS 29.91
+  450007 composite/noise      ir125 10634 | phase Volt 0.00/PASS 74.59 | nophase Volt 0.00/PASS 74.59 | offset SoC  0.00/Volt 0.00

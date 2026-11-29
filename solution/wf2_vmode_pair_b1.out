@@ -1,0 +1,16 @@
+base       mean 74.2743 | fails 0 | minV 399.42 | minSoC 16.89 | row-entered 931 | mean dt 3.224
+var0       mean 74.2743 | fails 0 | minV 399.42 | minSoC 16.89 | row-entered 931 | mean dt 3.224
+f10        mean 74.3131 | fails 0 | minV 399.42 | minSoC 16.89 | row-entered 932 | mean dt 3.211
+f15        mean 74.3071 | fails 0 | minV 399.42 | minSoC 16.89 | row-entered 931 | mean dt 3.213
+f20        mean 74.3041 | fails 0 | minV 399.42 | minSoC 16.89 | row-entered 931 | mean dt 3.215
+var0       minus base: +0.0000 +- 0.0000 (paired SE, 0.0 SE) | worse 0 better 0 | worst +0.00 best +0.00 | entry changed 0 | dminV mean +0.000 min +0.00 | dSoC min +0.00
+f10        minus base: +0.0388 +- 0.0055 (paired SE, 7.0 SE) | worse 1 better 63 | worst -0.19 best +1.72 | entry changed 64 | dminV mean +0.029 min -0.79 | dSoC min -0.42
+     worse seed 421188 d -0.19 kind composite base 29.6 entry 8 -> 7
+     entry earlier n 63 sum +45.45 mean +0.721 min -0.19
+     entry new     n 1 sum +1.17 mean +1.170 min +1.17
+f15        minus base: +0.0328 +- 0.0051 (paired SE, 6.5 SE) | worse 1 better 53 | worst -0.19 best +1.72 | entry changed 54 | dminV mean +0.019 min -0.79 | dSoC min -0.42
+     worse seed 421188 d -0.19 kind composite base 29.6 entry 8 -> 7
+     entry earlier n 54 sum +39.33 mean +0.728 min -0.19
+f20        minus base: +0.0298 +- 0.0049 (paired SE, 6.1 SE) | worse 1 better 46 | worst -0.19 best +1.72 | entry changed 47 | dminV mean +0.017 min -0.79 | dSoC min -0.42
+     worse seed 421188 d -0.19 kind composite base 29.6 entry 8 -> 7
+     entry earlier n 47 sum +35.72 mean +0.760 min -0.19

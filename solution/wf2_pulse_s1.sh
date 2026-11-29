@@ -1,0 +1,3 @@
+cd /workspace/bchacks/solution
+P=wf2_pulse_variant.py
+../.venv/bin/python -W ignore wf2_pulse_pub.py '{"ship": {}, "var0": {"path": "'$P'"}, "fpw2.7": {"path": "'$P'", "wp_fpw": 2.7}, "fpw3.3": {"path": "'$P'", "wp_fpw": 3.3}, "fpw5": {"path": "'$P'", "wp_fpw": 5.0}, "kad": {"path": "'$P'", "wp_kad": 1}, "kadbr": {"path": "'$P'", "wp_kad": 1, "wp_bridge": 1}, "kadbr_p": {"path": "'$P'", "wp_kad": 1, "wp_bridge": 1, "wp_bridge_pen": 0.0005}, "l1win": {"path": "'$P'", "wp_l1win": 1}, "endnw1": {"path": "'$P'", "wp_end_nw": 1}, "endnw2": {"path": "'$P'", "wp_end_nw": 2}, "holdnb": {"path": "'$P'", "wp_hold_nb": 1}, "pldt2.9": {"path": "'$P'", "pl_dt": 2.9}, "trust0": {"path": "'$P'", "wp_trust": 0.0}, "trust01": {"path": "'$P'", "wp_trust": 0.01}}'

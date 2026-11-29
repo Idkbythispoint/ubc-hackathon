@@ -1,0 +1,23 @@
+stints 120, row-mode (first variant) 110
+base         ALL 73.177 | row stints 72.732 (pace 43.97 en 24.56 f1 4.20 ch 0.00 dt 3.39) | fails 0 minV 399.4 minSoC 18.93 derate/stint 30
+      endgame   72.720      composite 73.635
+base_p22     ALL 73.084 | row stints 72.631 (pace 43.72 en 24.70 f1 4.21 ch 0.00 dt 3.57) | fails 0 minV 399.4 minSoC 19.36 derate/stint 29
+      endgame   72.596      composite 73.573
+xr_p22       ALL 73.236 | row stints 72.795 (pace 43.99 en 24.58 f1 4.22 ch 0.00 dt 3.35) | fails 0 minV 399.7 minSoC 19.06 derate/stint 29
+      endgame   72.831      composite 73.641
+xr_p24       ALL 73.223 | row stints 72.780 (pace 44.13 en 24.43 f1 4.22 ch 0.00 dt 3.24) | fails 0 minV 399.5 minSoC 17.29 derate/stint 30
+      endgame   72.850      composite 73.596
+x1_p22       ALL 73.258 | row stints 72.819 (pace 44.11 en 24.48 f1 4.23 ch 0.00 dt 3.24) | fails 0 minV 399.4 minSoC 17.88 derate/stint 30
+      endgame   72.868      composite 73.648
+xr_p18       ALL 73.089 | row stints 72.635 (pace 43.66 en 24.75 f1 4.22 ch 0.00 dt 3.59) | fails 0 minV 399.7 minSoC 19.16 derate/stint 28
+      endgame   72.639      composite 73.539
+base_p22     - base [all]: -0.093 +- 0.025 (paired SE, n 120), 72 differ, worst -1.44 best +0.34
+base_p22     - base [row]: -0.101 +- 0.028 (paired SE, n 110), 71 differ, worst -1.44 best +0.34
+xr_p22       - base [all]: +0.058 +- 0.023 (paired SE, n 120), 109 differ, worst -1.72 best +0.95
+xr_p22       - base [row]: +0.063 +- 0.025 (paired SE, n 110), 108 differ, worst -1.72 best +0.95
+xr_p24       - base [all]: +0.045 +- 0.029 (paired SE, n 120), 108 differ, worst -1.72 best +1.14
+xr_p24       - base [row]: +0.047 +- 0.031 (paired SE, n 110), 107 differ, worst -1.72 best +1.14
+x1_p22       - base [all]: +0.081 +- 0.027 (paired SE, n 120), 107 differ, worst -1.72 best +1.48
+x1_p22       - base [row]: +0.087 +- 0.029 (paired SE, n 110), 106 differ, worst -1.72 best +1.48
+xr_p18       - base [all]: -0.088 +- 0.038 (paired SE, n 120), 102 differ, worst -1.72 best +0.95
+xr_p18       - base [row]: -0.098 +- 0.041 (paired SE, n 110), 101 differ, worst -1.72 best +0.95

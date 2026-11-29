@@ -1,0 +1,98 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 131, in _main
+    prepare(preparation_data)
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 246, in prepare
+    _fixup_main_from_path(data['init_main_from_path'])
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_data.py", line 6, in <module>
+    import numpy as np, pandas as pd
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\numpy\__init__.py", line 467, in <module>
+    from . import lib, matrixlib as _mat
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\numpy\lib\__init__.py", line 18, in <module>
+    from . import (
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1191, in get_data
+MemoryError
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 131, in _main
+    prepare(preparation_data)
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 246, in prepare
+    _fixup_main_from_path(data['init_main_from_path'])
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_data.py", line 6, in <module>
+    import numpy as np, pandas as pd
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\__init__.py", line 58, in <module>
+    from pandas.core.api import (
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\core\api.py", line 46, in <module>
+    from pandas.core.groupby import (
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\core\groupby\__init__.py", line 1, in <module>
+    from pandas.core.groupby.generic import (
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\core\groupby\generic.py", line 62, in <module>
+    from pandas.core.frame import DataFrame
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\core\frame.py", line 184, in <module>
+    from pandas.core.series import Series
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1191, in get_data
+MemoryError
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_data.py", line 93, in job
+    from wf_crash_common import load, fresh_module, evaluate
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_common.py", line 8, in <module>
+    T = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(T)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\test.py", line 26, in <module>
+    import matplotlib
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\matplotlib\__init__.py", line 265, in <module>
+    _check_versions()
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\matplotlib\__init__.py", line 250, in _check_versions
+    from . import ft2font  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^
+ImportError: DLL load failed while importing ft2font: The paging file is too small for this operation to complete.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_data.py", line 116, in <module>
+    res = pool.map(job, jobs, chunksize=1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 774, in get
+    raise self._value
+ImportError: DLL load failed while importing ft2font: The paging file is too small for this operation to complete.

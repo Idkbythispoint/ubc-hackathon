@@ -1,0 +1,10 @@
+stints 300, row-mode (first variant) 241
+base       ALL 73.972 (pace 44.13 en 24.40 f1 3.89 ch 1.56 dt 3.30) | fails 0 minV 401.0 minSoC 18.09 derate/stint 28 | mix 73.972
+c_h3       ALL 73.974 (pace 44.14 en 24.40 f1 3.88 ch 1.56 dt 3.30) | fails 0 minV 400.9 minSoC 18.09 derate/stint 28 | mix 73.974
+c_obs      ALL 73.969 (pace 44.13 en 24.40 f1 3.89 ch 1.56 dt 3.30) | fails 0 minV 401.0 minSoC 18.09 derate/stint 28 | mix 73.969
+c_h3       - base [all       n  300]: +0.002 +- 0.005 | 48 differ, worst -0.48 best +0.56 | dminV mean -0.01 worst -2.7 | dSoC mean -0.04 worst -2.32 | dderate +1
+c_h3       - base [row       n  241]: +0.003 +- 0.006 | 48 differ, worst -0.48 best +0.56 | dminV mean -0.01 worst -2.7 | dSoC mean -0.05 worst -2.32 | dderate +1
+c_h3       - base [mix       n  300]: +0.002 +- 0.005 | 48 differ, worst -0.48 best +0.56 | dminV mean -0.01 worst -2.7 | dSoC mean -0.04 worst -2.32 | dderate +1
+c_obs      - base [all       n  300]: -0.003 +- 0.004 | 27 differ, worst -0.62 best +0.44 | dminV mean +0.00 worst -0.9 | dSoC mean -0.01 worst -0.93 | dderate +0
+c_obs      - base [row       n  241]: -0.004 +- 0.005 | 27 differ, worst -0.62 best +0.44 | dminV mean +0.00 worst -0.9 | dSoC mean -0.02 worst -0.93 | dderate +0
+c_obs      - base [mix       n  300]: -0.003 +- 0.004 | 27 differ, worst -0.62 best +0.44 | dminV mean +0.00 worst -0.9 | dSoC mean -0.01 worst -0.93 | dderate +0

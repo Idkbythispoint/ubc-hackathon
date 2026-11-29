@@ -1,0 +1,26 @@
+[Info] Private judging file (BC_Hacks_hidden_judging_stress_test.csv) not found in '/tmp/wf2_vcrash_crashdata' — running 5 public datasets.
+Traceback (most recent call last):
+  File "/workspace/bchacks/test.py", line 758, in <module>
+    report = run_benchmark(
+             ^^^^^^^^^^^^^^
+  File "/workspace/bchacks/test.py", line 705, in run_benchmark
+    res, p_path = evaluate_scenario(name, df, track_df, step_fn, ir_scale=ir_scale, plots_dir=plots_dir)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bchacks/test.py", line 583, in evaluate_scenario
+    mod_trace, mod_stats = simulate_trace(df, track_df, step_fn, ir_scale=ir_scale)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bchacks/test.py", line 232, in simulate_trace
+    out = step_fn(telemetry_pkt, track_ctx) or {}
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bchacks/solution/team_submission.py", line 1262, in step
+    return _POLICY.step(telemetry, track)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bchacks/solution/team_submission.py", line 942, in step
+    self._plan(tel)
+  File "/workspace/bchacks/solution/team_submission.py", line 512, in _plan
+    self.row_price = self._row_price(laps_left, pack, h, base_now, e_rec)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bchacks/solution/team_submission.py", line 686, in _row_price
+    p = max(0.3, ROW_PRICES[0] * (S[0] / need) ** 0.8)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'complex' and 'float'

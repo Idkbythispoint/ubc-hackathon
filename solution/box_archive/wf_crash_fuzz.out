@@ -1,0 +1,53 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_fuzz.py", line 43, in job
+    sc = {s.name: s for s in fs.load_public()}[name]
+                             ^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\fastsim.py", line 161, in load_public
+    return [load_scenario(f, name=n, ir_scale=ir) for n, f, ir, _ in PUBLIC]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\fastsim.py", line 152, in load_scenario
+    df = official().load_clean_csv(os.path.join(data_dir or DATA, filename))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\test.py", line 89, in load_clean_csv
+    df = pd.read_csv(io.StringIO("\n".join(lines)), on_bad_lines="skip")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\io\parsers\readers.py", line 1866, in read_csv
+    return _read(filepath_or_buffer, kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\io\parsers\readers.py", line 429, in _read
+    return parser.read(nrows)
+           ^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\io\parsers\readers.py", line 3061, in read
+    ) = self._engine.read(  # type: ignore[attr-defined]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\.venv\Lib\site-packages\pandas\io\parsers\c_parser_wrapper.py", line 297, in read
+    chunks = self._reader.read_low_memory(nrows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/parsers.pyx", line 1041, in pandas._libs.parsers.TextReader.read_low_memory
+  File "pandas/_libs/parsers.pyx", line 1182, in pandas._libs.parsers.TextReader._read_rows
+  File "pandas/_libs/parsers.pyx", line 1149, in pandas._libs.parsers.TextReader._tokenize_rows
+  File "pandas/_libs/parsers.pyx", line 1170, in pandas._libs.parsers.TextReader._check_tokenize_status
+  File "pandas/_libs/parsers.pyx", line 4400, in pandas._libs.parsers.raise_parser_error
+pandas.errors.ParserError: Error tokenizing data. C error: out of memory
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\wf_crash_fuzz.py", line 86, in <module>
+    res = pool.map(job, cases, chunksize=4)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\multiprocessing\pool.py", line 774, in get
+    raise self._value
+pandas.errors.ParserError: Error tokenizing data. C error: out of memory

@@ -1,0 +1,16 @@
+A: logged soc 77.917 -> -6.662, counter 1.1130 -> 5.3758
+   fastsim ours 59.96 [] | k_pow/k_fast/row_mode/price/sim-soc at lap start: L2 1.35/1.50/1/0.57/52.7; L5 1.35/1.50/1/0.20/43.3; L10 1.35/1.50/1/0.27/27.7; L15 1.35/1.50/0/0.27/16.0; L20 1.35/1.50/0/0.33/7.8; L22 1.35/1.50/0/0.40/6.3
+   REAL ours  PASS | time 1383.64->1384.14 soc 20.73->27.94 minV 409.09 events 59 F1 0.347 score 59.96 {'pace_45': 45.0, 'energy_25': 7.21, 'ergonomics_15': 7.75, 'auto_subtotal_85': 59.96}
+   REAL row0  PASS | time 1383.64->1383.86 soc 20.73->44.72 minV 419.40 events 34 F1 0.334 score 77.79 {'pace_45': 45.0, 'energy_25': 23.99, 'ergonomics_15': 8.8, 'auto_subtotal_85': 77.79}
+F1: logged soc 77.917 -> 2.020, counter 1.1130 -> 4.9382
+   fastsim ours 78.12 [] | k_pow/k_fast/row_mode/price/sim-soc at lap start: L2 1.35/1.50/1/0.57/53.0; L5 1.35/1.50/1/0.20/44.7; L10 1.35/1.50/1/0.27/30.7; L15 1.35/1.50/0/0.22/20.0; L20 1.35/1.50/0/0.31/11.9; L22 1.35/1.50/0/0.35/9.7
+   REAL ours  PASS | time 1383.64->1384.12 soc 26.44->31.33 minV 416.14 events 53 F1 0.361 score 78.12 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 8.12, 'auto_subtotal_85': 78.12}
+   REAL row0  PASS | time 1383.64->1383.76 soc 26.44->49.61 minV 421.93 events 22 F1 0.330 score 79.31 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 9.31, 'auto_subtotal_85': 79.31}
+F0: logged soc 77.917 -> 2.020, counter 0.0000 -> 3.8252
+   fastsim ours 79.40 [] | k_pow/k_fast/row_mode/price/sim-soc at lap start: L2 1.35/1.50/1/0.57/75.1; L5 1.35/1.50/0/0.22/66.7; L10 1.35/1.50/0/0.28/52.8; L15 1.35/1.50/0/0.20/42.1; L20 1.35/1.50/0/0.44/32.2; L22 1.35/1.50/0/0.61/29.0
+   REAL ours  PASS | time 1383.64->1383.76 soc 48.53->49.61 minV 421.93 events 20 F1 0.329 score 79.40 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 9.4, 'auto_subtotal_85': 79.4}
+   REAL row0  PASS | time 1383.64->1383.76 soc 48.53->49.61 minV 421.93 events 22 F1 0.330 score 79.31 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 9.31, 'auto_subtotal_85': 79.31}
+F3: logged soc 100.000 -> 2.020, counter 0.0000 -> 4.9382
+   fastsim ours 80.25 [] | k_pow/k_fast/row_mode/price/sim-soc at lap start: L2 1.35/1.50/1/0.69/96.4; L5 1.35/1.50/0/0.42/85.7; L10 1.35/1.50/0/0.49/67.7; L15 1.35/1.50/0/0.57/54.1; L20 1.35/1.50/0/1.21/40.4; L22 1.35/1.50/0/1.32/35.8
+   REAL ours  PASS | time 1383.64->1383.64 soc 33.99->33.99 minV 423.96 events 0 F1 0.322 score 80.25 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 10.25, 'auto_subtotal_85': 80.25}
+   REAL row0  PASS | time 1383.64->1383.64 soc 33.99->33.99 minV 423.96 events 2 F1 0.322 score 80.16 {'pace_45': 45.0, 'energy_25': 25.0, 'ergonomics_15': 10.16, 'auto_subtotal_85': 80.16}

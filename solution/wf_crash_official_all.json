@@ -1,0 +1,140 @@
+{
+  "strategy_file": "wf_crash_variant_all.py",
+  "weighted_auto_score_85": 76.9,
+  "scenarios_evaluated": 5,
+  "generated_plots": [
+    "solution/wf_crash_official_plots\\compare_ds1_unmanaged.png",
+    "solution/wf_crash_official_plots\\compare_ds2_lift_coast.png",
+    "solution/wf_crash_official_plots\\compare_ds3_hard_push.png",
+    "solution/wf_crash_official_plots\\compare_ds4_noisy_ir.png",
+    "solution/wf_crash_official_plots\\compare_ds5_time_optimal.png",
+    "solution/wf_crash_official_plots\\benchmark_summary_comparison.png"
+  ],
+  "scenarios": [
+    {
+      "scenario": "ds1_unmanaged",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1423.06,
+      "sim_time_s": 1424.35,
+      "orig_final_soc_pct": -1.84,
+      "final_soc_pct": 23.58,
+      "orig_min_voltage_v": 386.92,
+      "min_voltage_v": 432.65,
+      "max_power_kw": 51.3,
+      "orig_energy_kwh": 5.133,
+      "total_energy_kwh": 3.851,
+      "chatter_events": 1645,
+      "spatial_f1": 0.521,
+      "rebudget_rmse_kwh": 0.287,
+      "avg_step_ms": 0.9721,
+      "score_total": 73.65,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 3.65,
+        "auto_subtotal_85": 73.65
+      }
+    },
+    {
+      "scenario": "ds2_lift_coast",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1421.88,
+      "sim_time_s": 1424.71,
+      "orig_final_soc_pct": 29.81,
+      "final_soc_pct": 37.75,
+      "orig_min_voltage_v": 438.49,
+      "min_voltage_v": 446.63,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.538,
+      "total_energy_kwh": 3.138,
+      "chatter_events": 0,
+      "spatial_f1": 0.348,
+      "rebudget_rmse_kwh": 0.922,
+      "avg_step_ms": 0.0896,
+      "score_total": 80.43,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.43,
+        "auto_subtotal_85": 80.43
+      }
+    },
+    {
+      "scenario": "ds3_hard_push",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.2,
+      "sim_time_s": 1424.93,
+      "orig_final_soc_pct": 28.02,
+      "final_soc_pct": 47.2,
+      "orig_min_voltage_v": 446.17,
+      "min_voltage_v": 465.15,
+      "max_power_kw": 60.3,
+      "orig_energy_kwh": 3.628,
+      "total_energy_kwh": 2.661,
+      "chatter_events": 1756,
+      "spatial_f1": 0.784,
+      "rebudget_rmse_kwh": 0.964,
+      "avg_step_ms": 0.0799,
+      "score_total": 75.49,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 5.49,
+        "auto_subtotal_85": 75.49
+      }
+    },
+    {
+      "scenario": "ds4_noisy_ir",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.01,
+      "sim_time_s": 1425.0,
+      "orig_final_soc_pct": 29.78,
+      "final_soc_pct": 37.38,
+      "orig_min_voltage_v": 423.22,
+      "min_voltage_v": 431.36,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.539,
+      "total_energy_kwh": 3.156,
+      "chatter_events": 0,
+      "spatial_f1": 0.34,
+      "rebudget_rmse_kwh": 0.919,
+      "avg_step_ms": 0.0812,
+      "score_total": 80.38,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.38,
+        "auto_subtotal_85": 80.38
+      }
+    },
+    {
+      "scenario": "ds5_time_optimal",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.19,
+      "sim_time_s": 1424.18,
+      "orig_final_soc_pct": -2.39,
+      "final_soc_pct": 23.42,
+      "orig_min_voltage_v": 315.15,
+      "min_voltage_v": 427.74,
+      "max_power_kw": 49.68,
+      "orig_energy_kwh": 5.16,
+      "total_energy_kwh": 3.859,
+      "chatter_events": 2179,
+      "spatial_f1": 0.627,
+      "rebudget_rmse_kwh": 0.559,
+      "avg_step_ms": 0.0801,
+      "score_total": 74.39,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 4.39,
+        "auto_subtotal_85": 74.39
+      }
+    }
+  ]
+}

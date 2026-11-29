@@ -1,0 +1,3 @@
+clean     n 500 mean 65.69 gate fails 0 | lowest V 396.45 396.61 397.06 397.14 397.17 397.23 | stints below 395 V 0
+noise 4 A n 500 mean 64.74 gate fails 4 | lowest V 390.96 391.38 391.53 391.89 392.57 392.62 | stints below 395 V 35
+   fails: [(454568, np.str_('composite'), np.float64(0.784), 'volt', 391.89), (454591, np.str_('single'), np.float64(0.884), 'volt', 391.53), (454770, 'endgame', np.float64(0.728), 'volt', 390.96), (454832, np.str_('composite'), np.float64(0.745), 'volt', 391.38)]

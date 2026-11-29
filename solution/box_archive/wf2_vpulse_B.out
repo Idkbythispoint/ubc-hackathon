@@ -1,0 +1,41 @@
+seeds 446500..447999 n 1500
+== ALL (n 1500)
+   ship     mean 74.1430 pace 44.260 energy 24.242 chat 1.779 f1 3.862 dt 3.213 dt>3 616 maxdt 16.00 | fails 0 minV 399.4 minSoC 15.70
+   kad      mean 74.1558 pace 44.263 energy 24.242 chat 1.778 f1 3.872 dt 3.204 dt>3 561 maxdt 16.51 | fails 0 minV 399.4 minSoC 15.25
+   kad - ship: +0.0127 +- 0.0025 (5.0 SE) | 570 differ, worst -0.759 best +1.072 | per-stint minV change worst -1.57, final SoC change worst -1.55
+== pulse (ship n_row==0) (n 334)
+   ship     mean 78.8695 pace 44.893 energy 23.626 chat 7.979 f1 2.372 dt 2.894 dt>3 88 maxdt 10.89 | fails 0 minV 402.3 minSoC 15.70
+   kad      mean 78.9181 pace 44.909 energy 23.622 chat 7.978 f1 2.410 dt 2.851 dt>3 30 maxdt 10.75 | fails 0 minV 401.7 minSoC 15.25
+   kad - ship: +0.0486 +- 0.0081 (6.0 SE) | 334 differ, worst -0.551 best +1.072 | per-stint minV change worst -1.57, final SoC change worst -1.55
+== pulse & base>27 (n 265)
+   ship     mean 80.4028 pace 44.984 energy 25.000 chat 7.999 f1 2.419 dt 2.841 dt>3 74 maxdt 3.15 | fails 0 minV 404.2 minSoC 34.58
+   kad      mean 80.4569 pace 44.998 energy 25.000 chat 7.999 f1 2.460 dt 2.799 dt>3 14 maxdt 3.09 | fails 0 minV 404.1 minSoC 35.11
+   kad - ship: +0.0541 +- 0.0045 (12.1 SE) | 265 differ, worst -0.332 best +0.284 | per-stint minV change worst -1.24, final SoC change worst -0.93
+== pulse & base 23-27 (n 46)
+   ship     mean 77.9053 pace 44.994 energy 22.736 chat 7.994 f1 2.182 dt 2.736 dt>3 4 maxdt 3.06 | fails 0 minV 412.3 minSoC 30.66
+   kad      mean 77.9213 pace 44.998 energy 22.738 chat 7.994 f1 2.191 dt 2.684 dt>3 2 maxdt 3.04 | fails 0 minV 412.2 minSoC 30.76
+   kad - ship: +0.0160 +- 0.0348 (0.5 SE) | 46 differ, worst -0.551 best +0.894 | per-stint minV change worst -1.57, final SoC change worst -1.55
+== pulse & base<23 (n 23)
+   ship     mean 63.1313 pace 43.645 energy 9.574 chat 7.709 f1 2.203 dt 3.824 dt>3 10 maxdt 10.89 | fails 0 minV 402.3 minSoC 15.70
+   kad      mean 63.1822 pace 43.705 energy 9.515 chat 7.694 f1 2.269 dt 3.782 dt>3 14 maxdt 10.75 | fails 0 minV 401.7 minSoC 15.25
+   kad - ship: +0.0510 +- 0.0806 (0.6 SE) | 23 differ, worst -0.379 best +1.072 | per-stint minV change worst -0.63, final SoC change worst -0.55
+== row used (n 1166)
+   ship     mean 72.7891 pace 44.079 energy 24.418 chat 0.003 f1 4.290 dt 3.304 dt>3 528 maxdt 16.00 | fails 0 minV 399.4 minSoC 18.02
+   kad      mean 72.7916 pace 44.078 energy 24.420 chat 0.003 f1 4.291 dt 3.305 dt>3 531 maxdt 16.51 | fails 0 minV 399.4 minSoC 17.88
+   kad - ship: +0.0024 +- 0.0022 (1.1 SE) | 236 differ, worst -0.759 best +0.859 | per-stint minV change worst -1.35, final SoC change worst -1.37
+== kind single (n 331)
+   ship     mean 77.6525 pace 44.986 energy 24.804 chat 4.278 f1 3.585 dt 2.725 dt>3 68 maxdt 3.22 | fails 0 minV 404.0 minSoC 19.22
+   kad      mean 77.6809 pace 44.995 energy 24.804 chat 4.278 f1 3.604 dt 2.696 dt>3 6 maxdt 3.22 | fails 0 minV 404.0 minSoC 19.22
+   kad - ship: +0.0283 +- 0.0036 (7.8 SE) | 177 differ, worst -0.389 best +0.269 | per-stint minV change worst -1.57, final SoC change worst -1.55
+== kind composite (n 431)
+   ship     mean 73.8634 pace 44.622 energy 22.652 chat 2.905 f1 3.685 dt 3.036 dt>3 138 maxdt 10.93 | fails 0 minV 402.1 minSoC 15.70
+   kad      mean 73.8839 pace 44.621 energy 22.656 chat 2.904 f1 3.704 dt 3.027 dt>3 143 maxdt 11.09 | fails 0 minV 401.7 minSoC 15.25
+   kad - ship: +0.0205 +- 0.0069 (3.0 SE) | 264 differ, worst -0.551 best +1.072 | per-stint minV change worst -1.35, final SoC change worst -1.37
+== kind endgame (n 738)
+   ship     mean 72.7323 pace 43.724 energy 24.918 chat 0.000 f1 4.090 dt 3.535 dt>3 410 maxdt 16.00 | fails 0 minV 399.4 minSoC 18.02
+   kad      mean 72.7335 pace 43.725 energy 24.917 chat 0.000 f1 4.092 dt 3.534 dt>3 412 maxdt 16.51 | fails 0 minV 399.4 minSoC 17.88
+   kad - ship: +0.0012 +- 0.0027 (0.4 SE) | 129 differ, worst -0.759 best +0.859 | per-stint minV change worst -0.76, final SoC change worst -0.53
+== composite & pulse (n 157)
+   ship     mean 77.2308 pace 44.793 energy 22.077 chat 7.955 f1 2.406 dt 2.908 dt>3 26 maxdt 10.89 | fails 0 minV 402.3 minSoC 15.70
+   kad      mean 77.2745 pace 44.805 energy 22.069 chat 7.952 f1 2.448 dt 2.877 dt>3 30 maxdt 10.75 | fails 0 minV 401.7 minSoC 15.25
+   kad - ship: +0.0436 +- 0.0157 (2.8 SE) | 157 differ, worst -0.551 best +1.072 | per-stint minV change worst -1.24, final SoC change worst -0.93
