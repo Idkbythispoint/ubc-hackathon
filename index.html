@@ -80,6 +80,43 @@ code{font-family:var(--font-display);font-size:11px;color:var(--ink-2)}
 @keyframes breathe{0%,100%{box-shadow:0 0 4px 1px var(--accent-soft);opacity:.55}50%{box-shadow:0 0 20px 6px var(--accent-glow);opacity:1}}
 .grip{position:absolute;top:40px;width:70px;height:150px;background:var(--bg);border-radius:30px}.grip.l{left:-20px}.grip.r{right:-20px}
 footer{padding:0 18px 16px;color:var(--mut);font-size:12px}
+/* ---- model comparisons + driver interfaces (below the demo) ---- */
+.xsec{padding:var(--sp-5) 18px 6px}
+.xsec>h2{font:400 18px/1 var(--font-display);letter-spacing:.02em;text-transform:uppercase;margin:0 0 6px}
+.xsec>p{margin:0 0 var(--sp-4);max-width:900px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.mgrid{grid-template-columns:1fr}}
+.mcard{display:flex;flex-direction:column;gap:10px}
+.mcard .mnum{font:500 var(--label-size)/1 var(--font-ui);letter-spacing:var(--label-track);text-transform:uppercase;color:var(--mut)}
+.mcard h3{font:400 16px/1.25 var(--font-display);margin:4px 0 0;color:var(--ink)}
+.mcard .plans{font-size:12px;color:var(--ink-2)}
+.mcard canvas{height:96px;border-radius:var(--radius-sm);background:var(--bg-2);border:1px solid var(--hairline-2)}
+.mcard .rcap{font-size:11px;color:var(--mut);margin-top:-4px}
+.mcard table{font-size:12px}.mcard th,.mcard td{padding:5px 4px}
+.mcard td:first-child,.mcard th:first-child{text-align:left;font-family:var(--font-ui);color:var(--mut)}
+.mcard td:nth-child(2),.mcard th:nth-child(2){text-align:right;font-family:var(--font-display)}
+.mcard dl{margin:0;display:grid;gap:6px}.mcard dt{font:500 9px/1 var(--font-ui);letter-spacing:var(--label-track);text-transform:uppercase;color:var(--mut)}
+.mcard dd{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--radius-pill);border:1px solid var(--ink);font:500 9px/1.5 var(--font-ui);letter-spacing:var(--label-track);text-transform:uppercase;color:var(--ink);vertical-align:2px}
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
+.icard h3{font:400 16px/1.25 var(--font-display);margin:4px 0 8px}
+.flick{display:flex;align-items:center;gap:14px;margin:14px 0 6px}
+.flick i{width:34px;height:34px;border-radius:50%;background:var(--grey-4);flex:none;transition:none}
+.flick i.on{background:var(--accent);box-shadow:0 0 18px 4px var(--accent-glow)}
+.flick b{font:400 22px/1 var(--font-display)}.flick span{font-size:11px;color:var(--mut)}
+.chan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:6px 0 12px}
+.chan>div{border:1px solid var(--hairline-2);border-radius:var(--radius-sm);padding:10px 12px}
+.chan>div.hi{border-color:var(--ink);grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;align-items:start}
+.chan>div.hi figure{margin:0}.chan>div.hi img{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--hairline-2)}
+.chan>div.hi figcaption{font-size:11px;color:var(--mut);margin-top:4px}
+@media (max-width:520px){.chan>div.hi{grid-template-columns:1fr}}
+.igrid>.icard:first-child{align-self:start}
+.chan b{display:block;font:400 13px/1.3 var(--font-display);margin-bottom:4px}.chan p{margin:0;font-size:12px;color:var(--ink-2)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photos figure{margin:0}.photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--hairline-2)}
+.photos figcaption{font-size:11px;color:var(--mut);margin-top:4px}
+@media (max-width:900px){.igrid{grid-template-columns:1fr}}
 @media (max-width:1100px){main{grid-template-columns:1fr}}
 </style></head><body>
 <header>
@@ -132,6 +169,36 @@ footer{padding:0 18px 16px;color:var(--mut);font-size:12px}
   <div class="card"><h2>Final result (official test.py physics)</h2><div id="results"></div></div>
  </aside>
 </main>
+<section class="xsec" id="models">
+ <h2>Model comparisons</h2>
+ <p class="small mut">Four models, each built twice: a small neural network and the hand-built teacher it was copied from. "Official" is the judges' <code>test.py</code> on the five public stints with its perfect instant driver; the hidden stint is in none of these numbers. "Sim" is our own simulated driver on the same five stints, weighted as test.py, not the official score. Each render is one lap of ds1 from the neural car in the demo above: speed trace, with every lift cue shaded.</p>
+ <div class="mgrid" id="mgrid"></div>
+</section>
+<section class="xsec" id="interfaces">
+ <h2>Driver interfaces</h2>
+ <p class="small mut">How each model's lift cue reaches the person in the seat.</p>
+ <div class="igrid">
+  <div class="card icard"><div class="mnum mut small">Model 1</div><h3>Too fast to indicate in real time</h3>
+   <p class="small" style="color:var(--ink-2);margin:0">Model 1 plans for the scorer's perfect, instant driver. On ds1 it fires about 40 cue blocks a lap, and 584 of its 884 blocks last under half a second. No light, tone or buzz can be followed at that rate, so it has no driver interface.</p>
+   <div class="flick"><i id="flickLed"></i><div><b id="flickN">0</b><br><span>cue changes, replayed at 1× from ds1</span></div></div>
+   <p class="small mut" style="margin:0">The lamp above replays Model 1's real cue at real time.</p>
+  </div>
+  <div class="card icard"><div class="mnum mut small">Models 2, 3 and 4</div><h3>Light, sound and touch, together</h3>
+   <p class="small" style="color:var(--ink-2);margin:0 0 8px">These models hold every cue block for at least 6 rows (0.545 s), so a person can act on them. The rig sends each cue through several channels at once.</p>
+   <div class="chan">
+    <div><b>LED</b><p>LIFT and LOW BATT lamps on a panel behind the wheel, driven by an ESP32.</p></div>
+    <div><b>Sound</b><p>A tone on each cue, so the driver's eyes can stay on the track.</p></div>
+    <div><b>Physical</b><p>A cue the driver feels instead of having to look for.</p></div>
+    <div class="hi"><div><b>TENS indicator</b><p>Sends an electric signal to the tibialis anterior, the shin muscle that lifts the foot, to trigger a muscle-memory lift off the throttle. Much faster than standard indication.</p></div>
+     <figure><img src="assets/photos/tens.webp" alt="TENS unit in hand with an electrode pad on the leg" loading="lazy"><figcaption>TENS unit with an electrode pad on the leg.</figcaption></figure></div>
+   </div>
+   <div class="photos">
+    <figure><img src="assets/photos/hid-wheel.webp" alt="Racing wheel in front of a cardboard panel with LOW BATT and LIFT lamps" loading="lazy"><figcaption>Wheel with LOW BATT and LIFT lamps.</figcaption></figure>
+    <figure><img src="assets/photos/hid-wiring.webp" alt="ESP32 board and wiring mounted behind the cardboard lamp panel" loading="lazy"><figcaption>ESP32 and wiring behind the panel.</figcaption></figure>
+   </div>
+  </div>
+ </div>
+</section>
 <footer id="prov"></footer>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/":"./vendor/jsm/","three/addons/":"./vendor/jsm/","postprocessing":"./vendor/postprocessing.js","n8ao":"./vendor/n8ao.js"}}</script>
 <script src="race_data.js?v=nn1"></script>
@@ -351,5 +418,76 @@ $('connect').onclick = async () => {
 window.addEventListener('resize', () => { drawStatic(); frame(); });
 setInterval(() => { if (!playing && S) drawHID(S.cars.map(c => carState(c, raceT))); }, 100); // keep ESP32 fed while paused
 loadScenario();
+</script>
+<script>
+// Model comparisons + driver interfaces. Numbers from MODELS_PITCH.md; renders from window.RACE (ds1, neural cars).
+(() => {
+const R = window.RACE, TK = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+const M = [
+ { n: 1, id: 'm1n', title: 'High Chatter', plans: 'Perfect driver', submitted: true,
+   nn: ['nn_perfect.py', 'BC, then ES'], hb: ['team_submission.py', 'Hand-built (small net sets the lap-1 price)'],
+   off: [76.97, 76.92], good: [56.74, 58.54], typ: [51.46, 54.22], tired: [47.76, 48.41], chat: ['5,370', '5,608'],
+   blocks: '884 neural, 893 hand-built on ds1; about 40 a lap, 584 and 600 under 0.5 s',
+   rule: 'Row value = energy saved + lift-window credit minus price × seconds lost',
+   note: 'Best official score. Gains with the perfect driver, loses most with a real one.' },
+ { n: 2, id: 'm2n', title: 'Trained with Human Error', plans: 'Late driver who misses cues',
+   nn: ['nn_m2.py', 'BC + DAgger'], hb: ['model2_human.py', 'Hand-built'],
+   off: [75.81, 75.60], good: [74.34, 74.35], typ: [73.43, 73.66], tired: [71.97, 72.24], chat: ['2,449', '2,461'],
+   blocks: '457 to 458 on ds1; none under 0.5 s',
+   rule: 'Up to 30 blocks a lap, each at least 6 rows; blocks start early by the learned driver delay, at most 0.8 s',
+   note: 'Best with a late or tired human, and fewest gate failures on generated stints.' },
+ { n: 3, id: 'm3n', title: 'Anti Chatter with Perfect Driver', plans: 'Perfect driver, followable light',
+   nn: ['nn_m3.py', 'BC + DAgger, then ES (gen 72)'], hb: ['driver_mode_v2.py', 'Hand-built'],
+   off: [75.61, 75.34], good: [69.39, 69.81], typ: [63.87, 64.64], tired: [56.20, 57.15], chat: ['911 to 940', '911 to 940'],
+   blocks: '252 to 253 on ds1; about 11.5 a lap, none under 0.5 s',
+   rule: 'At most 12 blocks a lap; blocks and gaps at least 6 rows (0.545 s)',
+   note: 'A light a person can follow, for 1.36 official points less than Model 1 neural.' },
+ { n: 4, id: 'm4n', title: 'Anti Chatter and Imperfect Driver', plans: 'Late driver, followable light',
+   nn: ['nn_m4.py', 'BC + DAgger'], hb: ['model4_human.py', 'Hand-built'],
+   off: [75.36, 75.13], good: [73.32, 73.42], typ: [72.70, 72.83], tired: [71.89, 71.85], chat: ['911 to 940', '911 to 940'],
+   blocks: '252 to 253 on ds1; about 11.5 a lap, none under 0.5 s',
+   rule: "Model 3's block rules plus Model 2's driver-delay learning",
+   note: 'Followable light and late-driver planning: 71.89 with our tired driver, against 47.76 for Model 1 neural.' },
+];
+const f2 = v => typeof v === 'number' ? v.toFixed(2) : v;
+const row = (k, v) => `<tr><td>${k}</td><td>${f2(v[0])}</td><td>${f2(v[1])}</td></tr>`;
+document.getElementById('mgrid').innerHTML = M.map(m => `
+ <div class="card mcard">
+  <div><div class="mnum">Model ${m.n}${m.submitted ? '<span class="tag">Submitted</span>' : ''}</div><h3>${m.title}</h3><div class="plans">Plans for: ${m.plans}</div></div>
+  <canvas data-car="${m.id}" height="96"></canvas><div class="rcap" data-cap="${m.id}"></div>
+  <table><thead><tr><th></th><th>Neural</th><th>Hand-built</th></tr></thead><tbody>
+   ${row('Official (test.py)', m.off)}${row('Sim good', m.good)}${row('Sim typical', m.typ)}${row('Sim tired', m.tired)}${row('Chatter, 5 stints', m.chat)}
+  </tbody></table>
+  <dl><div><dt>Files</dt><dd><code>${m.nn[0]}</code> (${m.nn[1]}) · <code>${m.hb[0]}</code> (${m.hb[1]})</dd></div>
+   <div><dt>Key rule</dt><dd>${m.rule}</dd></div><div><dt>Cue blocks, 22 laps</dt><dd>${m.blocks}</dd></div>
+   <div><dt>Where it wins</dt><dd>${m.note}</dd></div></dl>
+ </div>`).join('');
+
+const S = R && R.scenarios.find(s => /ds1/.test(s.name)) || (R && R.scenarios[0]), LAP = 6;
+function drawRenders() {
+  if (!S) return;
+  const i0 = S.lap.indexOf(LAP), i1 = S.lap.lastIndexOf(LAP);
+  document.querySelectorAll('canvas[data-car]').forEach(cv => {
+    const c = S.cars.find(c => c.id === cv.dataset.car); if (!c) return;
+    const W = cv.clientWidth, H = 96, dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr;
+    const x = cv.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+    const sp = c.spd.slice(i0, i1 + 1), cue = c.cue.slice(i0, i1 + 1), n = sp.length;
+    const lo = Math.min(...sp) - 4, hi = Math.max(...sp) + 4, X = i => 6 + i / (n - 1) * (W - 12), Y = v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 30);
+    x.fillStyle = TK('accent-soft'); let blocks = 0, short = 0;     // lift blocks: shaded column + red tick on the strip
+    for (let i = 0; i < n; i++) if (cue[i] && !cue[i - 1]) { let j = i; while (j + 1 < n && cue[j + 1]) j++; blocks++; if ((j - i + 1) * 0.1 < 0.5) short++;
+      const a = X(i), b = Math.max(X(j + 1), a + 1.2); x.fillStyle = TK('accent-soft'); x.fillRect(a, 4, b - a, H - 22); x.fillStyle = TK('accent'); x.fillRect(a, H - 12, b - a, 6); i = j; }
+    x.strokeStyle = TK('hairline'); x.beginPath(); x.moveTo(6, H - 9); x.lineTo(W - 6, H - 9); x.stroke();
+    x.strokeStyle = TK('ink-2'); x.lineWidth = 1.4; x.beginPath(); sp.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke();
+    document.querySelector(`[data-cap="${c.id}"]`).textContent = `ds1 lap ${LAP}, neural: ${blocks} cue blocks, ${short} under 0.5 s`;
+  });
+}
+drawRenders(); addEventListener('resize', drawRenders);
+
+// Model 1 flicker lamp: replay m1n's cue on ds1 at 1x (0.1 s rows), looping over a 30 s window
+const m1 = S && S.cars.find(c => c.id === 'm1n'), led = document.getElementById('flickLed'), cnt = document.getElementById('flickN');
+if (m1) { const a = S.lap.indexOf(LAP), b = a + 300; let i = a, changes = 0;
+  setInterval(() => { const on = !!m1.cue[i]; if (on !== !!m1.cue[i - 1]) changes++; led.classList.toggle('on', on); cnt.textContent = changes;
+    if (++i > b) { i = a; changes = 0; } }, 100); }
+})();
 </script>
 <script type="module" src="view3d.js?v=nn1"></script></body></html>
