@@ -75,7 +75,7 @@ class LampFilter:
         if self.prev_dist is not None and not math.isnan(dist) and 0.2 < dist - self.prev_dist < 15.0:
             self.adv += 0.3 * ((dist - self.prev_dist) - self.adv)
         self.prev_dist = dist
-        clear = not (brake > 0.0) and not (radius < c["radius_min_m"])
+        clear = brake <= 0.0 and radius >= c["radius_min_m"]      # a missing (NaN) reading counts as not clear
         self.gap_rows = 0 if shown else self.gap_rows + 1
         k, m = c["brake_phase"]
         braking_phase = sum(self.brk_hist[-m:]) >= k

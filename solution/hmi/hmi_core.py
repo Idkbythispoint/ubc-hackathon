@@ -170,7 +170,7 @@ class Display:
             elif dist < self.prev_dist - 200.0:          # crossed the start line
                 self.known, self.this_pass = self.this_pass, []
         self.prev_dist = dist
-        clear = not (brake > 0.0) and not (radius < c["radius_min_m"])
+        clear = brake <= 0.0 and radius >= c["radius_min_m"]      # a missing (NaN) reading counts as not clear
         self.gap_rows = 0 if shown else self.gap_rows + 1
         k, m = c["brake_phase"]
         braking_phase = sum(self.brk_hist[-m:]) >= k

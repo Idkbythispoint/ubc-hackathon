@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 70afd18..aa9adbd 100644
+index 70afd18..8b89ff3 100644
 --- a/README.md
 +++ b/README.md
 @@ -20,6 +20,19 @@ Add one entry to `cars.json`, then re-run `build_race.py`:
@@ -15,9 +15,9 @@ index 70afd18..aa9adbd 100644
 +This strategy is tuned for the scorer: in low-charge stints it switches its cue row by row, and it keeps the cue on while the driver is already braking. With the page's plain rule (cue, no brake, radius ≥ 40 m) its lamp would come on 467 to 689 times per stint on ds1, ds3 and ds5, mostly for under 0.3 s. A car marked `"hmi": "filtered"` gets its lamp from `hmi_filter.py` instead, computed row by row during the build:
 +- Dark on the same frame the brake is touched or the radius drops under 40 m (unchanged).
 +- Lights only on a real instruction (`cue_reason` lift / row / derate / limp), not on "hold" frames, and not within 0.5 s of the last flash, mid-braking, or just before a tight corner or braking zone.
-+- Stays lit through gaps in the cue of up to 0.4 s.
++- Stays lit through gaps in the cue of up to 0.4 s, so it also stays on for up to 0.4 s after a cue ends if the road is still clear.
 +
-+Result: 163 to 308 flashes per stint on those three stints, 31 to 46 of them under 0.3 s, none while braking or in a tight corner. The HUD chip, wheel LEDs, coast strip on the road, **Next lift** and the ESP32 line all use this lamp. The simulated car still follows the raw cue, so every number and the points are unchanged. The filter only looks at past rows and the track map, so it could run live on the laptop feeding the ESP32. Cars without the key keep the plain rule.
++Result: 163 to 308 flashes per stint on those three stints, 31 to 46 of them under 0.3 s, none while braking or in a tight corner. The HUD chip, wheel LEDs, coast strip on the road, **Next lift** and the ESP32 line all use this lamp. The simulated car still follows the raw cue, so every number and the points are unchanged. For this car the strip on the road therefore marks where the lamp was lit, which on 37 to 697 rows per stint is not where the car coasted. The filter only looks at past rows and the track map, so it could run live on the laptop feeding the ESP32. Cars without the key keep the plain rule.
 +
  ## 3D view
  - **What's on screen:** the judges' `track.csv` layout and elevation, dressed in FS style: blue cones left, yellow right, kerbs, start gantry, grandstands. Braking zones are painted red. The **active car's lift & coast zones for the current lap** glow blue on the road.
@@ -31,7 +31,7 @@ index 70afd18..aa9adbd 100644
  
  ## What's real vs. presentation
 diff --git a/build_race.py b/build_race.py
-index 9d26e5d..3b37e61 100644
+index 9d26e5d..9831bc4 100644
 --- a/build_race.py
 +++ b/build_race.py
 @@ -10,6 +10,8 @@ Adds cars from cars.json. Output: web/race_data.js (open web/index.html).
@@ -43,14 +43,14 @@ index 9d26e5d..3b37e61 100644
  
  ap = argparse.ArgumentParser()
  ap.add_argument("--harness", required=True, help="folder containing test.py")
-@@ -88,7 +90,17 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
+@@ -88,7 +90,18 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
      orig = None
      for car in cars:
          t0 = time.time()
 -        tr, st = T.simulate_trace(df, track, fresh_step(car), ir_scale=ir)
 +        step_fn = fresh_step(car)
 +        lamp = None
-+        if car.get("hmi") == "filtered":
++        if car.get("hmi") == "filtered" and car.get("strategy"):
 +            # driver lamp from hmi_filter.py, computed row by row beside step() (see that file for the rules)
 +            lamp, filt, inner = [], LampFilter(track.corner_radius_m.values), step_fn
 +
@@ -59,14 +59,15 @@ index 9d26e5d..3b37e61 100644
 +                lamp.append(filt.update(tel, trk, o))
 +                return o
 +        tr, st = T.simulate_trace(df, track, step_fn, ir_scale=ir)
++        assert lamp is None or len(lamp) == n, "lamp filter saw %d rows, expected %d" % (len(lamp), n)
          tm = tr.time_s.values; soc = tr.soc_pct.values; vt = tr.bus_voltage_v.values; pw = tr.dc_power_kw.values
          # first hard-gate breach -> a real BMS would cut power here (the harness itself keeps going and scores 0)
          dnf = None; reason = None
-@@ -103,6 +115,7 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
+@@ -103,6 +116,7 @@ for name, fn, ir, w in T.PUBLIC_DATASETS:
          pts = official_points(base, summ, dnf is None, int(st.get("chatter_events", 0)), float(st.get("spatial_f1", 0)))
          sc["cars"].append({
              "id": car["id"],
-+            **({"lamp": lamp} if lamp is not None and len(lamp) == n else {}),
++            **({"lamp": lamp} if lamp is not None else {}),
              "t": [round(float(v), 2) for v in tm],
              "soc": [round(float(v), 2) for v in soc],
              "v": [round(float(v), 1) for v in vt],
@@ -86,9 +87,18 @@ index fa0b904..dc56cc4 100644
    ]
  }
 diff --git a/web/index.html b/web/index.html
-index 9a0ad03..4389b1c 100644
+index 9a0ad03..efb2ff5 100644
 --- a/web/index.html
 +++ b/web/index.html
+@@ -105,7 +105,7 @@ footer{padding:0 18px 16px;color:var(--mut);font-size:12px}
+       <div class="stat"><small>SoC</small><b id="hudSoc"></b></div><div class="stat"><small>V</small><b id="hudV"></b></div></div>
+      <div class="hudrow"><span id="hudCue" class="cuechip push">PUSH</span><div class="stat delta"><small id="hudGapLbl">Δ baseline</small><b id="hudGap"></b></div></div></div>
+     <div id="camBtns"><button id="camChase" class="on">Chase cam</button><button id="camPov">Driver POV</button><span class="small mut" style="align-self:center">[C]</span></div>
+-    <div id="legend3d"><span><i class="lift"></i>active car's lift &amp; coast zones (this lap)</span><span><i class="brake"></i>braking zones</span><span><i class="ghost"></i>ghost</span></div>
++    <div id="legend3d"><span><i class="lift"></i>active car's lift lamp (this lap)</span><span><i class="brake"></i>braking zones</span><span><i class="ghost"></i>ghost</span></div>
+     <div id="wheelHud"><div class="wheel">
+       <div class="wleds"><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i></div>
+       <div class="wscreen"><div><small>km/h</small><b id="wSpd">0</b></div><div><small>MSG</small><b id="wMsg">PUSH</b></div><div><small>LAP</small><b id="wLap">1/22</b></div><div><small>SoC</small><b id="wSoc">100%</b></div></div>
 @@ -158,7 +158,8 @@ function prepCar(sc, c) {
    let vf = c.v[0], w = 0, hold = 0; const soc0 = c.soc[0];
    for (let i = 0; i < n; i++) {
