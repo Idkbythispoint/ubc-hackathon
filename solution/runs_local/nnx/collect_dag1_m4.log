@@ -1,7 +1,0 @@
-done 50 / 300  83s
-done 100 / 300  153s
-done 150 / 300  212s
-done 200 / 300  269s
-done 250 / 300  347s
-done 300 / 300  403s
-model m4 stints 300 rows 1086861  mean score 62.908  fails 14  agree 0.97841  416s

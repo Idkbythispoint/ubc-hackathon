@@ -1,6 +1,0 @@
-7 laps     never logged_laps 7 | real: SoC < 2.0% reserve (-24.25%) time 1416.82 soc -24.25 minV 462.25 ev 0 f1 0.000 total 0.00 | fast: soc time 1416.82 soc -24.25 minV 462.25 ev 0 total 0.0000
-7 laps     ours  logged_laps 7 | real: PASS time 1419.01 soc 3.50 minV 475.58 ev 577 f1 0.543 total 73.80 | fast: PASS time 1419.01 soc 3.50 minV 475.58 ev 577 total 73.8010
-hid_test_2 never logged_laps 21 | real: SoC < 2.0% reserve (1.98%); Voltage < 392.0V cutoff (329.5V) time 65.59 soc 1.98 minV 329.55 ev 0 f1 0.000 total 0.00 | fast: soc,volt time 65.59 soc 1.98 minV 329.55 ev 0 total 0.0000
-hid_test_2 ours  logged_laps 21 | real: PASS time 65.61 soc 99.50 minV 431.62 ev 3 f1 0.509 total 81.42 | fast: PASS time 65.61 soc 99.50 minV 431.62 ev 3 total 81.4187
-laps 9-22  never logged_laps 22 | real: SoC < 2.0% reserve (-2.20%); Voltage < 392.0V cutoff (297.5V) time 910.27 soc -2.20 minV 297.54 ev 0 f1 0.000 total 0.00 | fast: soc,volt time 910.27 soc -2.20 minV 297.54 ev 0 total 0.0000
-laps 9-22  ours  logged_laps 22 | real: PASS time 913.46 soc 17.92 minV 408.26 ev 1129 f1 0.563 total 68.78 | fast: PASS time 913.46 soc 17.92 minV 408.26 ev 1129 total 68.7847

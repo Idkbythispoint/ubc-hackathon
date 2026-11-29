@@ -1,4 +1,0 @@
-done 200 / 300  113s
-typical  teacher                n  100  mean 63.219 +- 1.358  fail runs 3 (V 3) min V 375.2  events 640.29  f1pts 2.713
-typical  bc                     n  100  mean 63.279 +- 1.359  fail runs 3 (V 3) min V 374.1  events 635.90  f1pts 2.707  diff vs teacher +0.059 +- 0.078
-typical  es                     n  100  mean 63.279 +- 1.359  fail runs 3 (V 3) min V 374.1  events 635.90  f1pts 2.707  diff vs teacher +0.059 +- 0.078

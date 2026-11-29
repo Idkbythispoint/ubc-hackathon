@@ -1,7 +1,0 @@
-laps 503
-no derate  n  495 | tab S 1.353 real S 1.294 (ratio 0.957) | tab T 0.089 real T 0.159 (diff +0.070)
-    price  1.6- 2.4 n  188 tab T 0.165 real T 0.223 | tab S 1.295 real S 1.235
-    price  2.4- 3.5 n  281 tab T 0.057 real T 0.134 | tab S 1.411 real S 1.349
-    price  3.5- 8.0 n   24 tab T -0.131 real T -0.035 | tab S 1.195 real S 1.181
-derate     n    8 | tab S 1.281 real S 2.319 (ratio 1.810) | tab T 0.001 real T 0.965 (diff +0.964)
-    price  2.4- 3.5 n    5 tab T 0.193 real T 1.200 | tab S 1.753 real S 2.777

@@ -1,5 +1,0 @@
-ds2_lift_coast: 67 approaches, 162540 candidate blocks
-submission: total 80.441 f1 2.441 chatter 8.00 dt +2.96 TP 1860 FP 804
-K 1 cost 0.045: best total 80.773 (+0.332) at lam 17.55 | pace 45.00 ch 8.00 f1 2.773 events 0 dt +2.06 (est 2.06) blocks 65 TP 2307 FP 1335
-K 2 cost 0.045: best total 80.914 (+0.473) at lam 14.44 | pace 45.00 ch 8.00 f1 2.914 events 0 dt +2.36 (est 2.35) blocks 84 TP 2431 FP 1245
-K 3 cost 0.045: best total 80.914 (+0.473) at lam 14.44 | pace 45.00 ch 8.00 f1 2.914 events 0 dt +2.36 (est 2.35) blocks 84 TP 2431 FP 1245

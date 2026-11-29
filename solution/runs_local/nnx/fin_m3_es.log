@@ -1,6 +1,0 @@
-done 200 / 400  124s
-done 400 / 400  245s
-perfect  es                     n  100  mean 70.046 +- 0.565  fail runs 0 (V 0) min V 401.5  events 258.65  f1pts 3.040
-good     es                     n  100  mean 61.375 +- 1.405  fail runs 4 (V 4) min V 383.6  events 247.71  f1pts 2.832
-typical  es                     n  100  mean 55.074 +- 1.488  fail runs 5 (V 5) min V 383.9  events 245.37  f1pts 2.781
-tired    es                     n  100  mean 47.675 +- 1.488  fail runs 5 (V 5) min V 386.5  events 237.98  f1pts 2.767

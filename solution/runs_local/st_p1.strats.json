@@ -1,4 +1,0 @@
-{"haP":{"file":"st_ha_r2.py","cfg":{"obs":"pedal"},"pedal":1},
- "haP_pw3":{"file":"st_ha_r2.py","cfg":{"obs":"pedal","sh_pw":3.0},"pedal":1},
- "haP_pw3rc":{"file":"st_ha_r2.py","cfg":{"obs":"pedal","sh_pw":3.0,"recue":2},"pedal":1},
- "haP_lc08":{"file":"st_ha_r2.py","cfg":{"obs":"pedal","lead_cap":0.8},"pedal":1}}

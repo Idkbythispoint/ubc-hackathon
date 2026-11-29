@@ -1,6 +1,0 @@
-ds2+ds1  seam jump +1.90 kWh, no-cue finish -5.5 % | before: FAIL['soc'] soc 0.81 minV 397 ev 72 score 0.0 kpow 0.91 derate 233 | now: ok soc 6.73 minV 413 ev 850 score 60.3 kpow 0.89 derate 5 |
-ds1+ds5  seam jump +0.00 kWh, no-cue finish -20.1 % | before: FAIL['soc'] soc 1.72 minV 398 ev 110 score 0.0 kpow 1.09 derate 713 | now: ok soc 7.69 minV 402 ev 1826 score 73.9 kpow 0.96 derate 36 |
-ds3+ds5  seam jump +0.00 kWh, no-cue finish -3.2 % | before: ok soc 5.40 minV 401 ev 22 score 56.1 kpow 0.98 derate 110 | now: ok soc 22.72 minV 427 ev 2056 score 74.6 kpow 0.90 derate 0 |
-ds5+ds1  seam jump +1.05 kWh, no-cue finish -4.9 % | before: FAIL['soc'] soc 1.83 minV 403 ev 17 score 0.0 kpow 0.90 derate 14 | now: ok soc 19.54 minV 427 ev 2048 score 73.5 kpow 0.85 derate 0 |
-ds4+ds1  seam jump +1.90 kWh, no-cue finish -5.6 % | before: ok soc 8.29 minV 411 ev 55 score 48.2 kpow 0.86 derate 393 | now: ok soc 9.57 minV 403 ev 593 score 61.0 kpow 0.87 derate 195 |
-ds2+ds5  seam jump +0.85 kWh, no-cue finish -3.0 % | before: ok soc 5.36 minV 400 ev 39 score 53.6 kpow 0.98 derate 108 | now: ok soc 13.53 minV 417 ev 1073 score 64.9 kpow 0.93 derate 0 |

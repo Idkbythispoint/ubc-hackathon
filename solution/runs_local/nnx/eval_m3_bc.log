@@ -1,2 +1,0 @@
-perfect  teacher                n   60  mean 70.932 +- 0.715  fail runs 0 (V 0) min V 401.3  events 266.20  f1pts 3.014
-perfect  bc                     n   60  mean 69.225 +- 0.985  fail runs 0 (V 0) min V 401.5  events 259.95  f1pts 3.086  diff vs teacher -1.707 +- 0.953

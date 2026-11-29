@@ -1,3 +1,0 @@
-n 8  default 76.341  pulse 68.559  k1 74.529  k3 74.151  k5 73.530  k7 72.693  k9 71.464  k11 70.002  k13 68.508  k15 67.158  k17 65.806
-oracle best of pulse/switch-k 76.359 (regret of default 0.018)
-fails: default 0 pulse 0 switch 0

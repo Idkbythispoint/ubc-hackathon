@@ -1,8 +1,0 @@
-ds4_noisy_ir: 67 approaches, window rows 8005
-submission: total 80.43 f1 2.431 chatter 8.00 dt +2.88 TP 1848 FP 790
-  single lam 14.40: total 80.82 pace 44.93 en 25.00 ch 8.00 f1 2.894 events 0 dt +3.05 (est 3.05) TP 2361 FP 1056 pairs 0 *
-best single: 80.82 at lam 15.0
-  pair   lam 11.84: total 80.78 pace 44.79 en 25.00 ch 8.00 f1 2.987 events 0 dt +3.14 (est 3.14) TP 2526 FP 1310 pairs 18 *
-  pair   lam 12.31: total 80.79 pace 44.80 en 25.00 ch 8.00 f1 2.986 events 0 dt +3.13 (est 3.13) TP 2531 FP 1329 pairs 18 *
-  pair   lam 12.80: total 80.95 pace 44.98 en 25.00 ch 8.00 f1 2.971 events 0 dt +3.01 (est 3.01) TP 2523 FP 1360 pairs 19 *
-best pair: 80.95 at lam 12.8

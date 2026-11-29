@@ -1,9 +1,0 @@
-done 50 / 440  32s
-done 100 / 440  53s
-done 150 / 440  74s
-done 200 / 440  96s
-done 250 / 440  116s
-done 300 / 440  136s
-done 350 / 440  158s
-done 400 / 440  179s
-model m4 stints 440 rows 1580936  mean score 61.681  fails 30  agree 1.00000  209s

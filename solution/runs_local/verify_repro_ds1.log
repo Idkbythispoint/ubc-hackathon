@@ -1,6 +1,0 @@
-ds1_unmanaged | settings (best price per c, slack, drop) | total | pace energy ergonomics | events | blocks/lap | median block s | median gap s | blocks<0.5s | gaps<0.5s | F1
-  c 0.020 slack   20 drop 0.06 match  6: p 3.0 |  72.47 | 44.92 25.00 2.55 |   348 |  11.3 |  1.66 |  2.48 |   12 |    3 | 0.364
-
-real	0m10.694s
-user	0m0.015s
-sys	0m0.000s

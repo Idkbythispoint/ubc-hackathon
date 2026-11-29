@@ -1,7 +1,0 @@
-stints 65 with row-mode lap starts 51 exceptions 0
-smallest S[0] at a row-mode lap start: min 0.53753  p1 0.79122  median 2.41326
-(-1, 'ds1_unmanaged', 0.5375338568265831, True, [])
-(310258, 'endgame', 1.0449046780700022, True, [])
-(310229, np.str_('single'), 1.1235689464736105, True, [])
-(310253, np.str_('single'), 1.1301692220258048, True, [])
-(-3, 'ds3_hard_push', 1.2014416145715694, True, [])

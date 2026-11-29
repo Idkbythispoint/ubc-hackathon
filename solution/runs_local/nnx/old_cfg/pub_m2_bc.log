@@ -1,8 +1,0 @@
-perfect  teacher                n    1  mean 75.967 +- 0.000  fail runs 0 (V 0) min V 425.0  events 472.80  f1pts 3.278
-perfect  bc                     n    1  mean 75.868 +- 0.000  fail runs 0 (V 0) min V 425.0  events 466.20  f1pts 3.297  diff vs teacher -0.099 +- 0.000
-good     teacher                n    5  mean 74.108 +- 0.079  fail runs 0 (V 0) min V 420.7  events 478.44  f1pts 2.631
-good     bc                     n    5  mean 74.114 +- 0.061  fail runs 0 (V 0) min V 421.8  events 477.20  f1pts 2.625  diff vs teacher +0.005 +- 0.060
-typical  teacher                n    5  mean 73.431 +- 0.062  fail runs 0 (V 0) min V 420.1  events 478.80  f1pts 2.483
-typical  bc                     n    5  mean 73.559 +- 0.064  fail runs 0 (V 0) min V 420.3  events 478.24  f1pts 2.495  diff vs teacher +0.127 +- 0.091
-tired    teacher                n    5  mean 71.915 +- 0.171  fail runs 0 (V 0) min V 421.8  events 473.52  f1pts 2.349
-tired    bc                     n    5  mean 72.151 +- 0.111  fail runs 0 (V 0) min V 421.4  events 473.60  f1pts 2.337  diff vs teacher +0.236 +- 0.190

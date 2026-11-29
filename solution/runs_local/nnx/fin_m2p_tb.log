@@ -1,9 +1,0 @@
-done 200 / 600  104s
-done 400 / 600  206s
-done 600 / 600  311s
-good     teacher                n  100  mean 64.945 +- 1.043  fail runs 1 (V 1) min V 391.6  events 632.89  f1pts 2.856
-good     bc                     n  100  mean 65.014 +- 1.034  fail runs 1 (V 1) min V 391.4  events 633.29  f1pts 2.853  diff vs teacher +0.069 +- 0.056
-typical  teacher                n  100  mean 63.034 +- 1.259  fail runs 2 (V 2) min V 386.8  events 628.90  f1pts 2.671
-typical  bc                     n  100  mean 63.589 +- 1.088  fail runs 1 (V 1) min V 388.7  events 629.87  f1pts 2.704  diff vs teacher +0.556 +- 0.572
-tired    teacher                n  100  mean 61.148 +- 1.291  fail runs 2 (V 2) min V 384.8  events 619.02  f1pts 2.510
-tired    bc                     n  100  mean 61.026 +- 1.285  fail runs 2 (V 2) min V 386.3  events 620.51  f1pts 2.514  diff vs teacher -0.122 +- 0.094

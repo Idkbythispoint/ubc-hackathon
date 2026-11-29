@@ -1,4 +1,0 @@
-PHASE5 rows 3140, PHASE4 rows 5012
-official CLI: {'failure_reason': 'PASS', 'orig_time_s': 1422.34, 'sim_time_s': 1425.62, 'orig_final_soc_pct': -2.06, 'final_soc_pct': 26.63, 'min_voltage_v': 402.74, 'max_power_kw': 65.76, 'chatter_events': 1842, 'spatial_f1': 0.698, 'rebudget_rmse_kwh': 0.54, 'avg_step_ms': 0.041, 'score_total': 74.47, 'score_breakdown': {'pace_45': 44.58, 'energy_25': 25.0, 'ergonomics_15': 4.88, 'auto_subtotal_85': 74.47}}
-fastsim     : total 74.4663 soc 26.6266 base -2.0551 minV 402.7424 events 1842 f1 0.6977 fails []
-plots: ['benchmark_summary_comparison.png', 'compare_hidden_stress_22lap.png']

@@ -1,1 +1,0 @@
-[{"name": "ds5_time_optimal", "cfg": {"p": 2.6, "c": 0.02, "slack": 20.0, "match": 6, "drop": 9.9}, "total": 68.78, "parts": [45.0, 20.79, 2.99], "events": 296, "f1": 0.428, "blocks": 10.0, "med_on": 2.1734999999999998, "med_gap": 2.484, "short_on": 1, "short_gap": 3}]

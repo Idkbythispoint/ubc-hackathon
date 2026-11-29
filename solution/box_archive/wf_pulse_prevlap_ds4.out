@@ -1,6 +1,0 @@
-ds4_noisy_ir base 29.8 policy total 80.38 f1 2.38 dt +2.99
-lam 0.120 hind 80.08 f1 3.03 dt +3.63 | prev 74.48 f1 2.56 dt +7.05 | memo 78.43 f1 2.88 dt +4.63
-lam 0.140 hind 80.75 f1 2.75 dt +1.65 | prev 76.46 f1 2.31 dt +5.57 | memo 80.52 f1 2.52 dt +2.35
-lam 0.160 hind 80.50 f1 2.50 dt +0.22 | prev 78.16 f1 2.09 dt +4.28 | memo 80.28 f1 2.28 dt +1.25
-lam 0.180 hind 80.35 f1 2.35 dt -0.49 | prev 79.13 f1 1.93 dt +3.54 | memo 80.13 f1 2.13 dt +0.55
-lam 0.200 hind 80.16 f1 2.16 dt -1.29 | prev 79.74 f1 1.74 dt +2.90 | memo 79.95 f1 1.95 dt -0.18

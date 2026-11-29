@@ -1,4 +1,0 @@
-{} PUBLIC [73.65, 80.43, 75.49, 80.38, 74.39] weighted 76.90
-   std      n 1500 mean 73.87 | fails 0 (soc 0, volt 0) | min final SoC 11.34 min V 399.6 | base SoC min -7.8 med -1.3 | mean chatter 1476
-   extreme  n  700 mean 71.85 | fails 0 (soc 0, volt 0) | min final SoC 13.24 min V 398.9 | base SoC min -14.2 med -8.2 | mean chatter 1813
-   noise    n  700 mean 73.80 | fails 0 (soc 0, volt 0) | min final SoC 11.77 min V 395.3 | base SoC min -7.8 med -1.3 | mean chatter 1486

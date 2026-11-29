@@ -1,6 +1,0 @@
-hid_test_1_nominal_push.csv: cue on 27.3% of rows, 10 pulses, shortest 1 rows | cue while brake>0: 79 | cue with radius<40: 75 | derate rows 0 | price 0.44
-   pulses (lap m): [(2, 2), (81, 116), (203, 333), (823, 922), (63, 114), (199, 331), (816, 919), (75, 116), (203, 329), (819, 923)]
-hid_test_2_low_soc_sag.csv: cue on 49.7% of rows, 12 pulses, shortest 11 rows | cue while brake>0: 131 | cue with radius<40: 133 | derate rows 16 | price 0.40
-   pulses (lap m): [(2, 128), (203, 472), (481, 557), (823, 922), (63, 131), (207, 471), (479, 553), (821, 919), (75, 129), (203, 473), (481, 558), (819, 923)]
-hid_test_3_noisy_chatter.csv: cue on 23.8% of rows, 10 pulses, shortest 1 rows | cue while brake>0: 71 | cue with radius<40: 65 | derate rows 0 | price 0.70
-   pulses (lap m): [(2, 2), (81, 120), (203, 301), (823, 922), (63, 118), (207, 300), (821, 919), (75, 120), (203, 302), (819, 923)]

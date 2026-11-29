@@ -1,7 +1,0 @@
-base     mean 74.005 fails 0 minV 400.5 minSoC 19.04
-fast15   mean 73.899 fails 0 minV 400.5 minSoC 19.04
-fast15   minus base: -0.106 +- 0.075 (paired SE), 9 differ, worst -7.87 best +0.63
-     single    n 31 +0.000 +- 0.000
-     composite n 40 -0.455 +- 0.275
-     endgame   n 79 +0.029 +- 0.013
-     differing: [(356305, 'endgame', 0.09, -2.6), (356310, np.str_('endgame'), 0.4, -2.2), (356312, np.str_('composite'), -7.55, 31.7), (356331, 'endgame', 0.63, -4.2), (356357, 'endgame', 0.11, -3.4), (356364, np.str_('composite'), -2.78, 53.7), (356390, np.str_('endgame'), 0.54, -2.4), (356432, np.str_('endgame'), 0.48, -5.9), (356442, np.str_('composite'), -7.87, 23.4)]

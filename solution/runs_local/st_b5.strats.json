@@ -1,7 +1,0 @@
-{"lc08":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8}},
- "pw4s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"sh_pw":4.0,"sh_where":"shield","sh_arm":15.0}},
- "pw5s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"sh_pw":5.0,"sh_where":"shield","sh_arm":15.0}},
- "pw4s_a15_h8":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"sh_pw":4.0,"sh_where":"shield","sh_arm":15.0,"sh_hard":8.0}},
- "pw5s_a10":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"sh_pw":5.0,"sh_where":"shield","sh_arm":10.0}},
- "m2_pw4s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"nmax":30,"maxb":30,"sh_pw":4.0,"sh_where":"shield","sh_arm":15.0}},
- "m2_pw5s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"energy","lead_cap":0.8,"nmax":30,"maxb":30,"sh_pw":5.0,"sh_where":"shield","sh_arm":15.0}}}

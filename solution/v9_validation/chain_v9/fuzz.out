@@ -1,3 +1,0 @@
-{"case": ["ds1_unmanaged", "tel", "speed_kmh", "huge", 0.05, 418074], "n_err": 0, "first_err": [], "badout": 0, "nan_state": ["saved_kwh", "saved_at_lap", "lap_E0", "e_base", "proj_b"], "total": 34.31, "fails": [], "min_v": 432.5, "soc": 23.86}
-{"case": ["ds2_lift_coast", "tel", "speed_kmh", "huge", 0.05, 418410], "n_err": 0, "first_err": [], "badout": 0, "nan_state": ["saved_kwh", "saved_at_lap", "lap_E0", "e_base", "proj_b"], "total": 57.21, "fails": [], "min_v": 452.4, "soc": 43.53}
-cases 672  with exceptions 0  bad outputs 0  nan-state 2  gate failures 0
