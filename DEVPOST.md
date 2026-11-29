@@ -25,7 +25,7 @@ We trained four neural networks to make that call, each for a different driver. 
 | ds4 noisy, high resistance | 80.46 |
 | ds5 time optimal | 74.46 |
 
-The file we submitted, `team_submission.py`, is the hand-built Model 1 that the network learned from. It scores 76.92 on the same stints.
+The file we submitted, `team_submission.py`, is the hand-built Model 1 that the network learned from. It scores 76.92 on the same stints. The network trained partly on rows from these public stints, so its 76.97 is in-sample. On 300 held-out stints we generated, it beat the hand-built version by 0.125 points (plus or minus 0.014). We found that gain after the submission was frozen, so the hand-built file stayed as the entry.
 
 ## How we built it
 
@@ -71,7 +71,7 @@ We also built a driver display. The lamp goes dark the moment the brake is touch
 
 ## What we learned
 
-- A small network copied from a good teacher, then tuned on the real score, can match or beat the teacher.
+- A small network copied from a good teacher, then tuned on the score, can beat the teacher by a small margin: 0.125 points on 300 held-out generated stints for Model 1.
 - A scorer that assumes a perfect driver rewards cues no human can follow. Planning for the human costs official points and wins them back once a person drives.
 
 ## What's next for this project
