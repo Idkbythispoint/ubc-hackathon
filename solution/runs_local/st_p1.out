@@ -1,0 +1,24 @@
+800 jobs, 4 workers
+done 50 / 800  65s
+done 100 / 800  117s
+done 150 / 800  174s
+done 200 / 800  226s
+done 250 / 800  282s
+done 300 / 800  339s
+done 350 / 800  399s
+done 400 / 800  458s
+done 450 / 800  528s
+done 500 / 800  586s
+done 550 / 800  646s
+done 600 / 800  702s
+done 650 / 800  766s
+done 700 / 800  823s
+done 750 / 800  883s
+done 800 / 800  943s
+typical   haP            mean  65.10 se 1.12 n 200 | fails 9
+typical   haP_lc08       mean  65.31 se 1.12 n 200 | fails 9
+typical   haP_pw3        mean  61.82 se 0.84 n 200 | fails 2
+typical   haP_pw3rc      mean  61.80 se 0.85 n 200 | fails 2
+paired typical   haP_lc08 - haP: +0.212 +- 0.024 (n 200)
+paired typical   haP_pw3 - haP: -3.272 +- 0.772 (n 200)
+paired typical   haP_pw3rc - haP: -3.292 +- 0.772 (n 200)

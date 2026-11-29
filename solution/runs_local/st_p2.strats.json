@@ -1,0 +1,4 @@
+{"haP_lc08":{"file":"st_ha_r3.py","cfg":{"obs":"pedal","lead_cap":0.8},"pedal":1},
+ "haP_pw3s_lc":{"file":"st_ha_r3.py","cfg":{"obs":"pedal","lead_cap":0.8,"sh_pw":3.0,"sh_where":"shield"},"pedal":1},
+ "haP_pw3s_lc_rc":{"file":"st_ha_r3.py","cfg":{"obs":"pedal","lead_cap":0.8,"sh_pw":3.0,"sh_where":"shield","recue":2},"pedal":1},
+ "haP_pw2s_lc":{"file":"st_ha_r3.py","cfg":{"obs":"pedal","lead_cap":0.8,"sh_pw":2.0,"sh_where":"shield"},"pedal":1}}

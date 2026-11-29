@@ -1,0 +1,18 @@
+80 jobs, 4 workers
+done 50 / 80  34s
+done 80 / 80  54s
+typical   nn_m3          54.78 74.20 61.28 73.25 55.03 | weighted  63.81 | fails 0
+typical   nn_m3_bc       56.31 74.23 61.93 73.42 56.38 | weighted  64.54 | fails 0
+typical   nn_m4_es_attempt 69.03 79.72 73.22 79.58 64.67 | weighted  73.32 | fails 0
+typical   nn_m4          68.39 79.72 72.64 79.70 64.36 | weighted  73.04 | fails 0
+typical   nn_m2          68.28 79.69 72.98 79.60 66.07 | weighted  73.41 | fails 0
+typical   nn_m2_es_attempt 68.23 79.72 73.30 79.50 66.31 | weighted  73.50 | fails 0
+typical   nn_m2_pedal_bc 68.31 79.71 73.02 79.70 66.11 | weighted  73.46 | fails 0
+typical   nn_m4_pedal_bc 68.11 79.71 72.42 79.67 64.63 | weighted  72.98 | fails 0
+paired typical   nn_m3_bc - nn_m3: +0.748 +- 0.225 (n 10)
+paired typical   nn_m4_es_attempt - nn_m3: +9.536 +- 1.049 (n 10)
+paired typical   nn_m4 - nn_m3: +9.255 +- 0.957 (n 10)
+paired typical   nn_m2 - nn_m3: +9.615 +- 1.014 (n 10)
+paired typical   nn_m2_es_attempt - nn_m3: +9.704 +- 1.022 (n 10)
+paired typical   nn_m2_pedal_bc - nn_m3: +9.661 +- 1.005 (n 10)
+paired typical   nn_m4_pedal_bc - nn_m3: +9.198 +- 0.929 (n 10)

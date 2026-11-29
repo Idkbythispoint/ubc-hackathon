@@ -1,0 +1,13 @@
+done 200 / 240  113s
+perfect  teacher                n    1  mean 75.601 +- 0.000  fail runs 0 (V 0) min V 424.2  events 492.20  f1pts 3.312
+perfect  bc                     n    1  mean 75.814 +- 0.000  fail runs 0 (V 0) min V 424.8  events 489.80  f1pts 3.321  diff vs teacher +0.213 +- 0.000
+perfect  es_last                n    1  mean 75.890 +- 0.000  fail runs 0 (V 0) min V 425.1  events 484.80  f1pts 3.268  diff vs teacher +0.289 +- 0.000
+good     teacher                n    5  mean 74.292 +- 0.059  fail runs 0 (V 0) min V 422.0  events 506.48  f1pts 2.714
+good     bc                     n    5  mean 74.314 +- 0.054  fail runs 0 (V 0) min V 422.6  events 505.68  f1pts 2.717  diff vs teacher +0.023 +- 0.052
+good     es_last                n    5  mean 74.291 +- 0.039  fail runs 0 (V 0) min V 422.9  events 503.96  f1pts 2.706  diff vs teacher -0.001 +- 0.070
+typical  teacher                n    5  mean 73.630 +- 0.102  fail runs 0 (V 0) min V 421.6  events 498.56  f1pts 2.599
+typical  bc                     n    5  mean 73.450 +- 0.095  fail runs 0 (V 0) min V 420.8  events 498.04  f1pts 2.579  diff vs teacher -0.180 +- 0.088
+typical  es_last                n    5  mean 73.513 +- 0.078  fail runs 0 (V 0) min V 422.2  events 498.12  f1pts 2.560  diff vs teacher -0.117 +- 0.070
+tired    teacher                n    5  mean 72.290 +- 0.108  fail runs 0 (V 0) min V 422.1  events 494.76  f1pts 2.441
+tired    bc                     n    5  mean 72.105 +- 0.067  fail runs 0 (V 0) min V 421.9  events 495.36  f1pts 2.450  diff vs teacher -0.185 +- 0.111
+tired    es_last                n    5  mean 72.501 +- 0.088  fail runs 0 (V 0) min V 421.8  events 490.88  f1pts 2.397  diff vs teacher +0.210 +- 0.072

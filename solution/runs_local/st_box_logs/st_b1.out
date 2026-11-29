@@ -1,0 +1,96 @@
+3600 jobs, 40 workers
+done 50 / 3600  24s
+done 100 / 3600  46s
+done 150 / 3600  65s
+done 200 / 3600  83s
+done 250 / 3600  103s
+done 300 / 3600  122s
+done 350 / 3600  140s
+done 400 / 3600  157s
+done 450 / 3600  168s
+done 500 / 3600  186s
+done 550 / 3600  206s
+done 600 / 3600  225s
+done 650 / 3600  244s
+done 700 / 3600  268s
+done 750 / 3600  286s
+done 800 / 3600  307s
+done 850 / 3600  322s
+done 900 / 3600  345s
+done 950 / 3600  359s
+done 1000 / 3600  370s
+done 1050 / 3600  383s
+done 1100 / 3600  404s
+done 1150 / 3600  422s
+done 1200 / 3600  445s
+done 1250 / 3600  460s
+done 1300 / 3600  487s
+done 1350 / 3600  514s
+done 1400 / 3600  532s
+done 1450 / 3600  552s
+done 1500 / 3600  570s
+done 1550 / 3600  588s
+done 1600 / 3600  608s
+done 1650 / 3600  624s
+done 1700 / 3600  639s
+done 1750 / 3600  655s
+done 1800 / 3600  670s
+done 1850 / 3600  688s
+done 1900 / 3600  705s
+done 1950 / 3600  718s
+done 2000 / 3600  734s
+done 2050 / 3600  745s
+done 2100 / 3600  762s
+done 2150 / 3600  775s
+done 2200 / 3600  789s
+done 2250 / 3600  802s
+done 2300 / 3600  823s
+done 2350 / 3600  841s
+done 2400 / 3600  860s
+done 2450 / 3600  878s
+done 2500 / 3600  900s
+done 2550 / 3600  916s
+done 2600 / 3600  934s
+done 2650 / 3600  953s
+done 2700 / 3600  967s
+done 2750 / 3600  981s
+done 2800 / 3600  999s
+done 2850 / 3600  1015s
+done 2900 / 3600  1030s
+done 2950 / 3600  1044s
+done 3000 / 3600  1060s
+done 3050 / 3600  1077s
+done 3100 / 3600  1099s
+done 3150 / 3600  1116s
+done 3200 / 3600  1137s
+done 3250 / 3600  1150s
+done 3300 / 3600  1172s
+done 3350 / 3600  1186s
+done 3400 / 3600  1197s
+done 3450 / 3600  1209s
+done 3500 / 3600  1224s
+done 3550 / 3600  1235s
+done 3600 / 3600  1250s
+typical   haE            mean  65.59 se 0.82 n 300 | fails 10
+typical   sa1            mean  65.53 se 0.76 n 300 | fails 8
+typical   sl1            mean  55.21 se 0.68 n 300 | fails 0
+typical   sl15           mean  46.71 se 0.74 n 300 | fails 1
+typical   m4             mean  65.36 se 0.85 n 300 | fails 11
+typical   m4b20          mean  65.63 se 0.86 n 300 | fails 12
+typical   m6b20          mean  66.07 se 0.80 n 300 | fails 10
+typical   m3             mean  65.10 se 0.87 n 300 | fails 12
+typical   sl1sa1         mean  53.35 se 0.70 n 300 | fails 0
+typical   lc08           mean  65.94 se 0.82 n 300 | fails 10
+typical   sa2            mean  65.38 se 0.68 n 300 | fails 5
+typical   prior          mean  65.91 se 0.79 n 300 | fails 9
+paired typical   sa1 - haE: -0.063 +- 0.265 (n 300)
+paired typical   sl1 - haE: -10.379 +- 0.647 (n 300)
+paired typical   sl15 - haE: -18.888 +- 0.714 (n 300)
+paired typical   m4 - haE: -0.230 +- 0.190 (n 300)
+paired typical   m4b20 - haE: +0.032 +- 0.291 (n 300)
+paired typical   m6b20 - haE: +0.473 +- 0.412 (n 300)
+paired typical   m3 - haE: -0.494 +- 0.281 (n 300)
+paired typical   sl1sa1 - haE: -12.240 +- 0.679 (n 300)
+paired typical   lc08 - haE: +0.348 +- 0.027 (n 300)
+paired typical   sa2 - haE: -0.212 +- 0.432 (n 300)
+paired typical   prior - haE: +0.312 +- 0.193 (n 300)

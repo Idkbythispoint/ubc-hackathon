@@ -1,0 +1,140 @@
+{
+  "strategy_file": "team_submission.py",
+  "weighted_auto_score_85": 76.92,
+  "scenarios_evaluated": 5,
+  "generated_plots": [
+    "../solution/runs_local/verify_final/plots_m1s\\compare_ds1_unmanaged.png",
+    "../solution/runs_local/verify_final/plots_m1s\\compare_ds2_lift_coast.png",
+    "../solution/runs_local/verify_final/plots_m1s\\compare_ds3_hard_push.png",
+    "../solution/runs_local/verify_final/plots_m1s\\compare_ds4_noisy_ir.png",
+    "../solution/runs_local/verify_final/plots_m1s\\compare_ds5_time_optimal.png",
+    "../solution/runs_local/verify_final/plots_m1s\\benchmark_summary_comparison.png"
+  ],
+  "scenarios": [
+    {
+      "scenario": "ds1_unmanaged",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1423.06,
+      "sim_time_s": 1424.35,
+      "orig_final_soc_pct": -1.84,
+      "final_soc_pct": 23.63,
+      "orig_min_voltage_v": 386.92,
+      "min_voltage_v": 432.7,
+      "max_power_kw": 51.3,
+      "orig_energy_kwh": 5.133,
+      "total_energy_kwh": 3.849,
+      "chatter_events": 1647,
+      "spatial_f1": 0.522,
+      "rebudget_rmse_kwh": 0.287,
+      "avg_step_ms": 0.0394,
+      "score_total": 73.65,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 3.65,
+        "auto_subtotal_85": 73.65
+      }
+    },
+    {
+      "scenario": "ds2_lift_coast",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1421.88,
+      "sim_time_s": 1424.84,
+      "orig_final_soc_pct": 29.81,
+      "final_soc_pct": 37.56,
+      "orig_min_voltage_v": 438.49,
+      "min_voltage_v": 446.43,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.538,
+      "total_energy_kwh": 3.147,
+      "chatter_events": 0,
+      "spatial_f1": 0.349,
+      "rebudget_rmse_kwh": 0.917,
+      "avg_step_ms": 0.0368,
+      "score_total": 80.44,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.44,
+        "auto_subtotal_85": 80.44
+      }
+    },
+    {
+      "scenario": "ds3_hard_push",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.2,
+      "sim_time_s": 1424.92,
+      "orig_final_soc_pct": 28.02,
+      "final_soc_pct": 47.23,
+      "orig_min_voltage_v": 446.17,
+      "min_voltage_v": 465.18,
+      "max_power_kw": 60.3,
+      "orig_energy_kwh": 3.628,
+      "total_energy_kwh": 2.66,
+      "chatter_events": 1758,
+      "spatial_f1": 0.784,
+      "rebudget_rmse_kwh": 0.965,
+      "avg_step_ms": 0.0356,
+      "score_total": 75.49,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 5.49,
+        "auto_subtotal_85": 75.49
+      }
+    },
+    {
+      "scenario": "ds4_noisy_ir",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.01,
+      "sim_time_s": 1424.89,
+      "orig_final_soc_pct": 29.78,
+      "final_soc_pct": 37.44,
+      "orig_min_voltage_v": 423.22,
+      "min_voltage_v": 431.44,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.539,
+      "total_energy_kwh": 3.153,
+      "chatter_events": 0,
+      "spatial_f1": 0.347,
+      "rebudget_rmse_kwh": 0.923,
+      "avg_step_ms": 0.037,
+      "score_total": 80.43,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.43,
+        "auto_subtotal_85": 80.43
+      }
+    },
+    {
+      "scenario": "ds5_time_optimal",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.19,
+      "sim_time_s": 1424.21,
+      "orig_final_soc_pct": -2.39,
+      "final_soc_pct": 23.44,
+      "orig_min_voltage_v": 315.15,
+      "min_voltage_v": 427.76,
+      "max_power_kw": 49.68,
+      "orig_energy_kwh": 5.16,
+      "total_energy_kwh": 3.859,
+      "chatter_events": 2203,
+      "spatial_f1": 0.628,
+      "rebudget_rmse_kwh": 0.559,
+      "avg_step_ms": 0.0384,
+      "score_total": 74.4,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 4.4,
+        "auto_subtotal_85": 74.4
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+4200 jobs, 40 workers
+done 50 / 4200  27s
+done 100 / 4200  45s
+done 150 / 4200  61s
+done 200 / 4200  74s
+done 250 / 4200  88s
+done 300 / 4200  105s
+done 350 / 4200  121s
+done 400 / 4200  138s
+done 450 / 4200  154s
+done 500 / 4200  171s
+done 550 / 4200  189s
+done 600 / 4200  202s
+done 650 / 4200  217s
+done 700 / 4200  235s
+done 750 / 4200  250s
+done 800 / 4200  270s
+done 850 / 4200  286s
+done 900 / 4200  303s
+done 950 / 4200  318s
+done 1000 / 4200  334s
+done 1050 / 4200  350s
+done 1100 / 4200  368s
+done 1150 / 4200  383s
+done 1200 / 4200  400s
+done 1250 / 4200  417s
+done 1300 / 4200  434s
+done 1350 / 4200  451s
+done 1400 / 4200  466s
+done 1450 / 4200  480s
+done 1500 / 4200  497s
+done 1550 / 4200  513s
+done 1600 / 4200  530s
+done 1650 / 4200  545s
+done 1700 / 4200  564s
+done 1750 / 4200  578s
+done 1800 / 4200  592s
+done 1850 / 4200  610s
+done 1900 / 4200  628s
+done 1950 / 4200  645s
+done 2000 / 4200  667s
+done 2050 / 4200  681s
+done 2100 / 4200  697s
+done 2150 / 4200  714s
+done 2200 / 4200  732s
+done 2250 / 4200  750s
+done 2300 / 4200  765s
+done 2350 / 4200  781s
+done 2400 / 4200  796s
+done 2450 / 4200  814s
+done 2500 / 4200  830s
+done 2550 / 4200  847s
+done 2600 / 4200  863s
+done 2650 / 4200  878s
+done 2700 / 4200  894s
+done 2750 / 4200  912s
+done 2800 / 4200  933s
+done 2850 / 4200  949s
+done 2900 / 4200  966s
+done 2950 / 4200  977s
+done 3000 / 4200  996s
+done 3050 / 4200  1010s
+done 3100 / 4200  1026s
+done 3150 / 4200  1044s
+done 3200 / 4200  1063s
+done 3250 / 4200  1081s
+done 3300 / 4200  1098s
+done 3350 / 4200  1116s
+done 3400 / 4200  1131s
+done 3450 / 4200  1148s
+done 3500 / 4200  1165s
+done 3550 / 4200  1185s
+done 3600 / 4200  1199s
+done 3650 / 4200  1215s
+done 3700 / 4200  1231s
+done 3750 / 4200  1248s
+done 3800 / 4200  1267s
+done 3850 / 4200  1286s
+done 3900 / 4200  1302s
+done 3950 / 4200  1319s
+done 4000 / 4200  1333s
+done 4050 / 4200  1349s
+done 4100 / 4200  1371s
+done 4150 / 4200  1388s
+done 4200 / 4200  1403s
+typical   m2_pw4s_a15    mean  64.80 se 0.52 n 300 | fails 2
+typical   m2_pw5s_a15    mean  64.02 se 0.56 n 300 | fails 2
+typical   lc08           mean  63.86 se 0.89 n 300 | fails 14
+typical   pw4s_a15       mean  63.75 se 0.66 n 300 | fails 5
+typical   pw4s_a15_h8    mean  58.93 se 0.81 n 300 | fails 1
+typical   pw5s_a15       mean  63.38 se 0.61 n 300 | fails 3
+typical   pw5s_a10       mean  64.15 se 0.56 n 300 | fails 2
+tired     m2_pw4s_a15    mean  62.63 se 0.63 n 300 | fails 4
+tired     m2_pw5s_a15    mean  62.14 se 0.59 n 300 | fails 2
+tired     lc08           mean  61.46 se 1.03 n 300 | fails 20
+tired     pw4s_a15       mean  61.37 se 0.82 n 300 | fails 10
+tired     pw4s_a15_h8    mean  57.38 se 0.83 n 300 | fails 1
+tired     pw5s_a15       mean  61.09 se 0.76 n 300 | fails 7
+tired     pw5s_a10       mean  61.72 se 0.75 n 300 | fails 7
+paired typical   m2_pw5s_a15 - m2_pw4s_a15: -0.783 +- 0.284 (n 300)
+paired typical   lc08 - m2_pw4s_a15: -0.944 +- 0.671 (n 300)
+paired typical   pw4s_a15 - m2_pw4s_a15: -1.051 +- 0.440 (n 300)
+paired typical   pw4s_a15_h8 - m2_pw4s_a15: -5.878 +- 0.539 (n 300)
+paired typical   pw5s_a15 - m2_pw4s_a15: -1.426 +- 0.359 (n 300)
+paired typical   pw5s_a10 - m2_pw4s_a15: -0.656 +- 0.299 (n 300)
+paired tired     m2_pw5s_a15 - m2_pw4s_a15: -0.490 +- 0.272 (n 300)
+paired tired     lc08 - m2_pw4s_a15: -1.178 +- 0.743 (n 300)
+paired tired     pw4s_a15 - m2_pw4s_a15: -1.259 +- 0.446 (n 300)
+paired tired     pw4s_a15_h8 - m2_pw4s_a15: -5.251 +- 0.501 (n 300)
+paired tired     pw5s_a15 - m2_pw4s_a15: -1.548 +- 0.430 (n 300)
+paired tired     pw5s_a10 - m2_pw4s_a15: -0.918 +- 0.430 (n 300)

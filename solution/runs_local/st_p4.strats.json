@@ -1,0 +1,4 @@
+{"P_lc08":{"file":"st_ha_r5.py","cfg":{"obs":"pedal","lead_cap":0.8},"pedal":1},
+ "P_pw4s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"pedal","lead_cap":0.8,"sh_pw":4.0,"sh_where":"shield","sh_arm":15.0},"pedal":1},
+ "P_m2_pw3s":{"file":"st_ha_r5.py","cfg":{"obs":"pedal","lead_cap":0.8,"nmax":30,"maxb":30,"sh_pw":3.0,"sh_where":"shield"},"pedal":1},
+ "P_m2_pw4s_a15":{"file":"st_ha_r5.py","cfg":{"obs":"pedal","lead_cap":0.8,"nmax":30,"maxb":30,"sh_pw":4.0,"sh_where":"shield","sh_arm":15.0},"pedal":1}}

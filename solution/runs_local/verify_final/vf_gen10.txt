@@ -1,0 +1,10 @@
+typical   m1s            mean  39.95 se 4.16 n 30 | fails 6
+typical   m2s_p          mean  59.10 se 3.40 n 30 | fails 2
+typical   m4s            mean  51.74 se 5.02 n 30 | fails 6
+perfect   m1s            mean  71.53 se 1.88 n 10 | fails 0
+perfect   m2s_p          mean  62.96 se 6.85 n 10 | fails 1
+perfect   m4s            mean  66.71 se 2.68 n 10 | fails 0
+paired typical   m2s_p - m1s: +19.154 +- 2.891 (n 30)
+paired typical   m4s - m1s: +11.786 +- 1.833 (n 30)
+paired perfect   m2s_p - m1s: -8.568 +- 5.335 (n 10)
+paired perfect   m4s - m1s: -4.824 +- 1.355 (n 10)

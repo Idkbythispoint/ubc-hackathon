@@ -1,0 +1,48 @@
+== level perfect
+  v2           weighted  75.34  72.61 80.02 73.71 80.04 70.22 | fails 0 {} | minV 423.6 [public 423.6]
+  m2p          weighted  75.67  71.17 80.05 74.79 80.25 71.73 | fails 0 {} | minV 426.9 [public 426.9]
+  m2           weighted  75.60  73.04 80.25 73.20 80.14 71.37 | fails 0 {} | minV 424.2 [public 424.2]
+  m4p          weighted  74.65  69.61 80.05 72.81 80.25 70.24 | fails 0 {} | minV 424.4 [public 424.4]
+  m4           weighted  75.13  72.26 80.25 73.01 80.14 69.93 | fails 0 {} | minV 423.4 [public 423.4]
+  haE          weighted  75.22  72.26 80.25 73.57 80.08 69.84 | fails 0 {} | minV 423.3 [public 423.3]
+  paired v2           - m4: +0.202 (per-stint mean, n 5; per-run se 0.149 n 5)
+  paired m2p          - m4: +0.480 (per-stint mean, n 5; per-run se 0.510 n 5)
+  paired m2           - m4: +0.482 (per-stint mean, n 5; per-run se 0.250 n 5)
+  paired m4p          - m4: -0.526 (per-stint mean, n 5; per-run se 0.483 n 5)
+  paired haE          - m4: +0.082 (per-stint mean, n 5; per-run se 0.108 n 5)
+== level good
+  v2           weighted  69.81  64.65 76.50 67.02 76.64 64.01 | fails 0 {} | minV 425.0 [public 425.0]
+  m2p          weighted  74.38  70.07 79.76 73.66 79.83 68.23 | fails 0 {} | minV 421.7 [public 421.7]
+  m2           weighted  74.35  70.36 79.75 73.63 79.85 67.87 | fails 0 {} | minV 422.0 [public 422.0]
+  m4p          weighted  73.53  68.98 79.76 72.88 79.83 65.84 | fails 0 {} | minV 421.3 [public 421.3]
+  m4           weighted  73.42  69.23 79.75 72.89 79.85 65.04 | fails 0 {} | minV 420.7 [public 420.7]
+  haE          weighted  73.38  69.23 79.59 72.39 79.68 65.69 | fails 0 {} | minV 419.1 [public 419.1]
+  paired v2           - m4: -3.591 (per-stint mean, n 5; per-run se 0.237 n 50)
+  paired m2p          - m4: +0.956 (per-stint mean, n 5; per-run se 0.173 n 50)
+  paired m2           - m4: +0.939 (per-stint mean, n 5; per-run se 0.156 n 50)
+  paired m4p          - m4: +0.106 (per-stint mean, n 5; per-run se 0.069 n 50)
+  paired haE          - m4: -0.036 (per-stint mean, n 5; per-run se 0.064 n 50)
+== level typical
+  v2           weighted  64.64  56.59 73.80 62.46 73.57 56.29 | fails 0 {} | minV 426.3 [public 426.3]
+  m2p          weighted  73.55  68.57 79.70 73.33 79.80 65.93 | fails 0 {} | minV 421.7 [public 421.7]
+  m2           weighted  73.66  69.08 79.71 73.08 79.60 66.44 | fails 0 {} | minV 421.6 [public 421.6]
+  m4p          weighted  72.88  67.50 79.70 72.67 79.80 64.24 | fails 0 {} | minV 421.6 [public 421.6]
+  m4           weighted  72.83  67.61 79.71 72.88 79.60 63.85 | fails 0 {} | minV 420.6 [public 420.6]
+  haE          weighted  72.76  67.65 79.40 72.26 79.35 64.73 | fails 0 {} | minV 418.0 [public 418.0]
+  paired v2           - m4: -8.193 (per-stint mean, n 5; per-run se 0.323 n 50)
+  paired m2p          - m4: +0.734 (per-stint mean, n 5; per-run se 0.132 n 50)
+  paired m2           - m4: +0.852 (per-stint mean, n 5; per-run se 0.165 n 50)
+  paired m4p          - m4: +0.050 (per-stint mean, n 5; per-run se 0.057 n 50)
+  paired haE          - m4: -0.055 (per-stint mean, n 5; per-run se 0.083 n 50)
+== level tired
+  v2           weighted  57.15  45.39 69.28 56.25 69.29 44.53 | fails 0 {} | minV 428.0 [public 428.0]
+  m2p          weighted  71.86  65.37 79.62 71.68 79.54 62.54 | fails 0 {} | minV 421.0 [public 421.0]
+  m2           weighted  72.24  66.24 79.54 71.37 79.51 64.09 | fails 0 {} | minV 422.1 [public 422.1]
+  m4p          weighted  71.54  64.64 79.62 71.97 79.54 61.28 | fails 0 {} | minV 419.1 [public 419.1]
+  m4           weighted  71.85  65.69 79.54 72.18 79.51 61.73 | fails 0 {} | minV 418.3 [public 418.3]
+  haE          weighted  71.61  65.59 79.08 71.69 79.06 62.06 | fails 0 {} | minV 400.9 [public 400.9]
+  paired v2           - m4: -14.780 (per-stint mean, n 5; per-run se 0.594 n 50)
+  paired m2p          - m4: +0.022 (per-stint mean, n 5; per-run se 0.143 n 50)
+  paired m2           - m4: +0.422 (per-stint mean, n 5; per-run se 0.190 n 50)
+  paired m4p          - m4: -0.317 (per-stint mean, n 5; per-run se 0.124 n 50)
+  paired haE          - m4: -0.232 (per-stint mean, n 5; per-run se 0.161 n 50)

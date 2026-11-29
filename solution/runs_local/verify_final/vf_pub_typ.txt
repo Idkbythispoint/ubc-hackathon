@@ -1,0 +1,9 @@
+typical   m3s            56.59 73.80 62.46 73.57 56.29 | weighted  64.64 | fails 0
+typical   m3n            55.46 73.65 61.38 73.25 55.12 | weighted  63.87 | fails 0
+typical   m4n_bc         67.62 79.71 72.43 79.55 63.77 | weighted  72.70 | fails 0
+typical   m4n            67.62 79.71 72.43 79.55 63.77 | weighted  72.70 | fails 0
+typical   m2s_p          68.57 79.70 73.33 79.80 65.93 | weighted  73.55 | fails 0
+paired typical   m3n - m3s: -0.767 +- 0.095 (n 50)
+paired typical   m4n_bc - m3s: +8.078 +- 0.320 (n 50)
+paired typical   m4n - m3s: +8.078 +- 0.320 (n 50)
+paired typical   m2s_p - m3s: +8.927 +- 0.357 (n 50)

@@ -1,0 +1,140 @@
+{
+  "strategy_file": "nn_m4_bc.py",
+  "weighted_auto_score_85": 75.1,
+  "scenarios_evaluated": 5,
+  "generated_plots": [
+    "eval_plots\\compare_ds1_unmanaged.png",
+    "eval_plots\\compare_ds2_lift_coast.png",
+    "eval_plots\\compare_ds3_hard_push.png",
+    "eval_plots\\compare_ds4_noisy_ir.png",
+    "eval_plots\\compare_ds5_time_optimal.png",
+    "eval_plots\\benchmark_summary_comparison.png"
+  ],
+  "scenarios": [
+    {
+      "scenario": "ds1_unmanaged",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1423.06,
+      "sim_time_s": 1425.84,
+      "orig_final_soc_pct": -1.84,
+      "final_soc_pct": 23.53,
+      "orig_min_voltage_v": 386.92,
+      "min_voltage_v": 433.0,
+      "max_power_kw": 51.3,
+      "orig_energy_kwh": 5.133,
+      "total_energy_kwh": 3.854,
+      "chatter_events": 365,
+      "spatial_f1": 0.366,
+      "rebudget_rmse_kwh": 0.292,
+      "avg_step_ms": 0.4486,
+      "score_total": 72.56,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 2.56,
+        "auto_subtotal_85": 72.56
+      }
+    },
+    {
+      "scenario": "ds2_lift_coast",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1421.88,
+      "sim_time_s": 1424.26,
+      "orig_final_soc_pct": 29.81,
+      "final_soc_pct": 37.98,
+      "orig_min_voltage_v": 438.49,
+      "min_voltage_v": 446.7,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.538,
+      "total_energy_kwh": 3.126,
+      "chatter_events": 5,
+      "spatial_f1": 0.35,
+      "rebudget_rmse_kwh": 0.93,
+      "avg_step_ms": 0.3456,
+      "score_total": 80.22,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.22,
+        "auto_subtotal_85": 80.22
+      }
+    },
+    {
+      "scenario": "ds3_hard_push",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.2,
+      "sim_time_s": 1426.08,
+      "orig_final_soc_pct": 28.02,
+      "final_soc_pct": 43.16,
+      "orig_min_voltage_v": 446.17,
+      "min_voltage_v": 461.18,
+      "max_power_kw": 60.3,
+      "orig_energy_kwh": 3.628,
+      "total_energy_kwh": 2.865,
+      "chatter_events": 162,
+      "spatial_f1": 0.484,
+      "rebudget_rmse_kwh": 0.881,
+      "avg_step_ms": 0.4182,
+      "score_total": 72.7,
+      "score_breakdown": {
+        "pace_45": 43.68,
+        "energy_25": 25.0,
+        "ergonomics_15": 4.03,
+        "auto_subtotal_85": 72.7
+      }
+    },
+    {
+      "scenario": "ds4_noisy_ir",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.01,
+      "sim_time_s": 1424.49,
+      "orig_final_soc_pct": 29.78,
+      "final_soc_pct": 37.86,
+      "orig_min_voltage_v": 423.22,
+      "min_voltage_v": 431.76,
+      "max_power_kw": 45.3,
+      "orig_energy_kwh": 3.539,
+      "total_energy_kwh": 3.132,
+      "chatter_events": 8,
+      "spatial_f1": 0.356,
+      "rebudget_rmse_kwh": 0.96,
+      "avg_step_ms": 0.3459,
+      "score_total": 80.13,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 25.0,
+        "ergonomics_15": 10.13,
+        "auto_subtotal_85": 80.13
+      }
+    },
+    {
+      "scenario": "ds5_time_optimal",
+      "passed_gate": true,
+      "failure_reason": "PASS",
+      "orig_time_s": 1422.19,
+      "sim_time_s": 1424.8,
+      "orig_final_soc_pct": -2.39,
+      "final_soc_pct": 19.44,
+      "orig_min_voltage_v": 315.15,
+      "min_voltage_v": 423.36,
+      "max_power_kw": 49.68,
+      "orig_energy_kwh": 5.16,
+      "total_energy_kwh": 4.06,
+      "chatter_events": 361,
+      "spatial_f1": 0.44,
+      "rebudget_rmse_kwh": 0.387,
+      "avg_step_ms": 0.4392,
+      "score_total": 69.91,
+      "score_breakdown": {
+        "pace_45": 45.0,
+        "energy_25": 21.83,
+        "ergonomics_15": 3.08,
+        "auto_subtotal_85": 69.91
+      }
+    }
+  ]
+}

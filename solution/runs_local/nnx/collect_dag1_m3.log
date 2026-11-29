@@ -1,0 +1,7 @@
+done 50 / 300  55s
+done 100 / 300  97s
+done 150 / 300  139s
+done 200 / 300  192s
+done 250 / 300  241s
+done 300 / 300  293s
+model m3 stints 300 rows 1094733  mean score 69.882  fails 0  agree 0.98437  305s

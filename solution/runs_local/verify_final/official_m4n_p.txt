@@ -1,0 +1,15 @@
+[Info] Private judging file (BC_Hacks_hidden_judging_stress_test.csv) not found in '.' — running 5 public datasets.
+
+====================================================================================================================
+BC HACKS FSAE EV JUDGING SUITE | Strategy: nn_m4_pedal_bc.py | Weighted Auto Score: 75.36 / 85.00 (+15 HMI)
+====================================================================================================================
+Scenario             Status    Time(Orig->Mod)   EndSoC(Orig->Mod)   MinV(Orig->Mod)  Chatter  SpatF1   Score
+--------------------------------------------------------------------------------------------------------------------
+ds1_unmanaged        PASS          1423->1426s         -1.8->23.3%         387->433V      363   0.367   72.57
+ds2_lift_coast       PASS          1422->1425s         29.8->38.3%         438->447V        3   0.358   80.37
+ds3_hard_push        PASS          1422->1425s         28.0->42.6%         446->461V      169   0.482   73.69
+ds4_noisy_ir         PASS          1422->1425s         29.8->38.5%         423->433V       12   0.372   79.87
+ds5_time_optimal     PASS          1422->1425s         -2.4->19.7%         315->424V      364   0.443   70.23
+====================================================================================================================
+Generated 6 comparison plots in: D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\runs_local\verify_final\plots_m4n_p
+

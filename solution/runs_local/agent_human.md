@@ -180,3 +180,19 @@ See that file for each strategy × level × stint. The detail table there lists 
 - **No strategy reads `driver_lift`.** So pedal on and pedal off are identical. This was checked bitwise on 12 runs; not re-run for every seed.
 - **dm_edges** covers ds1 and ds5 only (no tuned price elsewhere), and was not rerun at the researched levels; only v2live and sub were.
 - **Process.** One batch hit a transient out-of-memory error, because the PC was short of commit memory while other jobs ran. It was rerun with per-job retry; no job result in the JSON files came from a failed run.
+
+## ADDENDUM (after hand-off): generated stints at the researched "typical" level — VOLTAGE GATE FAILS
+
+`runs_local/human_gen_typical.json` (100 stints, seeds 5400000-099, kind mix, 3 human seeds, sub and v2 snapshot); tables `runs_local/human_gen_tables.md`.
+
+| strategy | level | mean total | low-charge mean (53) | gate-fail runs | stints failing | lowest V | runs minV < 393 | mean dt |
+|---|---|---|---|---|---|---|---|---|
+| submission | perfect | 74.076 | 72.476 | 0 / 100 | 0 | 399.42 | 0 | 3.32 |
+| submission | typical | 46.096 | 35.734 | **14 / 300 (all volt)** | 5 | **377.68** | 17 | 20.83 |
+| v2 snapshot | perfect | 70.269 | 67.664 | 0 / 100 | 0 | 400.81 | 0 | 3.84 |
+| v2 snapshot | typical | 56.920 | 50.026 | **14 / 300 (all volt)** | 5 | **380.50** | 15 | 12.22 |
+
+- Paired typical − perfect: submission −27.98 ± 1.42 (low-charge −36.74), v2 −13.35 ± 1.09 (low-charge −17.64).
+- All failures are on "endgame" (near-empty, high-IR) stints: sub 5400021/025/049/070/089, v2 5400019/021/025/049/089; mostly lap 22 (lap 18 on 5400089), every failing seed of those stints except 2.
+- At the lowest-voltage row the light is ON and the driver has NOT lifted yet (cue 1, applied 0) in all 28 failures; reasons derate / shield / row / lift / plan. Missed protective blocks are 0-3 per run, so the **reaction delay on the protective cue**, not missed cues, breaks the 392 V gate: the strategies' derate fires assuming an instant lift, about 0.45 s too late for a human.
+- Not checked: other levels (good / tired) on generated stints, 10 seeds.

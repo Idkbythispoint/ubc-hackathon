@@ -1,0 +1,26 @@
+runs_local/nnx/dag3_m4.npz rows 828906 w=1 784263
+runs_local/nnx/dag3_m4_perf.npz rows 253576 w=1 241869
+runs_local/nnx/dag3_m4p.npz rows 623962 w=1 591585
+train rows 1581594 (w=1 1499377)  val rows 124850 (w=1 118340)  cue rate 0.382  features 50  device cuda
+epoch  1  train loss 0.02600 | val acc (w=1 rows) 0.99243  all rows 0.99185  1s
+epoch  2  train loss 0.02542 | val acc (w=1 rows) 0.99243  all rows 0.99185  1s
+epoch  3  train loss 0.02508 | val acc (w=1 rows) 0.99239  all rows 0.99183  1s
+epoch  4  train loss 0.02482 | val acc (w=1 rows) 0.99205  all rows 0.99149  1s
+epoch  5  train loss 0.02449 | val acc (w=1 rows) 0.99250  all rows 0.99194  2s
+epoch  6  train loss 0.02407 | val acc (w=1 rows) 0.99251  all rows 0.99195  2s
+epoch  7  train loss 0.02374 | val acc (w=1 rows) 0.99263  all rows 0.99201  2s
+epoch  8  train loss 0.02327 | val acc (w=1 rows) 0.99283  all rows 0.99221  2s
+epoch  9  train loss 0.02303 | val acc (w=1 rows) 0.99245  all rows 0.99188  3s
+epoch 10  train loss 0.02280 | val acc (w=1 rows) 0.99263  all rows 0.99208  3s
+epoch 11  train loss 0.02253 | val acc (w=1 rows) 0.99292  all rows 0.99233  3s
+epoch 12  train loss 0.02226 | val acc (w=1 rows) 0.99281  all rows 0.99223  3s
+epoch 13  train loss 0.02210 | val acc (w=1 rows) 0.99272  all rows 0.99214  4s
+epoch 14  train loss 0.02201 | val acc (w=1 rows) 0.99297  all rows 0.99237  4s
+epoch 15  train loss 0.02188 | val acc (w=1 rows) 0.99296  all rows 0.99237  4s
+epoch 16  train loss 0.02184 | val acc (w=1 rows) 0.99296  all rows 0.99237  4s
+  w=1 rows                           n   118340  acc 0.99296  cue rate 0.353  fp 422 fn 411
+  w=1, light on (end decisions)      n    42078  acc 0.98916  cue rate 0.941  fp 336 fn 120
+  w=1, light off (start decisions)   n    76262  acc 0.99506  cue rate 0.029  fp 86 fn 291
+  w=1, label != light                n     4649  acc 0.86513  cue rate 0.470  fp 336 fn 291
+  lap 1                              n     6204  acc 0.99968  cue rate 0.013  fp 2 fn 0
+saved runs_local/nnx/dag3_m4p.json

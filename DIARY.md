@@ -1158,3 +1158,76 @@ Nothing found in three categories: no way to crash `step` (it fuzzed every telem
 
   - `obs "cue", lead 0` reproduces v2 exactly (72.61 / 55.84).
 - New `solution/ha_eval.py`: batch human-in-the-loop evaluation of configurable strategies, using the same stints and the same human seeds for every strategy, with paired differences. Running: public stints, sub / v2 / human_aware energy / human_aware pedal, 4 levels × 5 seeds (`runs_local/ha_pub1.*`).
+
+### 4.75 First public human-in-the-loop table, box ready, first push, final workflow (02:13–02:35)
+
+- **`ha_eval.py`, public stints, 5 human seeds, researched levels** (`solution/runs_local/ha_pub1.txt`). These are our own human-in-the-loop numbers, not the official score. Weighted scores:
+
+  | Strategy | Perfect | Good | Typical | Tired |
+  |---|---|---|---|---|
+  | Submission | 76.92 | 58.48 | 54.39 | 48.44 |
+  | driver_mode_v2 | 75.34 | 69.82 | 64.80 | 56.90 |
+  | human_aware, energy (official keys only) | 75.22 | 73.36 | **72.73** | **71.66** |
+  | human_aware, pedal (added input) | 73.32 | 73.57 | 72.77 | 71.66 |
+
+  - Paired against the submission at typical: human_aware +18.4 ± 2.0, v2 +10.5 ± 1.7.
+  - 0 gate failures.
+  - The pedal input adds nothing over the energy counter, because the counter already shows which rows were coasted.
+  - The pedal version at perfect lost 2 points on ds1 and ds5 from a one-row lag: with a zero-delay driver the pedal key shows the previous row's action, so it measured a 1-row delay. Fix in `lead_rows`: a measured delay of ≤ 1 row is treated as 0 in pedal mode. Not re-measured yet.
+- **Harness agent report** (`runs_local/agent_human.md`), 10 seeds, researched levels:
+  - submission 76.92 / 58.54 / 54.22 / 48.41; v2 75.34 / 69.81 / 64.64 / 57.15.
+  - Parity with test.py exact on 24 runs, 0 gate failures in 300 human runs.
+  - The loss is almost all pace: release delay plus minimum lift make every lift longer and later.
+  - The submission's 0.3 s flicker gets only 40–67 % of its coast rows applied.
+- **Box 63147255:** 128 vCPUs, RTX 5070 12 GB, `/venv/main/bin/python` with torch 2.14 cu132; pandas, numba and matplotlib added.
+  - Official `test.py` on the box gives **76.92**.
+  - human_aware ds1 typical seed 0 gives 67.98, identical to local.
+  - SSH works through `ssh6.vast.ai:32110`; the direct port refused.
+- **Neural model 1 (BC, agent).** The network copy of the teacher scores public weighted **76.928** (teacher 76.915) and on generated stints −0.006 ± 0.011 (n 200), 0 failures. Its ES stage hit a MemoryError locally; the agent was told to move ES to the box (≤ 40 workers, `/workspace/m1`) and freeze by 08:00.
+- **Git.**
+  - `.gitignore` now excludes `*.npz` and `*.pkl` (`bc_gen.npz` is 322 MB, `labels_train.pkl` 28 MB).
+  - Staged diff scanned: no keys and no email.
+  - Committed and pushed `d1b43bc` to `Idkbythispoint/ubc-hackathon` main (297 files).
+- **Final workflow `wf_bf9b30c6-b2b`** (Opus agents):
+  1. **Build, three tracks in parallel:**
+     - structured models 2 and 4: tuning, standalone files `model2_human*.py`, `model4_human*.py`, validation; cut-off 07:30;
+     - neural models 2–4: BC from the structured teachers, then ES on the box (≤ 45 workers); files `nn_m2/3/4*.py`; cut-off 08:00;
+     - presentation page restructure for structured plus neural per model, pedal badge, `FILL_SPEC.md`, cue-vs-applied timeline demo; cut-off 06:30.
+  2. **One common final evaluation** of every model file, cut-off 10:00:
+     - official `test.py`;
+     - public human-in-the-loop with 10 seeds;
+     - 100 generated stints, seeds 7300000–7300099, reserved and never used for tuning;
+     - output `runs_local/final/results.json`.
+  3. **Page fill** from `results.json`, cut-off 10:45.
+  4. **Adversarial verification**, cut-off 11:15.
+  - After that the main session commits and pushes, copies the web app plus presentation into this repo, and destroys the box.
+- **02:28 safety finding** (harness agent, `runs_local/human_gen_tables.md`): on 100 generated stints with the researched typical driver (3 seeds), the submission and driver_mode_v2 both fail the **voltage gate** on 5 stints (14 of 300 runs). The lowest values are 377.7 V and 380.5 V on stint 5400089, against 399–401 V with the perfect driver. The driver is late on, or misses, protective cues. Paired typical minus perfect: submission −27.98 ± 1.42, v2 −13.35 ± 1.09. Perfect-driver generated means: submission 74.08, v2 70.27.
+- I stopped workflow `wf_bf9b30c6-b2b` after about 25 minutes and relaunched it as **`wf_72e6475a-7c4`**, the same script with two notes added:
+  - a restart note: continue from the files and box processes already there;
+  - this safety finding, with the bar set at 0 gate failures under good, typical and tired for any model presented as human-robust.
+  - The structured agent had already started on it: `sh_lead` / `sh_add` in `human_aware.py` CONFIG, off by default. It had also written `model4_human.py` and `model4_human_pedal.py`; the neural agent had written `nnx_core.py`, `nnx_lib.py` and `nnx_collect.py`, and the page agent `pres_timeline.py`.
+
+### 4.76 Neural model 1 (perfect driver, BC then RL) finished, 04:54
+
+- Agent report `solution/runs_local/agent_nn_perfect.md`; files `solution/nn_perfect.py` (BC + RL) and `solution/nn_perfect_bc.py` (BC only). Both are numpy-only at run time.
+- Network 42 -> 64 -> 64 -> 1 (tanh), 6,977 weights. It replaces the teacher's final per-row cue decision; the teacher's state estimation, planning and safety shields still run as code and feed it 42 features.
+- BC: 5,494,008 generated rows plus 68,750 public rows, 15 epochs on the RTX 4070 (35 s), validation accuracy 0.99854.
+- RL: evolution strategy over all weights, 8 antithetic pairs x 12 fresh generated stints per generation, L2 pull to the BC weights, 198 generations in 2.5 h (time limit), best checkpoint gen 195. Ran locally with 6 workers; the agent did not use the box because the permission system refused uploading the project to it.
+- Official test.py, public weighted: teacher 76.92, BC 76.93, BC+RL 76.97 (public numbers are in-sample, so not the evidence).
+- 300 held-out generated stints (6300000+): teacher 74.153, BC 74.144 (-0.009 +- 0.009 vs teacher), BC+RL 74.278 (+0.125 +- 0.014 vs teacher; +0.134 +- 0.015 vs BC, better on 245 of 300 stints). 0 gate failures, lowest voltage 399.4 V.
+- Step time 0.06-0.07 ms (teacher 0.04 ms). Submission md5 checked at 04:55: still 8f2f99a65d5b2b0f4af1375e23caea8c.
+- Decision: the submission stays as is (the RL gain is small and was found after the official submission was frozen); nn_perfect.py is shown as neural model 1.
+
+### 4.77 Workflow wf_72e6475a-7c4 finished (07:23); box destroyed; final commit
+
+- **All six workflow agents finished** with no errors: structured M2/M4, neural M2-M4, page restructure, final evaluation, page fill, adversarial verification. Reports: `solution/runs_local/agent_structured.md`, `agent_nn_models.md`; final data `solution/runs_local/final/results.json` + `results_table.txt`; verification outputs `solution/runs_local/verify_final/`.
+- **Official test.py, public weighted** (all gates pass for all 16 files): m1s submission 76.92, m1n_bc 76.93, m1n 76.97, m2s 75.60 (pedal identical), m2n 75.81, m3s 75.34, m3n 75.61, m3n_bc 75.31, m4s 75.13 (pedal identical), m4n 75.36.
+- **Own harness, generated stints 7300000-099, typical driver, mean (SE), failed runs good/typical/tired of 300:** m1s 45.83 (1.63) 9/12/12; m1n 43.45 (1.62) 9/6/6; m2s 64.12 (1.06) 1/4/7; m2n 64.34 (1.02) 1/3/5; m3s 56.25 (1.48) 12/15/14; m3n 55.27 (1.50) 12/15/13; m4s 62.97 (1.25) 7/7/12; m4n 63.01 (1.24) 7/7/9. Public stints: 0 failures in 2480 runs, lowest 418.3 V.
+- **Paired (n 100), typical:** M2 - M4 +1.15 +- 0.39; M2 - M3 +7.87 +- 0.93; m2n - m2s +0.22 +- 0.18; m4n - m4s +0.04 +- 0.05; m3n - m3s +0.44 +- 0.05 at perfect but -0.97 +- 0.10 at typical; m1n - m1s +0.105 +- 0.022 at perfect, -2.38 +- 0.61 at typical (ES learned to exploit the perfect driver).
+- **Safety bar not met:** no human-aware model reaches 0 gate failures on generated stints; all failures are voltage, on 3-5 low-charge stints per model. The late-driver protection in M2/M4 cuts failures several-fold but does not remove them. Pedal files fail 1/100 at perfect on stint 7300005 (key arrives one row late). The page says all of this.
+- **ES for M2/M4 gave no validated gain**, so `nn_m2.py` / `nn_m4.py` carry the BC (+DAgger) networks; `*_es_attempt.py` are unvalidated end points. No ES pedal files were made; the pedal neural models are BC only.
+- **Step time:** official mean <= 0.25 ms for all; the slowest single step is over 100 ms (108-156 ms) for driver_mode_v2, model4_human and their neural/pedal versions. Submission peaks about 4 ms. Stated on the page.
+- **Verification (07:23): PASS** on submission md5 and score, reruns of every number in results.json (0 mismatches), page traceability (2 minor wording mismatches left), causality and imports, labels (3 label fixes made), secrets.
+- **Box 63147255 destroyed at about 07:24** after checking no process was running and the results were local (left on it: 851 MB of nnx training data, not needed). 63106557 (heat-robotics) not touched.
+- **Repo:** copied `BCHacks2027/web` (26 MB, including `presentation.html` and `web/presentation/`) to `web/` in this repo. Replaced the Windows username in traceback paths of 6 log files with `<user>` (5 of them were already in the previous commit's history). Scan of everything to commit: no email, keys or tokens.
+- Submission md5 still 8f2f99a65d5b2b0f4af1375e23caea8c.

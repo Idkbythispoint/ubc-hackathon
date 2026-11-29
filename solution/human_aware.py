@@ -76,6 +76,28 @@ CONFIG = {
     "lead_min": 3,    # observations needed before the learned value replaces the prior
     "lead_cap": 1.2,  # longest lead (s)
     "e_thr": 0.00025, # kWh: rows expected to draw more than this are judged from the energy counter
+    # --- protection against a late driver (all 0 = off; only act once a lift delay has been learned)
+    "sh_lead": 0.0,   # shield / keep / plan_v use the derate prediction extrapolated sh_lead x (lift delay) rows ahead
+                      # along its last one-row fall
+    "sh_add": 0.0,    # volts per row of learned lift delay added to the shield / keep / plan_v margins
+    "sh_floor": 0,    # 1 = the shifted prediction (sh_lead / sh_add) is not taken below the prediction at 75 kW
+                      # (the power limit), so a healthy pack never triggers it
+    "map_sh": 0,      # danger map: rows of the matched last lap whose derate prediction came within map_v volts of the
+                      # shield level are cued (as protection) from (learned lift delay + map_sh) rows ahead; 0 = off
+    "map_v": 4.0,
+    "sh_pw": 0.0,     # kW per row of learned lift delay: the shield / keep / plan_v also use the prediction at that much
+                      # more power (capped at 75 kW), i.e. a driver who keeps pushing while he reacts; 0 = off
+    "sh_arm": 0.0,    # sh_pw only on laps after a lap (or in a lap) whose derate prediction came within sh_arm volts of the
+                      # shield level (0 = always armed)
+    "sh_hard": 0.0,   # kW per row used instead of sh_pw while the 75 kW prediction (last row) is under 392 V (0 = off)
+    "sh_where": "all",  # sh_pw acts on "all" voltage checks (shield, keep_v, plan_v) or on the "shield" only
+    "sh_q": None,     # lift delay used by sh_lead / sh_add: None = the median (lead_rows), else this quantile of the
+                      # last lead_n observed lift delays (e.g. 0.9 = a slow reaction), capped at lead_cap
+    "don_guard": 0,   # 1 = a lift delay is recorded only if every row from the cue to the lift was observable
+                      # (as the release delays already are); 0 = also when unobservable rows came between
+    "pedal_fb": "energy",   # obs "pedal" without the key driver_lift in the first packet (official data): use this obs
+    "recue": 0,       # rows past the learned lift delay after which a protective block the driver has visibly not
+                      # followed (throttle still on) is re-cued: one row off, then a new block (0 = off)
 }
 
 
@@ -322,10 +344,18 @@ class Policy:
         self.h_on = None            # row index of the current block's start, waiting for the driver's lift
         self.h_off = None           # row index of the first row after a block, waiting for the release
         self.h_offok = True
+        self.h_onok = True
         self.h_lifted = False
         self.don = []; self.doff = []; self.h_miss = 0; self.h_blocks = 0
         self.app_prev = 0           # applied action on the previous row (observed or predicted)
         self.cue_hist = []          # displayed cue per row (for the predicted applied action)
+        self.vp_prev = None         # derate prediction on the previous row (sh_lead)
+        self.v75 = 0.0              # derate prediction at 75 kW on this row (sh_floor)
+        self.v_pw = None            # derate prediction with sh_pw more power (sh_pw)
+        self.vmin_lap = 1e9; self.vmin_prev = 1e9   # lowest derate prediction this lap / last lap (sh_arm)
+        self.dz_cur = []            # distances of this lap's rows close to the derate (map_sh)
+        self.h_recue = False        # this row ends a missed protective block to re-cue it (recue)
+        self.recue_next = False     # next row starts the re-cued block if the danger is still there
 
     # --- plans of a remembered lap at every grid price (cached per lam)
     def _cnow(self, lam):
@@ -390,6 +420,8 @@ class Policy:
             L = dict(d=np.array([r[0] for r in R]), save=np.array([r[1] for r in R]), loss=np.array([r[2] for r in R]),
                      fv=np.array([r[3] for r in R]), acts=np.array([r[4] for r in R], dtype=bool),
                      dng=np.array([r[5] for r in R], dtype=bool), far=np.array([r[6] for r in R], dtype=bool))
+            vr = np.array([r[7] for r in R])
+            L["dz"] = np.sort(L["d"][vr < 392.0 + (C["shield"] if C["shield"] is not None else 4.0) + C["map_v"]])   # map_sh
             o = np.argsort(L["d"]); L["dd"] = L["d"][o]; L["tm"] = np.array(self.tr)[o]
             self.mem.append(L); self.mem = self.mem[-int(C["match"]):]
         G, T = self._booked()
@@ -477,6 +509,8 @@ class Policy:
             a, b = self.cur
             self.cur = (a - self.lap_maxd, b - self.lap_maxd)
         self.lap_len = max(getattr(self, "lap_len", 0.0), self.lap_maxd)
+        self.dz_cur = []
+        self.vmin_prev = self.vmin_lap if self.lap is not None else 1e9; self.vmin_lap = 1e9
         self.lap = lap; self.rows = []; self.tr = []; self.bi = 0; self.err = [0.0] * len(self.mem)
         self.errh = [[] for _ in self.mem]; self.d_off = -1e9; self.k = -1; self.lap_maxd = 0.0
         self.blocks = self.mbl[-1] if self.mbl else []
@@ -505,6 +539,18 @@ class Policy:
             p_s = p_raw * k * SC["seam_factor"] if SC["seam_factor"] > 0 else p_ub
         p_s = min(p_s, p_ub)
         p_w = min(75.0, p_s + 1.8) * 1000.0
+        self.v_pw = None
+        armed = (not self.C["sh_arm"]) or min(self.vmin_lap, self.vmin_prev) < 396.0 + self.C["sh_arm"]
+        if self.C["sh_pw"] and armed:
+            kh = self.lead_rows()[0]
+            if kh > 0.0:                  # same prediction with sh_pw kW per row of lift delay more power (cap 75 kW)
+                kw = self.C["sh_pw"]
+                if self.C["sh_hard"] and self.v75 < 392.0:
+                    kw = max(kw, self.C["sh_hard"])   # last row's 75 kW prediction under the gate: weak pack
+                dp = voc * voc - 4.0 * r * min(75.0, p_s + 1.8 + kw * kh) * 1000.0
+                self.v_pw = voc - (voc - dp ** 0.5) / 2.0 if dp > 0 else 0.0
+        d75 = voc * voc - 4.0 * r * 75000.0
+        self.v75 = voc - (voc - d75 ** 0.5) / 2.0 if d75 > 0 else 0.0     # same prediction at the 75 kW limit
         disc = voc * voc - 4.0 * r * p_w
         return voc - (voc - disc ** 0.5) / 2.0 if disc > 0 else 0.0
 
@@ -518,13 +564,22 @@ class Policy:
         if not self.C["lead"]:
             return 0.0, 0.0
         cap = self.C["lead_cap"] / 0.1
-        return min(cap, self._k(self.don, self.C["lead_on0"])), min(cap, self._k(self.doff, self.C["lead_off0"]))
+        kon, koff = min(cap, self._k(self.don, self.C["lead_on0"])), min(cap, self._k(self.doff, self.C["lead_off0"]))
+        if self.C["obs"] == "pedal":
+            # with a zero-delay driver the pedal key shows the previous row's action, so a measured 1 row can be 0
+            kon = 0.0 if kon <= 1.0 else kon
+            koff = 0.0 if koff <= 1.0 else koff
+        return kon, koff
 
     def _observe(self, j, app):
         """applied action `app` (0/1, or None = not observable) on row j: update the reaction-delay estimates"""
         if self.h_on is not None:
+            if app is None and self.C["don_guard"]:
+                self.h_onok = False
             if app == 1:
-                self.don.append(j - self.h_on); self.h_on = None; self.h_lifted = True
+                if self.h_onok or not self.C["don_guard"]:
+                    self.don.append(j - self.h_on)
+                self.h_on = None; self.h_lifted = True
             elif j - self.h_on > 30:
                 self.h_on = None; self.h_miss += 1
         if self.h_off is not None:
@@ -567,10 +622,13 @@ class Policy:
         if out and not prev:
             self.h_blocks += 1
             self.h_on = i if (self.app_prev == 0 and self.h_off is None) else None
+            self.h_onok = True
             self.h_off = None
         elif prev and not out:
             self.h_off = i if self.h_on is None else None
             self.h_offok = True
+            if self.h_recue:                      # re-cue of a missed block: no lift to time, no release to time
+                self.h_on = None; self.h_off = None; self.h_recue = False; self.h_miss += 1
         kon, koff = self.lead_rows()
         kon = int(round(kon)); koff = int(round(koff))
         lo, hi = i - max(kon, koff), i - kon
@@ -589,6 +647,8 @@ class Policy:
         C = self.C; m = self.m
         self.tick += 1
         self.last[0] = None
+        if self.tick == 1 and C["obs"] == "pedal" and "driver_lift" not in tel and C["pedal_fb"]:
+            C["obs"] = C["pedal_fb"]        # no pedal input (official data): play the no-pedal variant
         pedal = C["obs"] == "pedal" and "driver_lift" in tel
         if pedal:
             self.app_prev = int(tel["driver_lift"])          # applied action on THIS row (added input)
@@ -612,8 +672,30 @@ class Policy:
         fvv = fv * C["fw0"] if (lam < 0.5 and fv > 0) else fv
         val = (lam * sv + fvv - p * ls) if acts else fvv
         vp = self._vpred(tel, P) if (brk <= 1.0 and thr > 5.0) else None
+        vp_raw = vp
+        if vp_raw is not None and vp_raw < self.vmin_lap:
+            self.vmin_lap = vp_raw
+        vp_s = None                                   # shield-only prediction (sh_where "shield")
+        if vp is not None and self.v_pw is not None:
+            if C["sh_where"] == "shield":
+                vp_s = min(vp, self.v_pw)
+            else:
+                vp = min(vp, self.v_pw)
+        if vp is not None and (C["sh_lead"] or C["sh_add"]):
+            kh = self.lead_rows()[0]
+            if C["sh_q"] is not None and kh > 0.0 and len(self.don) >= int(C["lead_min"]):
+                kh = min(C["lead_cap"] / 0.1, float(np.quantile(self.don[-int(C["lead_n"]):], float(C["sh_q"]))))
+            if kh > 0.0:
+                if self.vp_prev is not None:
+                    vp = vp + C["sh_lead"] * kh * min(0.0, vp - self.vp_prev)
+                vp = vp - C["sh_add"] * kh
+                if C["sh_floor"]:
+                    vp = max(vp, min(vp_raw, self.v75))   # the voltage cannot fall below its value at 75 kW
+        self.vp_prev = vp_raw
         dng = C["plan_v"] is not None and vp is not None and vp < 392.0 + (C["shield"] if C["shield"] is not None else 4.0) + C["plan_v"]
-        self.rows.append((d, sv, ls, fv, acts, dng, dnb > 90.0)); self.tr.append((thr, 1.0 if brk > 0 else 0.0))
+        self.rows.append((d, sv, ls, fv, acts, dng, dnb > 90.0, vp_raw if vp_raw is not None else 1e9)); self.tr.append((thr, 1.0 if brk > 0 else 0.0))
+        if vp_raw is not None and vp_raw < 392.0 + (C["shield"] if C["shield"] is not None else 4.0) + C["map_v"]:
+            self.dz_cur.append(d)
         min_on, min_off, maxb = int(C["min_on"]), int(C["min_off"]), int(C["maxb"])
         slack, drop = C["slack"], C["drop"]
         # may a new block start on this row (block state machine on the final output)?
@@ -682,13 +764,27 @@ class Policy:
                 src = "plan"
         # protection: cand_v10's own protective cues, and the shield on the cue we would play
         prot = False
+        if C["map_sh"] and self.mem and thr > 5.0 and brk <= 1.0:
+            # danger map: a row of the matched lap within (lift delay + map_sh) rows ahead came close to the derate
+            kh = self.lead_rows()[0]
+            if kh > 0.0:
+                dz = self.mem[self.k]["dz"]
+                look = (kh + C["map_sh"]) * max(1.0, float(tel["speed_kmh"])) / 36.0
+                j = int(np.searchsorted(dz, d))
+                hit = j < len(dz) and dz[j] <= d + look
+                ll = getattr(self, "lap_len", 0.0)
+                if not hit and ll > 0.0 and d + look > ll and ((len(dz) and dz[0] <= d + look - ll)
+                                                               or (self.dz_cur and self.dz_cur[0] <= d + look - ll)):
+                    hit = True                  # past the line: the start of the matched lap or of this lap
+                if hit and not pc:
+                    prot = True; src = "map"
         rs = o.get("cue_reason", "")
         if o.get("lift_cue") and rs in self.follow and not pc:
             prot = True; src = rs
         vthr = 392.0 + (C["shield"] if C["shield"] is not None else 4.0)
         if C["shield"] is not None:
             if vp is not None and not pc and not prot:
-                if vp < vthr:
+                if vp < vthr or (vp_s is not None and vp_s < vthr):
                     self.dhold = int(C["shield_hold"])
                 if self.dhold > 0:
                     self.dhold -= 1; prot = True; src = "shield"
@@ -721,6 +817,16 @@ class Policy:
                     out = 1
             else:
                 out = 0
+        danger = prot or (vp is not None and vp < vthr + (C["keep_v"] or 0.0))
+        if self.recue_next:
+            self.recue_next = False
+            if danger and not out:
+                out = 1; src = "recue"; self.viol["short_gap"] += 1
+        elif (C["recue"] and out and self.out_prev and danger and C["obs"] != "cue" and self.h_on is not None
+                and self.app_prev == 0 and self.lead_rows()[0] > 0.0
+                and (self.tick - 1) - self.h_on > self.lead_rows()[0] + C["recue"]):
+            out = 0; self.h_recue = True; self.recue_next = True            # driver missed it: re-cue next row
+            self.n["recue_off"] = self.n.get("recue_off", 0) + 1
         if out and not self.out_prev:
             self.nbl += 1
         if out == self.out_prev:

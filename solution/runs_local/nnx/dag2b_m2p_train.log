@@ -1,0 +1,28 @@
+runs_local/nnx/bc2_m2.npz rows 1107885 w=1 996427
+runs_local/nnx/bc2_m2_perf.npz rows 373546 w=1 338433
+runs_local/nnx/dag2b_m2.npz rows 738725 w=1 663871
+runs_local/nnx/dag2b_m2_perf.npz rows 228008 w=1 208135
+runs_local/nnx/dag2b_m2p.npz rows 551434 w=1 494169
+train rows 2888683 (w=1 2601486)  val rows 110915 (w=1 99549)  cue rate 0.316  features 50  device cuda
+epoch  1  train loss 0.02061 | val acc (w=1 rows) 0.99402  all rows 0.99361  1s
+epoch  2  train loss 0.02072 | val acc (w=1 rows) 0.99416  all rows 0.99374  1s
+epoch  3  train loss 0.02086 | val acc (w=1 rows) 0.99392  all rows 0.99353  2s
+epoch  4  train loss 0.02071 | val acc (w=1 rows) 0.99356  all rows 0.99318  2s
+epoch  5  train loss 0.02081 | val acc (w=1 rows) 0.99409  all rows 0.99363  3s
+epoch  6  train loss 0.02013 | val acc (w=1 rows) 0.99397  all rows 0.99355  3s
+epoch  7  train loss 0.01988 | val acc (w=1 rows) 0.99315  all rows 0.99280  4s
+epoch  8  train loss 0.01953 | val acc (w=1 rows) 0.99408  all rows 0.99365  4s
+epoch  9  train loss 0.01916 | val acc (w=1 rows) 0.99453  all rows 0.99405  5s
+epoch 10  train loss 0.01882 | val acc (w=1 rows) 0.99468  all rows 0.99421  5s
+epoch 11  train loss 0.01844 | val acc (w=1 rows) 0.99477  all rows 0.99430  6s
+epoch 12  train loss 0.01825 | val acc (w=1 rows) 0.99478  all rows 0.99432  6s
+epoch 13  train loss 0.01810 | val acc (w=1 rows) 0.99480  all rows 0.99437  7s
+epoch 14  train loss 0.01791 | val acc (w=1 rows) 0.99489  all rows 0.99446  7s
+epoch 15  train loss 0.01782 | val acc (w=1 rows) 0.99487  all rows 0.99442  8s
+epoch 16  train loss 0.01776 | val acc (w=1 rows) 0.99488  all rows 0.99443  8s
+  w=1 rows                           n    99549  acc 0.99488  cue rate 0.293  fp 212 fn 298
+  w=1, light on (end decisions)      n    29272  acc 0.99074  cue rate 0.845  fp 144 fn 127
+  w=1, light off (start decisions)   n    70277  acc 0.99660  cue rate 0.063  fp 68 fn 171
+  w=1, label != light                n     8959  acc 0.96484  cue rate 0.492  fp 144 fn 171
+  lap 1                              n     6237  acc 0.99776  cue rate 0.012  fp 2 fn 12
+saved runs_local/nnx/dag2b_m2p.json

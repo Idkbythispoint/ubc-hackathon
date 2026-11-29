@@ -1,0 +1,10 @@
+{"haE":{"file":"st_ha_r2.py","cfg":{"obs":"energy"}},
+ "lc08":{"file":"st_ha_r2.py","cfg":{"obs":"energy","lead_cap":0.8}},
+ "pw2":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":2.0}},
+ "pw3":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":3.0}},
+ "pw5":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":5.0}},
+ "pw3lc":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":3.0,"lead_cap":0.8}},
+ "pw3rc":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":3.0,"recue":2}},
+ "pw3map":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":3.0,"map_sh":3,"map_v":10.0}},
+ "pw3dg":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_pw":3.0,"don_guard":1}},
+ "sl1f":{"file":"st_ha_r2.py","cfg":{"obs":"energy","sh_lead":1.0,"sh_floor":1}}}

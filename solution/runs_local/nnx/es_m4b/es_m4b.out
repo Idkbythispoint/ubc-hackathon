@@ -1,0 +1,37 @@
+model m4 levels ['good', 'typical', 'tired']  D 7489  P 8 M 9 sigma 0.02 lr 0.003 l2 0.5 | gen 0 val 62.862 (teacher 61.397) diff +1.465 +- 0.825 fails 2 minV 377.5  n 120
+gen   1  F mean 59.866  best 63.002 worst 56.629  |F+ - F-| 4.333  fails 8  |dtheta| 0.260  75s
+gen   2  F mean 65.590  best 65.994 worst 65.261  |F+ - F-| 0.235  fails 0  |dtheta| 0.402  77s
+gen   3  F mean 59.706  best 62.674 worst 56.396  |F+ - F-| 4.324  fails 8  |dtheta| 0.515  82s
+gen   4  F mean 68.382  best 68.842 worst 68.039  |F+ - F-| 0.203  fails 0  |dtheta| 0.611  76s
+VAL gen   4  val 62.259  vs BC -0.603 +- 0.515  vs teacher +0.861 +- 0.643  fails 3  minV 377.2  (best 62.862 @ 0)
+gen   5  F mean 65.001  best 65.274 worst 64.732  |F+ - F-| 0.160  fails 0  |dtheta| 0.694  77s
+gen   6  F mean 62.177  best 62.673 worst 61.677  |F+ - F-| 0.555  fails 0  |dtheta| 0.767  80s
+gen   7  F mean 64.657  best 64.888 worst 64.321  |F+ - F-| 0.222  fails 16  |dtheta| 0.832  72s
+gen   8  F mean 69.868  best 70.222 worst 69.623  |F+ - F-| 0.195  fails 0  |dtheta| 0.890  73s
+VAL gen   8  val 62.337  vs BC -0.525 +- 0.517  vs teacher +0.940 +- 0.641  fails 3  minV 377.6  (best 62.862 @ 0)
+gen   9  F mean 68.076  best 68.276 worst 67.814  |F+ - F-| 0.157  fails 0  |dtheta| 0.945  79s
+gen  10  F mean 64.484  best 64.974 worst 63.930  |F+ - F-| 0.330  fails 0  |dtheta| 0.995  80s
+gen  11  F mean 64.885  best 65.220 worst 64.567  |F+ - F-| 0.298  fails 0  |dtheta| 1.043  76s
+gen  12  F mean 68.145  best 68.391 worst 67.956  |F+ - F-| 0.173  fails 0  |dtheta| 1.087  79s
+VAL gen  12  val 62.367  vs BC -0.495 +- 0.518  vs teacher +0.969 +- 0.644  fails 3  minV 377.2  (best 62.862 @ 0)
+gen  13  F mean 65.328  best 65.973 worst 64.872  |F+ - F-| 0.343  fails 0  |dtheta| 1.128  88s
+gen  14  F mean 62.326  best 62.930 worst 61.712  |F+ - F-| 0.492  fails 0  |dtheta| 1.167  87s
+gen  15  F mean 64.280  best 64.676 worst 63.994  |F+ - F-| 0.201  fails 0  |dtheta| 1.205  83s
+gen  16  F mean 64.396  best 64.896 worst 64.087  |F+ - F-| 0.264  fails 0  |dtheta| 1.241  81s
+VAL gen  16  val 61.994  vs BC -0.868 +- 0.683  vs teacher +0.596 +- 0.475  fails 4  minV 377.8  (best 62.862 @ 0)
+gen  17  F mean 64.120  best 64.511 worst 63.226  |F+ - F-| 0.378  fails 0  |dtheta| 1.275  83s
+gen  18  F mean 61.132  best 61.763 worst 60.433  |F+ - F-| 0.495  fails 0  |dtheta| 1.308  79s
+gen  19  F mean 60.435  best 61.793 worst 55.706  |F+ - F-| 2.316  fails 3  |dtheta| 1.340  78s
+gen  20  F mean 61.448  best 61.829 worst 61.163  |F+ - F-| 0.250  fails 16  |dtheta| 1.370  82s
+VAL gen  20  val 62.499  vs BC -0.363 +- 0.520  vs teacher +1.102 +- 0.644  fails 3  minV 377.9  (best 62.862 @ 0)
+gen  21  F mean 67.906  best 68.258 worst 67.208  |F+ - F-| 0.292  fails 0  |dtheta| 1.399  79s
+gen  22  F mean 64.106  best 64.764 worst 63.520  |F+ - F-| 0.603  fails 0  |dtheta| 1.427  78s
+gen  23  F mean 65.121  best 65.760 worst 64.846  |F+ - F-| 0.193  fails 0  |dtheta| 1.454  79s
+gen  24  F mean 62.089  best 62.466 worst 61.696  |F+ - F-| 0.324  fails 0  |dtheta| 1.481  82s
+VAL gen  24  val 62.532  vs BC -0.330 +- 0.521  vs teacher +1.134 +- 0.663  fails 3  minV 378.4  (best 62.862 @ 0)
+gen  25  F mean 62.506  best 63.328 worst 61.991  |F+ - F-| 0.471  fails 0  |dtheta| 1.507  87s
+gen  26  F mean 63.371  best 63.611 worst 62.832  |F+ - F-| 0.213  fails 0  |dtheta| 1.532  82s
+gen  27  F mean 67.865  best 68.108 worst 67.423  |F+ - F-| 0.199  fails 0  |dtheta| 1.557  83s
+gen  28  F mean 62.741  best 63.069 worst 62.267  |F+ - F-| 0.192  fails 0  |dtheta| 1.581  85s
+VAL gen  28  val 62.556  vs BC -0.307 +- 0.521  vs teacher +1.158 +- 0.658  fails 3  minV 378.0  (best 62.862 @ 0)
+gen  29  F mean 68.421  best 68.748 worst 68.107  |F+ - F-| 0.252  fails 0  |dtheta| 1.605  79s

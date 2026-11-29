@@ -1,0 +1,32 @@
+runs_local/nnx/bc_m3.npz rows 1598803 w=1 1527088
+train rows 1452783 (w=1 1387501)  val rows 146020 (w=1 139587)  cue rate 0.397  features 50  device cuda
+epoch  1  train loss 0.49651 | val acc (w=1 rows) 0.94632  all rows 0.93806  2s
+epoch  2  train loss 0.13669 | val acc (w=1 rows) 0.97749  all rows 0.97480  2s
+epoch  3  train loss 0.06410 | val acc (w=1 rows) 0.98096  all rows 0.98100  3s
+epoch  4  train loss 0.04808 | val acc (w=1 rows) 0.98592  all rows 0.98602  4s
+epoch  5  train loss 0.03867 | val acc (w=1 rows) 0.98911  all rows 0.98915  4s
+epoch  6  train loss 0.03005 | val acc (w=1 rows) 0.99230  all rows 0.99233  5s
+epoch  7  train loss 0.02317 | val acc (w=1 rows) 0.99346  all rows 0.99345  6s
+epoch  8  train loss 0.01890 | val acc (w=1 rows) 0.99481  all rows 0.99477  6s
+epoch  9  train loss 0.01629 | val acc (w=1 rows) 0.99530  all rows 0.99525  7s
+epoch 10  train loss 0.01474 | val acc (w=1 rows) 0.99600  all rows 0.99597  8s
+epoch 11  train loss 0.01342 | val acc (w=1 rows) 0.99627  all rows 0.99627  8s
+epoch 12  train loss 0.01253 | val acc (w=1 rows) 0.99632  all rows 0.99633  9s
+epoch 13  train loss 0.01182 | val acc (w=1 rows) 0.99633  all rows 0.99634  10s
+epoch 14  train loss 0.01124 | val acc (w=1 rows) 0.99660  all rows 0.99660  10s
+epoch 15  train loss 0.01075 | val acc (w=1 rows) 0.99653  all rows 0.99653  11s
+epoch 16  train loss 0.01034 | val acc (w=1 rows) 0.99676  all rows 0.99673  11s
+epoch 17  train loss 0.01000 | val acc (w=1 rows) 0.99685  all rows 0.99681  12s
+epoch 18  train loss 0.00973 | val acc (w=1 rows) 0.99670  all rows 0.99667  13s
+epoch 19  train loss 0.00951 | val acc (w=1 rows) 0.99687  all rows 0.99684  13s
+epoch 20  train loss 0.00936 | val acc (w=1 rows) 0.99680  all rows 0.99678  14s
+epoch 21  train loss 0.00925 | val acc (w=1 rows) 0.99690  all rows 0.99686  15s
+epoch 22  train loss 0.00917 | val acc (w=1 rows) 0.99696  all rows 0.99693  15s
+epoch 23  train loss 0.00912 | val acc (w=1 rows) 0.99692  all rows 0.99690  16s
+epoch 24  train loss 0.00910 | val acc (w=1 rows) 0.99696  all rows 0.99694  17s
+  w=1 rows                           n   139587  acc 0.99696  cue rate 0.394  fp 180 fn 245
+  w=1, light on (end decisions)      n    55178  acc 0.99543  cue rate 0.955  fp 128 fn 124
+  w=1, light off (start decisions)   n    84409  acc 0.99795  cue rate 0.027  fp 52 fn 121
+  w=1, label != light                n     4790  acc 0.94802  cue rate 0.484  fp 128 fn 121
+  lap 1                              n     7176  acc 0.99958  cue rate 0.017  fp 0 fn 3
+saved runs_local/nnx/bc_m3_h64.json

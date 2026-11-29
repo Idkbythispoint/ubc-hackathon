@@ -1,0 +1,16 @@
+== level typical
+  P_m2b30_pw3s mean 65.632 se 0.548 (n 150 stints, 150 runs) | fails 0 {} | minV 393.7 [composite 394.6 endgame 393.7 single 408.4]
+  P_lc08       mean 65.760 se 0.931 (n 150 stints, 150 runs) | fails 3 {'volt': 3} | minV 387.3 [composite 387.3 endgame 387.3 single 399.5]
+  P_pw3s_lc    mean 64.846 se 0.602 (n 150 stints, 150 runs) | fails 0 {} | minV 392.2 [composite 392.2 endgame 392.5 single 406.0]
+  P_pw2s_lc    mean 65.310 se 0.835 (n 150 stints, 150 runs) | fails 2 {'volt': 2} | minV 387.5 [composite 390.0 endgame 387.5 single 404.1]
+  paired P_m2b30_pw3s - P_lc08: -0.128 +- 0.707 (n 150 stints) [-0.2 SE]
+  paired P_pw3s_lc    - P_lc08: -0.914 +- 0.703 (n 150 stints) [-1.3 SE]
+  paired P_pw2s_lc    - P_lc08: -0.450 +- 0.421 (n 150 stints) [-1.1 SE]
+== level tired
+  P_m2b30_pw3s mean 63.311 se 0.736 (n 150 stints, 150 runs) | fails 1 {'volt': 1} | minV 391.8 [composite 391.8 endgame 395.3 single 406.0]
+  P_lc08       mean 62.555 se 1.274 (n 150 stints, 150 runs) | fails 7 {'volt': 7} | minV 382.4 [composite 384.8 endgame 382.4 single 396.0]
+  P_pw3s_lc    mean 61.909 se 0.976 (n 150 stints, 150 runs) | fails 3 {'volt': 3} | minV 389.9 [composite 390.2 endgame 389.9 single 406.3]
+  P_pw2s_lc    mean 62.893 se 1.051 (n 150 stints, 150 runs) | fails 4 {'volt': 4} | minV 385.8 [composite 388.5 endgame 385.8 single 401.0]
+  paired P_m2b30_pw3s - P_lc08: +0.756 +- 0.967 (n 150 stints) [0.8 SE]
+  paired P_pw3s_lc    - P_lc08: -0.646 +- 0.793 (n 150 stints) [-0.8 SE]
+  paired P_pw2s_lc    - P_lc08: +0.338 +- 0.690 (n 150 stints) [0.5 SE]

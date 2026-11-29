@@ -1,0 +1,39 @@
+1200 jobs, 4 workers
+done 50 / 1200  52s
+done 100 / 1200  100s
+done 150 / 1200  148s
+done 200 / 1200  194s
+done 250 / 1200  245s
+done 300 / 1200  291s
+done 350 / 1200  338s
+done 400 / 1200  385s
+done 450 / 1200  434s
+done 500 / 1200  480s
+done 550 / 1200  530s
+done 600 / 1200  574s
+done 650 / 1200  624s
+done 700 / 1200  671s
+done 750 / 1200  718s
+done 800 / 1200  764s
+done 850 / 1200  813s
+done 900 / 1200  858s
+done 950 / 1200  905s
+done 1000 / 1200  951s
+done 1050 / 1200  999s
+done 1100 / 1200  1045s
+done 1150 / 1200  1093s
+done 1200 / 1200  1138s
+typical   P_m2_pw4s_a15  mean  63.94 se 0.87 n 150 | fails 2
+typical   P_m2_pw3s      mean  63.99 se 0.85 n 150 | fails 2
+typical   P_pw4s_a15     mean  63.45 se 0.90 n 150 | fails 2
+typical   P_lc08         mean  62.15 se 1.52 n 150 | fails 11
+tired     P_m2_pw4s_a15  mean  60.41 se 1.27 n 150 | fails 7
+tired     P_m2_pw3s      mean  60.26 se 1.26 n 150 | fails 7
+tired     P_pw4s_a15     mean  60.08 se 1.29 n 150 | fails 7
+tired     P_lc08         mean  59.85 se 1.61 n 150 | fails 13
+paired typical   P_m2_pw3s - P_m2_pw4s_a15: +0.053 +- 0.595 (n 150)
+paired typical   P_pw4s_a15 - P_m2_pw4s_a15: -0.492 +- 0.584 (n 150)
+paired typical   P_lc08 - P_m2_pw4s_a15: -1.791 +- 1.131 (n 150)
+paired tired     P_m2_pw3s - P_m2_pw4s_a15: -0.148 +- 0.522 (n 150)
+paired tired     P_pw4s_a15 - P_m2_pw4s_a15: -0.321 +- 0.723 (n 150)
+paired tired     P_lc08 - P_m2_pw4s_a15: -0.552 +- 1.077 (n 150)

@@ -1,0 +1,7 @@
+{"m4":{"file":"model4_human.py"},
+ "m4p":{"file":"model4_human_pedal.py","pedal":1},
+ "m2":{"file":"model2_human.py"},
+ "m2p":{"file":"model2_human_pedal.py","pedal":1},
+ "haE":{"file":"human_aware.py","cfg":{"obs":"energy"}},
+ "v2":{"file":"driver_mode_v2.py"},
+ "sub":{"file":"team_submission.py"}}

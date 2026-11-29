@@ -1,0 +1,9 @@
+done 50 / 440  26s
+done 100 / 440  41s
+done 150 / 440  55s
+done 200 / 440  69s
+done 250 / 440  83s
+done 300 / 440  99s
+done 350 / 440  114s
+done 400 / 440  128s
+model m3 stints 440 rows 1598803  mean score 69.963  fails 0  agree 1.00000  154s

@@ -1,0 +1,16 @@
+{"file": "team_submission.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 3634}
+{"file": "nn_perfect_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 3633}
+{"file": "nn_perfect.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 3651}
+{"file": "model2_human.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 4479}
+{"file": "model2_human_pedal.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 4479}
+{"file": "nn_m2_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 4468}
+{"file": "nn_m2.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 4468}
+{"file": "nn_m2_pedal_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 4468}
+{"file": "driver_mode_v2.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5587}
+{"file": "nn_m3_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5510}
+{"file": "nn_m3.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5775}
+{"file": "model4_human.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5972}
+{"file": "model4_human_pedal.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5972}
+{"file": "nn_m4.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5839}
+{"file": "nn_m4_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5839}
+{"file": "nn_m4_pedal_bc.py", "new_top_modules": ["glob"], "forbidden": [], "rows": 13750, "cue_rows": 5839}

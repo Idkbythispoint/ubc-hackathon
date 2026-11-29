@@ -1,0 +1,15 @@
+[Info] Private judging file (BC_Hacks_hidden_judging_stress_test.csv) not found in '.' — running 5 public datasets.
+
+====================================================================================================================
+BC HACKS FSAE EV JUDGING SUITE | Strategy: model2_human.py | Weighted Auto Score: 75.60 / 85.00 (+15 HMI)
+====================================================================================================================
+Scenario             Status    Time(Orig->Mod)   EndSoC(Orig->Mod)   MinV(Orig->Mod)  Chatter  SpatF1   Score
+--------------------------------------------------------------------------------------------------------------------
+ds1_unmanaged        PASS          1423->1426s         -1.8->24.0%         387->434V      752   0.435   73.04
+ds2_lift_coast       PASS          1422->1424s         29.8->38.0%         438->447V        5   0.355   80.25
+ds3_hard_push        PASS          1422->1426s         28.0->45.8%         446->464V      803   0.675   73.20
+ds4_noisy_ir         PASS          1422->1425s         29.8->38.2%         423->432V       10   0.371   80.14
+ds5_time_optimal     PASS          1422->1425s         -2.4->20.3%         315->424V      891   0.530   71.37
+====================================================================================================================
+Generated 6 comparison plots in: D:\GPTcode\hackathon\BC Hacks - CSCU Partnership\solution\runs_local\final\official_plots\m2s
+

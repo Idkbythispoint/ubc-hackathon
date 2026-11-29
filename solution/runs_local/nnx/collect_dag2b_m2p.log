@@ -1,0 +1,4 @@
+done 50 / 150  31s
+done 100 / 150  60s
+done 150 / 150  91s
+model m2p stints 150 rows 551434  mean score 63.590  fails 2  agree 0.99197  93s

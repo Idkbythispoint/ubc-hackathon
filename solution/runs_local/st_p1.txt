@@ -1,0 +1,8 @@
+== level typical
+  haP          mean 65.096 se 1.567 (n 100 stints, 200 runs) | fails 9 {'volt': 9} | minV 381.7 [composite 390.4 endgame 381.7 single 395.8]
+  haP_lc08     mean 65.308 se 1.570 (n 100 stints, 200 runs) | fails 9 {'volt': 9} | minV 383.1 [composite 387.5 endgame 383.1 single 395.2]
+  haP_pw3      mean 61.823 se 1.199 (n 100 stints, 200 runs) | fails 2 {'volt': 2} | minV 383.5 [composite 397.6 endgame 383.5 single 407.7]
+  haP_pw3rc    mean 61.803 se 1.200 (n 100 stints, 200 runs) | fails 2 {'volt': 2} | minV 384.0 [composite 397.8 endgame 384.0 single 408.2]
+  paired haP_lc08     - haP: +0.212 +- 0.026 (n 100 stints) [8.2 SE]
+  paired haP_pw3      - haP: -3.272 +- 1.056 (n 100 stints) [-3.1 SE]
+  paired haP_pw3rc    - haP: -3.292 +- 1.055 (n 100 stints) [-3.1 SE]

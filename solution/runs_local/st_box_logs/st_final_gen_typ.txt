@@ -1,0 +1,13 @@
+typical   sub            mean  46.37 se 0.85 n 300 | fails 6
+typical   v2             mean  57.40 se 0.66 n 300 | fails 7
+typical   m2             mean  65.03 se 0.45 n 300 | fails 0
+typical   m2p            mean  64.88 se 0.49 n 300 | fails 1
+typical   m4             mean  63.70 se 0.59 n 300 | fails 3
+typical   haE            mean  61.91 se 1.02 n 300 | fails 20
+typical   m4p            mean  63.88 se 0.55 n 300 | fails 2
+paired typical   v2 - sub: +11.027 +- 0.467 (n 300)
+paired typical   m2 - sub: +18.657 +- 0.574 (n 300)
+paired typical   m2p - sub: +18.507 +- 0.598 (n 300)
+paired typical   m4 - sub: +17.322 +- 0.599 (n 300)
+paired typical   haE - sub: +15.531 +- 0.954 (n 300)
+paired typical   m4p - sub: +17.504 +- 0.600 (n 300)

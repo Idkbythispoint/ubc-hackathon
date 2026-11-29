@@ -1,0 +1,4 @@
+done 50 / 150  79s
+done 100 / 150  139s
+done 150 / 150  186s
+model m2 stints 150 rows 565896  mean score 71.875  fails 0  agree 1.00000  192s

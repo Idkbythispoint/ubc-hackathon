@@ -1,2 +1,8 @@
 600 jobs, 2 workers
 done 100 / 600  134s
+done 200 / 600  252s
+done 300 / 600  376s
+done 400 / 600  496s
+done 500 / 600  617s
+done 600 / 600  742s
+wrote runs_local/human_gen_typical.json

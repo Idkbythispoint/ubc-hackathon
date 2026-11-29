@@ -1,0 +1,58 @@
+"""model4_human.py - Model 4 (structured): imperfect driver + anti-flicker rules, official telemetry keys only.
+
+Research strategy for the human-in-the-loop study (solution/human_sim.py); NOT the submission (team_submission.py is).
+The official scorer (test.py) has no human and no pedal key; this file runs there like any strategy.
+
+Block rules of driver_mode_v2 (anti-flicker): every block and every gap >= 6 rows, <= 12 blocks per lap.
+
+obs "energy": the policy infers what the driver actually did on each row from the cumulative energy counter
+  (cum_energy_kwh, an official key), learns the driver's lift / release reaction delays online (median of the
+  last lead_n observed blocks) and corrects cand_v10's energy / time bookkeeping to the applied action.
+lead 1: planned blocks are started and ended early by the learned delays (capped at lead_cap).
+With a perfect driver the learned delays are 0 and the protection below is idle, so it plays (almost) the plain cue.
+
+sh_pw 5.0 (sh_where shield): once a lift delay of k rows is learned, the shield check only also uses cand_v10's
+  derate prediction at 5.0 x k kW more power than now (capped at 75 kW): a driver who keeps pushing while
+  he reacts, so a protective cue comes about k rows earlier.
+  It is armed only in a lap, or the lap after one, whose derate prediction came within 10 V of the
+  shield level (396 V), so a healthy pack never sees it.
+lead_cap 0.8 s: the lead is never more than this (default 1.2 s).
+
+Configuration: human_aware.py's CONFIG with the overrides in CFG below.
+test.py loads this file fresh for every stint; a harness that imports it once and replays several stints is
+handled by the clock-backwards reset (as driver_mode_v2.py).  Run time: numpy only.
+"""
+import os
+import importlib.util
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CFG = {"obs": "energy", "lead": 1, "lead_cap": 0.8, "sh_pw": 5.0, "sh_where": "shield", "sh_arm": 10.0}
+
+_sp = importlib.util.spec_from_file_location("m4h_human_aware_%d" % os.getpid(), os.path.join(HERE, "human_aware.py"))
+_HA = importlib.util.module_from_spec(_sp)
+_sp.loader.exec_module(_HA)
+
+
+def Policy(cfg=None):
+    c = dict(CFG)
+    if cfg:
+        c.update(cfg)
+    return _HA.Policy(c)
+
+
+_POLICY = Policy()
+_LAST_T = [None]
+
+
+def step(telemetry, track):
+    global _POLICY
+    t = telemetry.get("time_s") if isinstance(telemetry, dict) else None
+    try:
+        t = float(t) if t is not None else None
+    except (TypeError, ValueError):
+        t = None
+    if t is not None and _LAST_T[0] is not None and t < _LAST_T[0] - 1.0 and _POLICY.tick > 0:
+        _POLICY = Policy()
+    if t is not None:
+        _LAST_T[0] = t
+    return _POLICY.step(telemetry, track)

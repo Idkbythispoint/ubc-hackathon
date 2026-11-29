@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lift and Coast Presentation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Scrolling presentation of the team's lift-and-coast models, forked from the FSAE EV virtual race viewer.">
+<link rel="stylesheet" href="style/tokens.css">
+<link rel="stylesheet" href="presentation/presentation.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/":"./vendor/jsm/","three/addons/":"./vendor/jsm/","postprocessing":"./vendor/postprocessing.js","n8ao":"./vendor/n8ao.js"}}</script>
+</head><body>
+<!--
+  Every result number on this page is bound from presentation/presentation_data.js (window.PRESENTATION; results block
+  written by solution/pres_fill.py, see presentation/FILL_SPEC.md), presentation/timeline_data.js (window.TIMELINE,
+  written by solution/pres_timeline.py) or computed from race_data.js (window.RACE).
+  Bindings: data-v="P.path" (data file) or data-v="L.path" (computed live), data-d = decimals.
+  A null in the data file renders as a "pending" chip. Do not type result numbers into this file.
+-->
+<nav id="idx" aria-label="Sections"></nav>
+<div id="hud2"><span class="n" id="secNo">01 / 20</span><span id="secName"></span><span id="dataState"></span></div>
+
+<!-- TITLE -->
+<section class="slide" id="s-title" data-title="Title">
+ <div class="kicker"><span>BC Hacks × CSCU</span><span>FSAE EV · 22-lap endurance</span></div>
+ <div class="title-wrap">
+  <h1>Lift &amp; coast,<br>learned.</h1>
+  <p class="lead">A dashboard light that tells the driver when to come off the throttle before a braking zone, so the battery lasts the stint without losing the race. Four models, each in a structured and a neural version: one tuned for the official scorer's perfect driver, three that plan for a real human behind the wheel.</p>
+  <div class="hero">
+   <div class="stat"><small>Official score, Model 1 (the submission), 5 public stints</small><span class="big"><span data-v="P.results.models.m1s.official.weighted" data-d="2"></span><span class="mut" style="font-size:.45em"> / <span data-v="P.scoring.autoMax" data-d="0"></span></span></span></div>
+   <div class="stat"><small>Never cue (baseline), same stints</small><span class="big ink2" data-v="P.baseline.official.weighted" data-d="2"></span></div>
+   <div class="stat"><small>Ratio to baseline</small><span class="big"><span data-v="L.ratio" data-d="2"></span>×</span></div>
+   <div class="stat"><small>Model versions built (structured + neural)</small><span class="big"><span data-v="L.builtCount" data-d="0"></span><span class="mut" style="font-size:.45em"> of <span data-v="L.modelCount" data-d="0"></span> planned</span></span></div>
+  </div>
+ </div>
+ <p class="small mut">Use ↓ / PageDown to advance, ↑ / PageUp to go back, Home / End. Section index on the right edge.</p>
+</section>
+
+<!-- CHALLENGE -->
+<section class="slide" id="s-challenge" data-title="Challenge">
+ <div class="kicker"><span class="n">02</span><span>The challenge</span></div>
+ <h2>One function, ten times a second</h2>
+ <div class="grid g21">
+  <div class="stack">
+   <p class="lead">The judges' simulator <code>test.py</code> replays a logged 22-lap stint row by row and calls our <code>step(telemetry, track)</code>, which answers <code>{"lift_cue": 0 | 1}</code>. When the cue is on, the simulated driver coasts: less energy, a little more lap time.</p>
+   <h3>Points per stint (automatic scorer + driver display)</h3>
+   <div class="scorebar" id="scorebar"></div>
+   <ul class="clean small ink2" id="scoreRules"></ul>
+  </div>
+  <div class="stack">
+   <h3>Hard gates: break one and the stint scores 0</h3>
+   <div class="gatebox">
+    <div><small class="mut small">Final state of charge</small><b>≥ <span data-v="L.gates.soc" data-d="0"></span> %</b></div>
+    <div><small class="mut small">Pack voltage, every row</small><b>≥ <span data-v="L.gates.volt" data-d="0"></span> V</b></div>
+    <div><small class="mut small">DC power, every row</small><b>≤ <span data-v="L.gates.power" data-d="0"></span> kW</b></div>
+   </div>
+   <p class="small ink2">The final score is the weighted mean over five public stints and one hidden judging stint (weight <span class="num" data-v="P.stints.5.weight" data-d="1"></span>, pack resistance ×<span class="num" data-v="P.stints.5.irScale" data-d="2"></span>), which no team has seen.</p>
+   <div class="src">test.py (PUBLIC_DATASETS, HIDDEN_DATASET, evaluate_scenario)</div>
+  </div>
+ </div>
+</section>
+
+<!-- DATA -->
+<section class="slide" id="s-data" data-title="Data">
+ <div class="kicker"><span class="n">03</span><span>The data</span></div>
+ <h2>Five public stints, one hidden</h2>
+ <div class="grid g2">
+  <div class="stack">
+   <p class="ink2">Each file is the same driver brake trace on the same track, with different throttle habits. What matters most is one forecast: <b>will this stint finish above 25 % charge without help?</b></p>
+   <p class="small ink2"><b>Low-charge stint</b> = the never-cue run finishes under 25 %. There every lift has to earn energy points. On the others the energy points are already full and the best cue is a quiet one.</p>
+   <h3>Never-cue run through test.py</h3><div class="tbl-wrap"><table id="stintTable"></table></div>
+   <div class="src">race_data.js (never-cue car through test.py simulate_trace), test.py weights</div>
+  </div>
+  <div class="card"><h3>Never-cue state of charge at the end of each lap</h3><div class="chart" id="chSocNocue"></div><div class="legend" id="lgSocNocue"></div></div>
+ </div>
+</section>
+
+<!-- MODEL MAP -->
+<section class="slide" id="s-models" data-title="Four models">
+ <div class="kicker"><span class="n">04</span><span>The models</span><span class="mut">each one structured (rules + online fitting) and neural (a network, numpy at run time)</span></div>
+ <h2>Four driver assumptions, two ways to build each</h2>
+ <div class="tbl-wrap"><table id="modelMap" class="map"></table></div>
+ <div class="row small">
+  <span class="badge added">added input</span><span class="ink2">reads the driver's pedal (<code>driver_lift</code>): not in the official data; official scoring runs without it, and these variants then fall back to their no-pedal behaviour.</span>
+ </div>
+ <p class="small mut">Cells show the official weighted score (perfect driver, no pedal input) and our simulated typical driver (not the official score). "Not built" = the file does not exist.</p>
+</section>
+
+<!-- MODEL 1 -->
+<section class="slide" id="s-m1" data-title="Model 1">
+ <div class="kicker"><span class="n">05</span><span>Model 1</span><span class="badge final">the submission</span><span class="mut">perfect driver</span></div>
+ <h2>Price every row: energy saved vs time lost</h2>
+ <div class="flow">
+  <div class="step"><b>Telemetry</b><span>speed, throttle, brake, current, voltage, lap distance; track map with braking zones</span></div><div class="arrow">→</div>
+  <div class="step"><b>Row value</b><span>for each row: energy a lift would save, seconds it would cost</span></div><div class="arrow">→</div>
+  <div class="step"><b>Learned price</b><span>one number, seconds per % of charge, re-fitted every lap from what was really saved</span></div><div class="arrow">→</div>
+  <div class="step"><b>Lap memory</b><span>remembered lap patterns predict where this driver will brake and lift</span></div><div class="arrow">→</div>
+  <div class="step shield"><b>Shield</b><span>voltage and charge guard overrides everything near the gates</span></div><div class="arrow">→</div>
+  <div class="step"><b>Cue</b><span>lift when the energy saved, at that price, is worth more than the seconds lost</span></div>
+ </div>
+ <div class="grid g3 cards" id="m1Cards"></div>
+ <div class="card"><h3>Official points per stint (of <span data-v="P.scoring.autoMax" data-d="0"></span>), perfect driver</h3><div class="chart" id="chM1Stints"></div><div class="legend" id="lgM1Stints"></div>
+  <div class="src">results.models.*.official (official test.py); never-cue: DIARY 1</div></div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="slide" id="s-demo" data-title="Live demo">
+ <div class="kicker"><span class="n">06</span><span>Live demo</span><span class="mut">every position and number from the judges' own simulate_trace</span></div>
+ <div id="demoWrap">
+  <div id="view3d">
+   <div id="v3dLoading">3D view loads when this section is reached…</div>
+   <div id="hud"><div id="hudCar"></div>
+    <div class="hudstats"><div class="stat"><small>Lap</small><b id="hudLap"></b></div><div class="stat"><small>km/h</small><b id="hudSpd"></b></div>
+     <div class="stat"><small>SoC</small><b id="hudSoc"></b></div><div class="stat"><small>V</small><b id="hudV"></b></div></div>
+    <div class="hudrow"><span id="hudCue" class="cuechip push">PUSH</span><div class="stat delta"><small id="hudGapLbl">Δ baseline</small><b id="hudGap"></b></div></div></div>
+   <div id="camBtns"><button id="camChase" class="on">Chase cam</button><button id="camPov">Driver POV</button><span class="small mut" style="align-self:center;font-size:10px">[C]</span></div>
+   <div id="legend3d"><span><i class="lift"></i>active car's lift lamp (this lap)</span><span><i class="brake"></i>braking zones</span><span><i class="ghost"></i>ghost</span></div>
+   <div id="wheelHud"><div class="wheel">
+     <div class="wleds"><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i><i class="wled"></i></div>
+     <div class="wscreen"><div><small>km/h</small><b id="wSpd">0</b></div><div><small>MSG</small><b id="wMsg">PUSH</b></div><div><small>LAP</small><b id="wLap">1/22</b></div><div><small>SoC</small><b id="wSoc">100%</b></div></div>
+     <div class="wlamp w0" id="wLamp" title="battery warning lamp"></div>
+     <div class="grip l"></div><div class="grip r"></div></div></div>
+   <canvas id="trackCv" height="160"></canvas>
+  </div>
+  <div id="demoSide" class="stack">
+   <div class="card">
+    <label class="ctl">Stint <select id="scenario"></select></label>
+    <div class="row"><label class="ctl">Active <select id="pickActive"></select></label><label class="ctl">Ghost <select id="pickGhost"></select></label></div>
+    <div class="row"><button class="pri" id="play">▶ Play</button><button id="restart" title="Restart">⟲</button><button id="nextLift" title="Jump to 3 s before the active car's next lift">⤼ Next lift</button><button id="rt" title="Real time">1×</button></div>
+    <label class="ctl">Speed <input type="range" id="speed" min="1" max="60" value="20"><span id="speedV" class="num" style="width:34px">20×</span></label>
+    <input type="range" id="scrub" min="0" max="1000" value="0" step="0.1" aria-label="Race time">
+    <div class="num" id="clock">0:00.0</div>
+   </div>
+   <div class="card"><h3>Active car, whole stint (test.py)</h3><div class="res" id="demoRes"></div></div>
+   <p class="small mut">Demo tips: pick ds5, Ghost = Never cue: the baseline hits the 392 V cutoff on lap 21. Press C for the driver's view.</p>
+  </div>
+ </div>
+</section>
+
+<!-- FLICKER -->
+<section class="slide" id="s-flicker" data-title="Flicker">
+ <div class="kicker"><span class="n">07</span><span>The problem</span></div>
+ <h2>Optimal for the scorer, impossible for a human</h2>
+ <p class="ink2" style="max-width:none">On a low-charge stint Model 1 switches the light between brake dabs. The scorer's driver follows every switch; a person cannot.</p>
+ <div class="card"><h3 id="tlFlickerTitle"></h3><div class="tl" id="tlFlicker"></div></div>
+ <div class="grid g2" style="flex:0 0 auto">
+  <div class="card"><h3>Play this lap in real time</h3>
+   <div class="lamps" id="lampsFlicker"></div>
+   <div class="row" style="margin-top:10px"><button class="pri" id="lampPlay">▶ Play lap at 1×</button><span class="num small mut" id="lampClock"></span></div></div>
+  <div class="card"><h3>Whole stint, cue on/off blocks (perfect driver)</h3><div class="tbl-wrap"><table id="flickerStats"></table></div>
+   <div class="src" title="cue = what test.py scores; lamp = hmi_filter.py output">Model 1 cue and lamp: race_data.js car "ml"; Models 3 and 4: timeline_data.js (pres_timeline.py)</div></div>
+ </div>
+</section>
+
+<!-- HUMAN DRIVER MODEL -->
+<section class="slide" id="s-human" data-title="Human driver">
+ <div class="kicker"><span class="n">08</span><span>A human in the loop</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <h2>A simulated driver between light and car</h2>
+ <div class="flow">
+  <div class="step"><b>Cue light</b><span>the model's output, scored for chatter and lift-window F1</span></div><div class="arrow">→</div>
+  <div class="step"><b>Driver</b><span>reaction delay on and off, missed cue blocks, a shortest lift</span></div><div class="arrow">→</div>
+  <div class="step"><b>Pedal</b><span>what the driver actually did</span></div><div class="arrow">→</div>
+  <div class="step"><b>Car</b><span>test.py physics: pace, energy and the gates follow the pedal, not the light</span></div>
+ </div>
+ <div class="grid g23">
+  <div class="card"><h3>Driver levels used in the evaluation</h3><div class="tbl-wrap"><table id="levelTable"></table></div>
+   <p class="small mut" style="margin-top:8px" data-v="P.human.model" data-t="1"></p>
+   <div class="src"><span data-v="P.human.harness" data-t="1"></span> · <span data-v="P.human.levelsSource" data-t="1"></span></div></div>
+  <div class="card"><h3>Where the levels come from</h3><div class="tbl-wrap"><table id="researchTable"></table></div>
+   <div class="src" data-v="P.research.report" data-t="1"></div></div>
+ </div>
+</section>
+
+<!-- DRIVER TIMELINE DEMO -->
+<section class="slide" id="s-driver" data-title="What the driver does">
+ <div class="kicker"><span class="n">09</span><span>The human, made visible</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <h2>The light says one thing, the foot does another</h2>
+ <div class="card"><h3 id="tlDriverTitle"></h3><div class="tl compact" id="tlDriver"></div>
+  <div class="legend" id="lgDriver"></div></div>
+ <div class="stack">
+  <div class="card"><h3 id="tlZoomTitle">One braking approach, close up</h3><div class="tl compact" id="tlZoom"></div>
+   <div class="row" style="margin-top:8px"><button id="zPrev">◀ Previous approach</button><button id="zNext">Next approach ▶</button><button class="pri" id="zPlay">▶ Play at 1×</button><span class="num small mut" id="zClock"></span>
+    <label class="ctl">Fourth row <select id="tlExtra"></select></label></div></div>
+  <div class="card"><h3>Whole stint, this driver and seed</h3><div class="tbl-wrap"><table id="driverStats"></table></div>
+   <div class="src"><span data-v="L.tl.source" data-t="1"></span></div></div>
+ </div>
+</section>
+
+<!-- MODEL 2 -->
+<section class="slide" id="s-m2" data-title="Model 2">
+ <div class="kicker"><span class="n">10</span><span>Model 2</span><span class="badge">imperfect driver, adapts afterwards</span><span class="mut">not held to the anti-flicker block budget</span></div>
+ <h2>Watch what the driver did, then re-plan</h2>
+ <div class="grid g13" style="flex:0 0 auto">
+  <div class="illus">
+   <svg viewBox="0 0 420 170" role="img" aria-label="Illustration: a cue is missed on one straight; the model books the energy the car actually used and plans the later cues from that">
+    <text x="0" y="24">cue light</text><text x="0" y="64">driver</text><text x="0" y="132">charge plan</text>
+    <rect x="100" y="10" width="50" height="20" rx="3" fill="var(--m2)"/><rect x="205" y="10" width="40" height="20" rx="3" fill="var(--m2)"/><rect x="320" y="10" width="85" height="20" rx="3" fill="var(--m2)"/>
+    <rect x="110" y="50" width="45" height="20" rx="3" fill="var(--grey-2)"/><rect x="205" y="50" width="40" height="20" rx="3" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+    <text x="205" y="90" style="fill:var(--accent)">missed</text><rect x="328" y="50" width="80" height="20" rx="3" fill="var(--grey-2)"/>
+    <path d="M100 130 L245 122" fill="none" stroke="var(--grey-2)" stroke-dasharray="5 4"/><path d="M245 122 L320 142" fill="none" stroke="var(--accent)"/><path d="M320 142 L410 112" fill="none" stroke="var(--grey-2)" stroke-dasharray="5 4"/>
+    <text x="190" y="164">re-planned from what was applied</text>
+   </svg>
+  </div>
+  <div class="card"><h3>Scores: official (perfect driver, no pedal input) and our simulated driver</h3><div class="tbl-wrap"><table id="m2Scores"></table></div><p class="small mut" style="margin-top:6px">Official = test.py, no pedal key. Driver-level and generated columns = our simulated driver (not the official score); pedal variants (·P) get the added driver_lift key there, so their Perfect column can differ from Official.</p></div>
+ </div>
+ <div class="grid g4 cards" id="m2Cards"></div>
+</section>
+
+<!-- MODEL 3 -->
+<section class="slide" id="s-m3" data-title="Model 3">
+ <div class="kicker"><span class="n">11</span><span>Model 3</span><span class="badge">punished for rapid switching</span></div>
+ <h2>Few cues, each long enough to follow</h2>
+ <div class="grid g2" style="flex:0 0 auto">
+  <div class="stack">
+   <ul class="clean ink2 small">
+    <li>The cue is planned as blocks: at most <b class="num" data-v="P.rules.maxBlocksPerLap" data-d="0"></b> a lap, and no block or gap shorter than <b class="num" data-v="P.rules.minBlockRows" data-d="0"></b> rows (<b class="num" data-v="P.rules.minBlockS" data-d="3"></b> s on the scorer's clock).</li>
+    <li>Each block is placed from the remembered lap that best matches how this lap is being driven, then trimmed live to the driver's throttle and brake.</li>
+    <li>The price of energy still adapts lap by lap, and the gate shield passes through the same block rules.</li>
+   </ul>
+   <div class="card flat" style="border:1px dashed var(--grey-3)"><h3>Earlier prototype <span class="badge proto">per-stint price, hindsight</span></h3><div id="protoBox"></div></div>
+  </div>
+  <div class="card"><h3>Cue blocks per lap, <span data-v="L.tl.stintLabel" data-t="1"></span>, perfect driver</h3><div class="chart" id="chBlocks"></div><div class="legend" id="lgBlocks"></div>
+   <div class="src">timeline_data.js (pres_timeline.py, human_sim.py with the perfect driver = test.py)</div></div>
+ </div>
+ <div class="grid g3 cards" id="m3Cards"></div>
+ <div class="card"><h3>Scores: official and our simulated driver</h3><div class="tbl-wrap"><table id="m3Scores"></table></div></div>
+</section>
+
+<!-- MODEL 4 -->
+<section class="slide" id="s-m4" data-title="Model 4">
+ <div class="kicker"><span class="n">12</span><span>Model 4</span><span class="badge">imperfect driver + anti-flicker</span></div>
+ <h2>Followable, and forgiving of mistakes</h2>
+ <div class="card"><h3>What changes against Model 3</h3><ul class="clean ink2 small">
+   <li>Learns this driver's lift and release delays online and starts and ends the planned blocks that much earlier, so the foot moves where the light meant it to.</li>
+   <li>Works out from the official energy counter whether a block was really followed, and corrects its energy and time bookkeeping to what the car actually did.</li>
+   <li>Keeps Model 3's block rules, so the light stays followable. The pedal variant reads the added <code>driver_lift</code> key instead of inferring it.</li></ul></div>
+ <div class="grid g4 cards" id="m4Cards"></div>
+ <div class="card"><h3>Scores: official (perfect driver, no pedal input) and our simulated driver</h3><div class="tbl-wrap"><table id="m4Scores"></table></div><p class="small mut" style="margin-top:6px">Official = test.py, no pedal key. Driver-level and generated columns = our simulated driver (not the official score); pedal variants (·P) get the added driver_lift key there, so their Perfect column can differ from Official.</p></div>
+</section>
+
+<!-- RESULTS: OFFICIAL -->
+<section class="slide" id="s-res-off" data-title="Results: official">
+ <div class="kicker"><span class="n">13</span><span>Results</span><span>official test.py, perfect driver, no pedal input</span></div>
+ <h2>What the official scorer says</h2>
+ <div class="grid g21">
+  <div class="card"><h3>Points per stint (of <span data-v="P.scoring.autoMax" data-d="0"></span>) and weighted</h3><div class="tbl-wrap"><table id="offTable"></table></div>
+   <p class="small mut" style="margin-top:8px">Weighted over the five public stints with weights <span id="wList"></span>. The hidden stint is scored by the judges only. Pedal variants are scored without the pedal key, so they run their no-pedal fallback.</p>
+   <div class="src" id="offSrc"></div></div>
+  <div class="card"><h3>Weighted official score</h3><div class="chart" id="chOffW"></div><div class="legend" id="lgOffW"></div></div>
+ </div>
+</section>
+
+<!-- RESULTS: HUMAN -->
+<section class="slide" id="s-res-hum" data-title="Results: human">
+ <div class="kicker"><span class="n">14</span><span>Results</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <h2>With a real driver's mistakes</h2>
+ <div class="grid g2">
+  <div class="card"><h3>Weighted score by driver level, 5 public stints</h3><div class="tbl-wrap"><table id="humTable"></table></div>
+   <p class="small mut" style="margin-top:8px" id="humNote"></p></div>
+  <div class="card"><h3>Weighted score against driver level (our simulated driver, not the official score)</h3><div class="chart" id="chHum"></div><div class="legend" id="lgHum"></div></div>
+ </div>
+ <div class="grid g21" style="flex:0 0 auto">
+  <div class="card"><h3>Per stint, <select id="humPick" aria-label="Model"></select></h3><div class="tbl-wrap"><table id="humStint"></table></div></div>
+  <div class="card"><h3>Driver levels (researched)</h3><div class="tbl-wrap"><table id="levelMini"></table></div>
+   <p class="small mut" style="margin-top:6px" id="levelRefs"></p></div>
+ </div>
+</section>
+
+<!-- RESULTS: GENERATED STINTS + GATES -->
+<section class="slide" id="s-res-gen" data-title="Results: generated stints">
+ <div class="kicker"><span class="n">15</span><span>Results</span><span>generated stints and hard gates</span><span class="badge ours">human levels: our simulated driver</span></div>
+ <h2>Gate failures with a late driver</h2>
+ <div class="card"><h3>Generated stints: mean total ± standard error, gate failures, lowest voltage</h3><div class="tbl-wrap"><table id="genTable"></table></div>
+  <div class="src" id="genSrc"></div></div>
+ <div class="grid g2" style="flex:0 0 auto">
+  <div class="card"><h3>Why the voltage gate matters with a human</h3><div class="small ink2" id="safetyText"></div>
+   <div class="src" data-v="P.safetyFinding.source" data-t="1"></div></div>
+  <div class="card"><h3>Earlier perfect-driver checks of Model 1</h3><div class="tbl-wrap"><table id="extraGates"></table></div></div>
+ </div>
+</section>
+
+<!-- RESULTS: LAP BY LAP -->
+<section class="slide" id="s-res-laps" data-title="Results: lap by lap">
+ <div class="kicker"><span class="n">16</span><span>Results</span><span>one stint, lap by lap</span><span class="badge ours">our simulated driver, not the official score</span></div>
+ <h2>Where the charge and the seconds go</h2>
+ <div class="row"><span class="small mut"><span data-v="L.tl.stintLabel" data-t="1"></span>, human seed <span data-v="L.tl.seed" data-d="0"></span>. Driver level:</span><span id="lapLevelBtns" class="row"></span></div>
+ <div class="grid g2">
+  <div class="card"><h3>State of charge at the end of each lap</h3><div class="chart" id="chSoc"></div><div class="legend" id="lgSoc"></div></div>
+  <div class="card"><h3>Seconds behind never-cue at the end of each lap</h3><div class="chart" id="chLost"></div><div class="legend" id="lgLost"></div></div>
+ </div>
+ <div class="src">timeline_data.js (pres_timeline.py on human_sim.py)</div>
+</section>
+
+<!-- NEURAL VS TEACHER -->
+<section class="slide" id="s-neural" data-title="Neural vs teacher">
+ <div class="kicker"><span class="n">17</span><span>Neural versions</span><span class="mut">what each network learned against the model it was trained from</span></div>
+ <h2>What the networks learned</h2>
+ <div class="card"><h3>Neural version minus its teacher (positive = the network scores higher)</h3><div class="tbl-wrap"><table id="nnTable"></table></div>
+  <p class="small mut" style="margin-top:6px">Official = test.py; typical driver and generated stints = our simulated driver. Differences computed on the page from the results file.</p></div>
+ <div class="grid g2" style="flex:0 0 auto">
+  <div class="card"><h3>Same stint, same driver seed: <span data-v="L.tl.stintLabel" data-t="1"></span></h3><div class="tbl-wrap"><table id="nnTl"></table></div>
+   <div class="src">timeline_data.js (one stint, one seed; not a mean)</div></div>
+  <div class="card"><h3>Notes from the training runs</h3><div id="nnNotes" class="small ink2"></div></div>
+ </div>
+</section>
+
+<!-- HMI -->
+<section class="slide" id="s-hmi" data-title="Driver display">
+ <div class="kicker"><span class="n">18</span><span>Driver display</span><span class="mut">15 points: clarity, stability, real time</span></div>
+ <h2>The light on the wheel</h2>
+ <div class="grid g2">
+  <div class="stack">
+   <ul class="clean ink2">
+    <li>The lamp goes <b>dark on the same frame</b> the brake is touched or the corner gets tighter than 40 m.</li>
+    <li>It lights only on a real instruction from the model, never on a "hold" frame, and not again within 0.5 s of the last flash.</li>
+    <li>Short gaps in the cue (up to 0.4 s) are bridged, so the lamp does not strobe.</li>
+    <li>Battery and voltage warnings are separate, latched lamps (steady, not blinking with the cue).</li>
+    <li>ESP32 steering-wheel unit fed over Web Serial at 10 Hz; the 3D view's driver POV shows the same wheel.</li>
+   </ul>
+   <div class="wheel" style="transform:scale(.72);transform-origin:top left;margin-bottom:-60px" aria-hidden="true">
+    <div class="wleds" id="hmiLeds"></div>
+    <div class="wscreen"><div><small>km/h</small><b>—</b></div><div><small>MSG</small><b style="color:var(--accent)">LIFT</b></div><div><small>LAP</small><b>—</b></div><div><small>SoC</small><b>—</b></div></div>
+    <div class="wlamp w0"></div><div class="grip l"></div><div class="grip r"></div></div>
+  </div>
+  <div class="card"><h3>Model 1: raw cue vs the lamp the driver sees</h3><div class="tbl-wrap"><table id="hmiTable"></table></div>
+   <p class="small mut" style="margin-top:8px">The filter only changes what the driver sees. The scored car still follows the raw cue, so Model 1's points are unchanged, and the lamp is lit on rows where the car is not coasting. Models 3 and 4 remove that mismatch at the source.</p>
+   <div class="src">race_data.js (cue, lamp from hmi_filter.py)</div></div>
+ </div>
+</section>
+
+<!-- LESSONS -->
+<section class="slide" id="s-learn" data-title="Lessons">
+ <div class="kicker"><span class="n">19</span><span>What we learned</span></div>
+ <h2>What we learned, and what we can't claim</h2>
+ <div class="grid g2">
+  <div class="card"><h3>Learned</h3><ul class="clean ink2">
+   <li>The whole strategy hangs on one forecast (will this stint end above 25 %?) and one learned number (the price of energy).</li>
+   <li>The score-optimal cue on a low-charge stint is flicker. A cue a human can follow costs points under a scorer that assumes a perfect driver.</li>
+   <li>Planning for the human pays under our simulated driver: on generated stints with the typical driver, Model 2 scores <b class="num" data-v="P.results.meta.paired_gen.m2s - m3s.typical.diff"></b> ± <span class="num" data-v="P.results.meta.paired_gen.m2s - m3s.typical.se"></span> points more than Model 3 (paired: same stints, same driver draws). Under the official scorer Model 1 stays ahead (<span class="num" data-v="P.results.models.m1s.official.weighted"></span> against <span class="num" data-v="P.results.models.m2s.official.weighted"></span>). Between the two human-aware models the larger block budget wins: Model 2 minus Model 4 is <b class="num" data-v="P.results.meta.paired_gen.m2s - m4s.typical.diff"></b> ± <span class="num" data-v="P.results.meta.paired_gen.m2s - m4s.typical.se"></span>.</li>
+   <li>The behaviour-cloned networks of Models 2, 3 and 4 match their teachers; Model 1's copies match only with the perfect driver. Evolution strategies tuned on the perfect driver helped only that driver: M3 N (BC + ES) minus Model 3 is <b class="num" data-v="P.results.meta.paired_gen.m3n - m3s.perfect.diff"></b> ± <span class="num" data-v="P.results.meta.paired_gen.m3n - m3s.perfect.se"></span> with the perfect driver and <b class="num" data-v="P.results.meta.paired_gen.m3n - m3s.typical.diff"></b> ± <span class="num" data-v="P.results.meta.paired_gen.m3n - m3s.typical.se"></span> with the typical driver. For Models 2 and 4, ES on the simulated drivers found no validated gain.</li>
+   <li>A late or missed protective cue is a safety problem, not just lost points: with simulated drivers every model broke the voltage gate on a few generated stints where the perfect driver of test.py stays clear. The late-driver margin in Models 2 and 4 cuts the failures but none reaches zero, so we do not call any model human-robust (counts in "Results: generated stints").</li></ul></div>
+  <div class="card"><h3>Limits</h3><ul class="clean ink2">
+   <li>The hidden judging stint is unseen; public scores are our only official evidence.</li>
+   <li>The human-in-the-loop numbers come from our own driver simulation with parameters from the literature, not from a real driver.</li>
+   <li>The pedal variants read an input (<code>driver_lift</code>) that is not in the official data; official scoring runs them without it. With the key present they failed a generated stint even with the perfect driver, where their no-pedal partners passed.</li>
+   <li id="limStep"></li>
+   <li>Generated stints are cut from the same public files, so they test robustness, not generalisation to new drivers.</li></ul></div>
+ </div>
+</section>
+
+<!-- CLOSE -->
+<section class="slide" id="s-end" data-title="Thanks">
+ <div class="title-wrap">
+  <div class="kicker"><span class="n">20</span><span>Thank you</span></div>
+  <h1>Lift early.<br>Finish strong.</h1>
+  <div class="tbl-wrap" style="max-width:1100px"><table id="endTable"></table></div>
+  <p class="small mut">Race viewer and this page: <code>web/index.html</code>, <code>web/presentation.html</code>. Data for this page: <code>web/presentation/presentation_data.js</code> (updated <span data-v="P.updated" data-t="1"></span>) and <code>timeline_data.js</code> (updated <span data-v="L.tl.updated" data-t="1"></span>).</p>
+ </div>
+</section>
+
+<script>
+// Scripts load in order. ?data=<file>.js (a file inside presentation/, name checked) loads one more data file after
+// presentation_data.js, used only to test the filled state; nothing loads it by default.
+(() => {
+  const list = ['race_data.js', 'presentation/presentation_data.js', 'presentation/timeline_data.js'];
+  const extra = new URLSearchParams(location.search).get('data');
+  if (extra && /^[\w-]+\.js$/.test(extra)) list.push('presentation/' + extra);
+  list.push('presentation/charts.js', 'presentation/demo.js', 'presentation/deck.js');
+  for (const src of list) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }
+})();
+</script>
+</body></html>

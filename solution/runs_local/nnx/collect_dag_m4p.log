@@ -1,0 +1,5 @@
+done 50 / 200  79s
+done 100 / 200  152s
+done 150 / 200  226s
+done 200 / 200  301s
+model m4p stints 200 rows 720491  mean score 63.915  fails 7  agree 0.99145  305s

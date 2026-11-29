@@ -1,0 +1,5 @@
+done 50 / 200  64s
+done 100 / 200  124s
+done 150 / 200  182s
+done 200 / 200  240s
+model m4 stints 200 rows 828906  mean score 62.607  fails 6  agree 0.98720  244s

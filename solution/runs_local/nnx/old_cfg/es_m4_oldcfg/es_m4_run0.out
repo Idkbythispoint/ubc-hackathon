@@ -1,0 +1,7 @@
+model m4 levels ['good', 'typical', 'tired']  D 7489  P 8 M 9 sigma 0.02 lr 0.003 l2 0.5 | gen 0 val 56.754 (teacher 58.264) diff -1.510 +- 0.859 fails 19 minV 375.5  n 120
+gen   1  F mean 62.547  best 62.936 worst 62.176  |F+ - F-| 0.287  fails 16  |dtheta| 0.260  114s
+gen   2  F mean 63.673  best 63.987 worst 63.151  |F+ - F-| 0.203  fails 0  |dtheta| 0.401  134s
+gen   3  F mean 58.159  best 62.433 worst 48.297  |F+ - F-| 4.564  fails 25  |dtheta| 0.508  110s
+gen   4  F mean 56.200  best 56.613 worst 55.687  |F+ - F-| 0.274  fails 16  |dtheta| 0.603  135s
+VAL gen   4  val 57.303  vs BC +0.549 +- 0.529  vs teacher -0.961 +- 0.694  fails 18  minV 375.3  (best 56.754 @ 0)
+gen   5  F mean 66.410  best 66.870 worst 65.987  |F+ - F-| 0.404  fails 0  |dtheta| 0.680  129s

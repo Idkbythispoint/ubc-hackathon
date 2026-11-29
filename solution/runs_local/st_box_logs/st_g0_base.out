@@ -1,0 +1,24 @@
+900 jobs, 40 workers
+done 50 / 900  16s
+done 100 / 900  24s
+done 150 / 900  34s
+done 200 / 900  44s
+done 250 / 900  54s
+done 300 / 900  64s
+done 350 / 900  73s
+done 400 / 900  81s
+done 450 / 900  91s
+done 500 / 900  102s
+done 550 / 900  112s
+done 600 / 900  122s
+done 650 / 900  132s
+done 700 / 900  140s
+done 750 / 900  151s
+done 800 / 900  161s
+done 850 / 900  172s
+done 900 / 900  181s
+typical   v2             mean  58.39 se 0.83 n 300 | fails 12
+typical   haP            mean  65.22 se 0.90 n 300 | fails 13
+typical   haE            mean  65.59 se 0.82 n 300 | fails 10
+paired typical   haP - v2: +6.827 +- 0.642 (n 300)
+paired typical   haE - v2: +7.204 +- 0.654 (n 300)
