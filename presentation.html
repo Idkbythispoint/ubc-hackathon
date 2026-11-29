@@ -370,8 +370,8 @@
   const extra = new URLSearchParams(location.search).get('data');
   if (extra && /^[\w-]+\.js$/.test(extra)) list.push('presentation/' + extra);
   list.push('presentation/charts.js', 'presentation/demo.js', 'presentation/deck.js');
-  const V = '?v=nn1';   // cache tag: bump when race_data.js or a script changes, so returning visitors get the new files
-  for (const src of list) { const s = document.createElement('script'); s.src = src + V; s.async = false; document.body.appendChild(s); }
+  const V = '?v=cam1', VD = '?v=nn1';   // cache tags (scripts, race_data.js): bump when a file changes, so returning visitors get it
+  for (const src of list) { const s = document.createElement('script'); s.src = src + (src === 'race_data.js' ? VD : V); s.async = false; document.body.appendChild(s); }
 })();
 </script>
 </body></html>

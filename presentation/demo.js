@@ -59,7 +59,7 @@ window.Demo = (() => {
   // ---- minimap (index.html drawStatic / drawTrack, smaller) ----
   let tf = null, trackImg = null;
   function drawStatic() {
-    const cv = $('trackCv'), dpr = devicePixelRatio || 1, xs = R.track.x, zs = R.track.z, W = cv.clientWidth || 210, H = +cv.getAttribute('height');
+    const cv = $('trackCv'), dpr = devicePixelRatio || 1, xs = R.track.x, zs = R.track.z, W = cv.clientWidth || 210, H = +(cv.dataset.h ||= cv.getAttribute('height'));   // data-h: view3d.js map swap
     const minx = Math.min(...xs), maxx = Math.max(...xs), minz = Math.min(...zs), maxz = Math.max(...zs);
     const s = Math.min((W - 20) / (maxx - minx), (H - 20) / (maxz - minz)), ox = (W - (maxx - minx) * s) / 2, oz = (H - (maxz - minz) * s) / 2;
     tf = { W, H, f: (x, z) => [ox + (x - minx) * s, H - (oz + (z - minz) * s)] };
@@ -73,14 +73,15 @@ window.Demo = (() => {
   function drawTrack() {
     const cv = $('trackCv'), x = cv.getContext('2d'), dpr = devicePixelRatio || 1; if (!trackImg) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(trackImg, 0, 0); x.scale(dpr, dpr);
-    const act = activeCar();
+    const act = activeCar(), k = Math.max(1, Math.min(2, tf.W / 420));   // bigger dots on the full-size map
     cur.cars.forEach(c => { const st = carState(c, raceT), j = Math.min(R.track.x.length - 1, Math.max(0, Math.round(cur.ld[st.i]))), [px, py] = tf.f(R.track.x[j], R.track.z[j]);
       const cc = carMeta[c.id].color || TK('grey-2');
-      if (c === act) { x.strokeStyle = cc; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 7, 0, 7); x.stroke();
-        x.fillStyle = (c.hmi.cue[st.i] && !st.fin) || st.dnf ? TK('accent') : cc; x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fill(); }
-      else { x.fillStyle = cc; x.globalAlpha = .9; x.beginPath(); x.arc(px, py, 3.2, 0, 7); x.fill(); x.globalAlpha = 1; }
-      if (st.dnf) { x.strokeStyle = TK('accent'); x.lineWidth = 2; x.beginPath(); x.moveTo(px - 5, py - 5); x.lineTo(px + 5, py + 5); x.moveTo(px + 5, py - 5); x.lineTo(px - 5, py + 5); x.stroke(); } });
+      if (c === act) { x.strokeStyle = cc; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 7 * k, 0, 7); x.stroke();
+        x.fillStyle = (c.hmi.cue[st.i] && !st.fin) || st.dnf ? TK('accent') : cc; x.beginPath(); x.arc(px, py, 4.5 * k, 0, 7); x.fill(); }
+      else { x.fillStyle = cc; x.globalAlpha = .9; x.beginPath(); x.arc(px, py, 3.2 * k, 0, 7); x.fill(); x.globalAlpha = 1; }
+      if (st.dnf) { x.strokeStyle = TK('accent'); x.lineWidth = 2; x.beginPath(); const d = 5 * k; x.moveTo(px - d, py - d); x.lineTo(px + d, py + d); x.moveTo(px + d, py - d); x.lineTo(px - d, py + d); x.stroke(); } });
   }
+  window.addEventListener('minimapresize', () => { if (cur) { drawStatic(); frame(); } });
   function frame() { if (!cur) return; drawTrack(); $('clock').textContent = 'Race time ' + fmt(raceT); $('scrub').value = raceT; }
   function tick(now) {
     if (!playing) return; const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -95,7 +96,7 @@ window.Demo = (() => {
   }
   function load() {
     if (loadState !== 'idle') return; loadState = 'loading'; $('v3dLoading').textContent = 'Loading 3D view…';
-    import(new URL('view3d.js?v=nn1', document.baseURI).href).then(() => { loadState = 'ready'; renderRes(); })
+    import(new URL('view3d.js?v=cam1', document.baseURI).href).then(() => { loadState = 'ready'; renderRes(); })
       .catch(err => { loadState = 'failed'; console.error(err); $('v3dLoading').style.display = 'flex';
         $('v3dLoading').textContent = '3D view failed to load (' + err.message + '). Serve the web folder with python -m http.server.'; });
   }

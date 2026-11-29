@@ -279,7 +279,7 @@ function carState(c, T) {
 // ---------- track drawing ----------
 let tf = null;
 function trackTransform(cv) {
-  const xs = R.track.x, zs = R.track.z, W = cv.clientWidth, H = +cv.getAttribute('height');
+  const xs = R.track.x, zs = R.track.z, W = cv.clientWidth, H = +(cv.dataset.h ||= cv.getAttribute('height'));   // data-h: view3d.js map swap
   const minx = Math.min(...xs), maxx = Math.max(...xs), minz = Math.min(...zs), maxz = Math.max(...zs);
   const s = Math.min((W - 24) / (maxx - minx), (H - 24) / (maxz - minz));
   const ox = (W - (maxx - minx) * s) / 2, oz = (H - (maxz - minz) * s) / 2;
@@ -437,6 +437,7 @@ $('connect').onclick = async () => {
   } catch (e) { console.warn(e); }
 };
 window.addEventListener('resize', () => { drawStatic(); frame(); });
+window.addEventListener('minimapresize', () => { if (S) { drawStatic(); frame(); } });
 setInterval(() => { if (!playing && S) drawHID(S.cars.map(c => carState(c, raceT))); }, 100); // keep ESP32 fed while paused
 loadScenario();
 </script>
@@ -511,4 +512,4 @@ if (m1) { const a = S.lap.indexOf(LAP), b = a + 300; let i = a, changes = 0;
     if (++i > b) { i = a; changes = 0; } }, 100); }
 })();
 </script>
-<script type="module" src="view3d.js?v=nn1"></script></body></html>
+<script type="module" src="view3d.js?v=cam1"></script></body></html>
