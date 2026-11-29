@@ -144,6 +144,36 @@ function setCam(m) { camMode = m; camInit = false; $('camChase').classList.toggl
 $('camChase').onclick = () => setCam('chase'); $('camPov').onclick = () => setCam('pov');
 window.addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') setCam(camMode === 'chase' ? 'pov' : 'chase'); });
 
+// ---------------- map swap: [M], the Map view button or a click puts the minimap full size and the 3D view in the corner ----------------
+// The page draws the minimap at the canvas's data-h height; it redraws on the 'minimapresize' event.
+const mapCv = $('trackCv');
+if (mapCv) {
+  const css = document.createElement('style');
+  css.textContent = `#trackCv{cursor:zoom-in}
+#view3d.mapBig #trackCv{left:0;top:0;right:auto;bottom:auto;width:100%!important;height:100%!important;border:0;border-radius:0;z-index:0;cursor:zoom-out}
+#view3d.mapBig>*:not(#trackCv):not(canvas){z-index:2}
+#view3d.mapBig>canvas:not(#trackCv){inset:auto 10px 10px auto!important;width:32%!important;height:32%!important;z-index:3;cursor:zoom-in;
+  border:1px solid var(--hairline);border-radius:var(--radius)!important;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#view3d.mapBig #wheelHud{display:none!important}`;
+  document.head.appendChild(css);
+  const btn = document.createElement('button'); btn.id = 'camMap'; btn.textContent = 'Map view';
+  const hint = $('camBtns').querySelector('span'); $('camBtns').insertBefore(btn, hint); if (hint) hint.textContent = '[C] [M]';
+  let big = false;
+  const sync = () => { mapCv.dataset.h = big ? host.clientHeight : mapCv.dataset.h0; window.dispatchEvent(new Event('minimapresize')); };
+  const setMapBig = on => {
+    if (!mapCv.dataset.h0) mapCv.dataset.h0 = mapCv.dataset.h || mapCv.getAttribute('height');
+    big = on; host.classList.toggle('mapBig', on); btn.classList.toggle('on', on); sync();
+  };
+  btn.onclick = () => setMapBig(!big);
+  mapCv.addEventListener('click', () => setMapBig(!big));
+  renderer.domElement.addEventListener('click', () => { if (big) setMapBig(false); });
+  window.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(tag)) setMapBig(!big);
+  });
+  let lastSz = ''; new ResizeObserver(() => { const sz = host.clientWidth + 'x' + host.clientHeight; if (big && sz !== lastSz) { lastSz = sz; sync(); } }).observe(host);
+}
+
 // active / ghost selectors (defaults: last car active, first car ghost)
 function fillPickers() {
   const a = $('pickActive'), g = $('pickGhost'); a.innerHTML = g.innerHTML = '';
@@ -206,9 +236,11 @@ function loop() {
   let wantPos, wantLook;
   if (camMode === 'chase') { wantPos = aPose.pos.clone().addScaledVector(f, -7.5).addScaledVector(up, 2.9); wantLook = aPose.pos.clone().addScaledVector(f, 5).addScaledVector(up, .9); activeCar.visible = true; }
   else { wantPos = aPose.pos.clone().addScaledVector(f, -.15).addScaledVector(up, 1.05); wantLook = pointAt(aPose.ld + 22).addScaledVector(up, .7); activeCar.visible = false; }
+  // Smooth only the camera's offset from the car (its swing through corners), never its travel along the
+  // track: the camera stays locked to the car at any speed or playback rate, and a scrub never makes it fly.
   const k = camInit ? 1 - Math.exp(-dt * (camMode === 'chase' ? 5 : 14)) : 1; camInit = true;
-  camPos.lerp(wantPos, k); camLook.lerp(wantLook, k);
-  camera.position.copy(camPos); camera.lookAt(camLook);
+  camPos.lerp(wantPos.sub(aPose.pos), k); camLook.lerp(wantLook.sub(aPose.pos), k);
+  camera.position.copy(aPose.pos).add(camPos); camera.lookAt(aPose.pos.clone().add(camLook));
   style.update({ camera, focus: aPose.pos, dt, active: aPose, ghost: gPose, camMode, activeCar, ghostCar });
   hud(active, aPose, ghost, gPose);
   style.render();
